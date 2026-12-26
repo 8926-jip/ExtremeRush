@@ -80,3 +80,23 @@
 - 为真机直接确认 `uni.postMessage` 是否被 App 端注入，诊断面板新增「宿主」行（`main.ts` 写入 `uni 通道 ✓` / `iframe 兜底（未见 uni）` / `未见 uni 注入（独立页面或仅 plus 兜底）`；`Hud.ts` 静态键加 `host`；`index.html` 加 `#hud-host` 行），方便用户截图回传。
 - 重新 `tsc --noEmit` + `npm run build`（game.js 638.99 kB / gzip 163.62 kB；index.html 23,234 字节），重跑全部自动化：引擎 29/29 PASS、H5 外壳 6/6 PASS（证据已刷新到 docs/evidence/）；HBuilderX `publish web` 与 `appResource` 重新导出成功。
 - 文档收尾：更新 README（阶段 3 状态 / 新功能 / 目录 / 调试参数）、THIRD_PARTY_NOTICES（阶段 3 无新依赖）、ASSET_LICENSES（音效为 Web Audio 程序化合成，无音频文件）、TEST_REPORT（产物大小与宿主行说明）；新增 docs/ANDROID_TEST_GUIDE_STAGE3.md（23 项真机验证清单 + 回传模板 + 异常排查）。
+
+## 2026-12-26 21:05 阶段 4 四种玩法启动（用户指示：先开始阶段 4；阶段 3 真机待确认项保留 NOT TESTED）
+- 赛道重构为数据驱动：新增 `track/TrackModel.ts`（弧长 s + 横向偏移 d 的赛道坐标、PieceSpec 解析积分、2m 采样、局部窗口 query：支撑 / 缺口 / 断裂 band / 移动平台 slide+carry / 护栏钳制与切线朝向）、`track/levelSpecs.ts`（5 关 TrackSpec）、`track/Entities.ts`（金币 / 旋转巨锤 / 移动挡板 / 路障桶 / 车流，视觉与判定共用确定性时间公式）。
+- `Track.ts` 重写为数据驱动渲染：按材质 / 缺口 / 移动平台分段生成路面、断裂路面、警示边条、侧裙、护栏 + 立柱、龙门 / 检查点拱门、路灯，以及 5 套区域装饰与 4 套天空主题（dusk/day/industrial/canyon）。
+- `VehiclePhysics` 扩展（仍为街机式）：s/d/grade/drifting 状态、坡度重力、下坡贴地跟随、跳台按坡度起飞、平台带动、护栏钳制 + 导向、漂移（刹车 + 转向）；`CarModel` 车体随坡度 / 腾空俯仰。
+- `RacingScene` / `Levels` / `Hud` / `GameApp` / `main` / `Sfx` / `ProceduralTextures` / `index.html` 同步改造：5 关配置、主题切换、金币计数与音效、障碍命中与冷却、落地检查点 / 终点、调试接口（`__ER_DEBUG__.teleport/forceFinish/probe/snapshot`）、诊断 `race.kind/coins` + `track` + `entities`；版本 0.4.0。
+- uni-app 外壳：`pages/levels/levels.vue` 5 关全部可玩，`pages/game/game.vue` LEVEL_MAP 扩为 1–5，`pages/index/index.vue` 版本行改阶段 4。
+- 验证方法补充：`.tmp-test/sim/headless.ts` 无头物理仿真（机器人司机按曲率限速 + 纯追踪，100% / 80% 配速各跑 5 关）与 `geom.ts` 赛道自交检查（5 关均 near=0），用于标定跳台缺口车速、环塔半径、评级阈值与时限。
+
+## 2026-12-26 21:45 阶段 4 调试、验证与交付（ER-005 / ER-005b）
+- 调试期修掉的关键问题：
+  1. 螺旋环塔按住左转 + 油门在塔内左右撞墙打转 → 环塔半径 54m → 73.2m（460m / 360°、上升 22m、半宽 7.0、护栏内缩 6.0），并给物理层加**护栏导向**（贴护栏时车头以 8 rad/s 导向赛道切线、刮擦减速 2.2/s → 1.2/s），所有关卡弯道撞墙后沿护栏滑行而不再打转。
+  2. 下坡「微跳」→ 贴地跟随量 `0.5 + speed·dt·0.5`；坡度重力系数 0.55 → 0.8。
+  3. 评级 / 时限失真（80% 配速全 S）→ 按无头仿真相隔重新标定 5 关 S/A/B 阈值与时限（55 / 70 / 45 / 70 / 55s）。
+  4. 跳台前加长加速直道（76m / 70m）、各关 fallY 按赛道高度重设、断裂路面仅在有路面的一侧生成护栏、移动平台警示边条随平台平移等。
+  5. `TrackModel.query` 重复声明 `heading` 导致打包失败 → 删除重复行。
+- 自动化验证（重跑全部）：引擎阶段 4 **32/32 PASS**（`verify-stage4.mjs`，`docs/evidence/stage4-results.json` + 25 张截图）；阶段 3 回归 **29/29 PASS**（版本号与出生点断言随阶段 4 更新）；H5 外壳 **6/6 PASS**（新脚本 `verify-h5-stage4.mjs`：5 关逐一从卡片进入并核对 query 与 `race.kind`、设置生效回路）。
+- 构建与导出：`tsc --noEmit` 0 错误；`npm run build` → `game.js` 679.59 kB / gzip 175.82 kB（磁盘 663.7 KB）、`index.html` 23,724 字节；HBuilderX `publish web` 与 `appResource` 导出成功（`unpackage/resources/__UNI__1E11F29/www` 1.5 MB，`game.js` 679,597 字节与仓库产物 sha1 一致）。
+- 文档：TEST_REPORT 追加阶段 4 报告（S4-1…S4-11）；TECH_ARCHITECTURE 追加第 9 节；GAME_DESIGN 追加四种玩法设计；README 更新至阶段 4；THIRD_PARTY_NOTICES / ASSET_LICENSES 更新（无新依赖、新增程序化贴图与模型登记）；新增 `docs/ANDROID_TEST_GUIDE_STAGE4.md`。
+- NOT TESTED（如实保留）：阶段 4 五种玩法在 Android 真机上的手感 / 外观 / 帧率 / 音效；阶段 3 真机项（宿主行、postMessage、query、音效出声）；阶段 4 APK 云打包；断网 / 返回键 / 切后台 / 长稳；阶段 5 车库成长未开始。

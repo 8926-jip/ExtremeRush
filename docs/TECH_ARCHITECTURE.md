@@ -333,3 +333,91 @@ constructor / restart()
 #pad-steer / #pad-pedals / #pad-menu 触屏按钮（阶段 2 不变）
 #pause-overlay 暂停菜单：#pause-info + 继续游戏 / 重新开始 / 返回主菜单（z-index 20）
 #result-overlay 结算：#result-badge（S/A/B/C 或 ×）+ #result-record 新纪录 + 四格统计 + 分段 + 再来一次 / 返回主菜单
+
+---
+
+## 9. 阶段 4 实际实现（四种玩法）
+
+### 9.1 目录增量
+
+```
+game-engine/src/track/
+├── TrackModel.ts     赛道数学模型（PieceSpec 解析积分 → 采样；query 查询赛道坐标 / 支撑 / 护栏 / 平台）
+├── levelSpecs.ts     5 个关卡的 TrackSpec（几何段 + 检查点 + 实体数据）
+├── Entities.ts       交互实体（金币 / 巨锤 / 挡板 / 路障桶 / 车流）：视觉与判定共用确定性时间公式
+└── Track.ts          程序化渲染：按 TrackSpec 生成路面 / 护栏 / 拱门 / 装饰（5 个区域主题 + 4 套天空）
+```
+
+`RacingScene` 不再包含任何按关卡的分支：`kind` 仅用于选天空 / 光照主题（`THEMES`）与取 `TrackSpec`。
+
+### 9.2 赛道坐标与 PieceSpec（TrackModel.ts）
+
+- 位置参数：弧长 `s`（米）+ 横向偏移 `d`（右正左负）；heading `h`：0 = 朝 -Z，正值向左转；前向 `f = (-sin h, -cos h)`，右向 `r = (cos h, -sin h)`。
+- 每段 `PieceSpec`：`length`、`turn`（弧度，正左负右）、`rise`（本段高度变化）、`halfWidth`、`guard`（`both|left|right|none`）、`guardInner`、`guardRange`、`surface`（`road|none|platform`）、`band` / `bandFn(localS, length)`（断裂路面返回 `[bandMin, bandMax]`）、`slide{amp, omega, phase}`（移动平台）、`surfaceStyle`（`asphalt|sky|hazard|canyon|bridge|platform`）、`zone`（`plain|coast|sky|industry|city|mountain|sea|canyon`）。
+- 解析积分：定曲率圆弧 `dx = (cos h - cos h0)/κ`、`dz = -(sin h - sin h0)/κ`（κ=0 时直线）；高度按段内比例线性插值；`baseY` 整体抬高（云端关 y=60）。按 `SAMPLE_DS = 2m` 采样得 `samples[]`（含 `bandMin/bandMax/guardLeft/guardRight/style/zone`）。
+- `query(x, z, hintS, time, halfWidth)`：局部窗口（`hintS ± 26` 段）找最近段，超出 26m 回退全局；返回 `s, d, y, grade, support, wallSide, clampedX, clampedZ, heading, carryX, carryZ`。
+  - 护栏：`guardLeft/Right` 存「护栏距中心线距离」；车体中心钳制在 `-guardLeft + halfWidth`（左）/ `guardRight - halfWidth`（右）；仅当该侧有路面时才生成护栏。
+  - 支撑：`hasSurface && bandMin <= d <= bandMax` 时 `support = y`，否则 `null`（缺口 / 断裂 / 平台外）。
+  - 移动平台：`band += amp·sin(ω·time+phase)`，`carry = r · amp·ω·cos(ω·time+phase)`。
+- `pointAt(s, d)` 给世界坐标与切线朝向（渲染与传送用）；`pieceAt(s)` / `sampleAt(s)` 给实体布局与渲染使用。
+
+### 9.3 车辆物理扩展（VehiclePhysics.ts，仍为街机式，无物理引擎）
+
+| 能力 | 实现 |
+| --- | --- |
+| 坡度 | 沿坡重力 `accel -= gravity × 0.8 × grade/√(1+grade²)`（上坡减速、下坡加速） |
+| 下坡贴地 | 贴地吸附允许 `y ∈ [support - (0.5 + speed·dt·0.5), support + 0.8]`，下坡不误判腾空 |
+| 跳台 | 离地首帧 `verticalVelocity = speed × max(0, 上一帧 grade) / √(1+grade²)`；腾空只受重力；只在从上方接近 `support` 时落地；处于路面下方（跳台没跳过去）不吸附 |
+| 移动平台 | 着地时叠加 `carryX/carryZ·dt` |
+| 护栏 | 位置钳制到护栏内限；首次撞击 `speed ×= 0.72`，持续刮擦 `1.2/s` 比例减速；**导向**：贴护栏时车头以 8 rad/s 转向 `q.heading`（赛道切线），避免减速后转向半径骤减导致横穿路面 / 打转 |
+| 漂移 | `grounded && brake && |steer| > 0.3 && speed > 10` → `drifting=true`：横向抓地上限 ×1.5，减速改为手刹式 `-(6.5 + 0.05·speed)`；普通刹车仍为全力制动 |
+| 车体俯仰 | 着地 `atan(grade)·0.9`，腾空 `clamp(atan(vY/speed)·0.8, ±0.45)`，指数平滑（CarModel） |
+
+`VehicleState` 新增 `s / d / grade / drifting`；`SupportQuery` 接口保留（`TrackModel` 实现），便于单元测试注入假赛道。
+
+### 9.4 关卡数据（levelSpecs.ts + Levels.ts）
+
+| 关卡 | id / kind | 总长 / 终点 | 检查点 | 主要机制 | 时限 / 跌落上限 | 评级 S / A / B |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 海景直道 | coast-straight / coast | 940 / 900 | 240,440,640,820 | 基础驾驶（与阶段 2/3 同几何） | 55s / 5 | 22 / 26 / 33 |
+| 2 云端回环 | stunt-skyway / stunt | 1368 / 1342 | 294,486,682,1150,1296 | y=60 高空；螺旋环塔 R≈73.2m 上升 22m；两座跳台（34m 升 8.5m → 32m 缺口；30m 升 7m → 28m 缺口）；28 枚金币（含空中金币） | 70s / 5 | 41 / 48 / 60 |
+| 3 钢构回廊 | obstacle-foundry / obstacle | 728 / 706 | 180,384,518,628 | 5 个旋转巨锤；8 个移动挡板；两段断裂路面（右半缺 24m → 全宽 60m → 左半缺 24m；第二段镜像）；34m 移动平台（宽 6m、±3.6m 往复）；`fallY=-4.5` | 45s / 3 | 19 / 23 / 30 |
+| 4 山海长路 | highway-riviera / highway | 1800 / 1770 | 330,600,1210,1530 | 城市（60+120+150@45°+100+170@-55°）→ 盘山（150@70°+10、60、160@-65°+8、90@-8、150@-60°-10）→ 沿海（160@45°、160、150@-45°、120）；14 辆同向车流（4 车道，17–27 m/s，`fallY=-2`） | 70s / 5 | 42 / 50 / 62 |
+| 5 峡谷试炼 | physics-canyon / physics | 976 / 938 | 200,350,540,642,874 | 80m 爬升 24m 陡坡（grade 0.30）+ 对应下坡；22° 桥（半宽 2.4m 无护栏）与 -22° 回弯；半宽 3.0m 桥段；跳台 28m 升 7m → 26m 缺口；5 个路障桶（s=726–762）；坡道冲刺 34m 升 9m → 24m 缺口 | 55s / 4 | 23 / 28 / 36 |
+
+检查点判定：`state.s >= checkpointsS[checkpointPassed] && state.grounded`；终点 `s >= finishS && grounded`；跌落 `y < fallY`（各关独立）。
+
+### 9.5 交互实体（Entities.ts）
+
+视觉与判定使用同一套时间公式，`RacingScene` 在 countdown / racing 每帧调用 `track.updateDynamic(simTime)`。
+
+| 实体 | 判定 | 效果 |
+| --- | --- | --- |
+| 金币 | 与车辆中心 (y+0.9) 距离 ≤ 1.75m；InstancedMesh 旋转 + 浮动 | 计数 +1，`sfx.coin()`；`restart` 复位 |
+| 旋转巨锤 | 臂长 `radius`，角度 `θ = speed·time + phase`；`|rs·sinθ − rd·cosθ| < 0.95 && |投影| ≤ radius + 0.2` | 速度 ×0.45，冷却 0.9s |
+| 移动挡板 | 横向位置 `d = amp·sin(ω·time + phase)`；`|Δs| < length/2 + 2.1 && |Δd| < width/2 + 0.9` | 顶回到 `s - 2m`、速度 ×0.35，冷却 0.9s |
+| 路障桶 | 距离 < 1.55m | 速度 ×0.55，冷却 0.6s |
+| 车流 | `s = -30 + ((s0 + speed·t + 30) mod (total + 60))`；`|Δs| < 4.6 && |Δd| < 1.9` | 速度 ×0.55，按 `d` 相对车道方向横推 1.1m，冷却 0.9s |
+
+### 9.6 渲染与主题（Track.ts + ProceduralTextures.ts）
+
+- 路面 ribbon 按 `surfaceStyle` + 缺口 + 移动平台分段合并为独立 Mesh；UV 按材质：`road` 用沥青贴图（`v = s/23.5`）、`bridge` 用桥板贴图（`v = s/3`）、`platform` 用黄黑警示贴图（`v = s/4`）。
+- 断裂路面：每个采样点按 `bandMin/bandMax` 生成对应宽度的路面；缺掉的一侧用警示边条标出边缘，且不生成悬空护栏。
+- 移动平台：独立 Mesh，`updateDynamic` 里按 `right · offset` 平移，黄黑警示边条为其子对象随平台移动。
+- 护栏：左右两条 ribbon + 实例化立柱；`guardLeft/Right` 为空时断开；天空赛道用霓虹发光路缘、无立柱。桥段侧裙（`DoubleSide`）。
+- 起终点龙门 + 格子线、检查点拱门（按赛道切线朝向、尺寸随半宽自适应）、路灯（InstancedMesh）。
+- 区域装饰：`coast` 海面 / 远岛 / 路灯；`sky` 云海（y=26 平面）/ 云团 / 倒锥浮空岩；`industry` 地面 y=-7 / 钢构门架（每 32m）/ 警示灯（每 24m）；`city|mountain|sea` 城市楼群（InstancedMesh 每实例颜色）/ 山体桥墩 / 树 / 山峰 / 海面 / 远岛 / 路灯；`canyon` 地面 y=-10 / 岩柱。
+- 天空主题 `SkyTheme = dusk | day | industrial | canyon`（`SKY_PALETTES`）；新增 `createPlankTexture()`（桥板）、`createHazardStripeTexture()`（黄黑警示条）。
+
+### 9.7 调试与诊断扩展
+
+| 位置 | 内容 |
+| --- | --- |
+| `?debug=1` → `window.__ER_DEBUG__` | `teleport(s, d, speedKmh)`、`forceFinish()`、`probe(s, d)`（返回中心线位姿 + 可通行带 + slide 参数，供自动化驾驶用）、`snapshot()` |
+| `#diag-json.race` | 新增 `kind`、`coins`、`coinTotal`；`vehicle` 新增 `s / d / grade / drifting` |
+| `#diag-json.track` | `kind / totalLength / spawnS / startLineS / finishS / checkpointsS / fallY / pieces` |
+| `#diag-json.entities` | `coins{collected,total} / hammers / sliders / barrels / traffic[]` |
+| HUD | 计时条内 `#coin-hud`（金币 n/总数，`coinTotal<=0` 隐藏）；结算面板 `#result-coins-stat`（同规则隐藏） |
+| `result` 消息 | 新增 `coins / coinTotal` |
+
+> 阶段 4 未新增任何第三方依赖（`package.json` 未变）；未引入物理引擎（街机物理已足够支撑四种玩法）。

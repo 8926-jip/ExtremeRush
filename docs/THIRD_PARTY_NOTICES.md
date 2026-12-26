@@ -1,6 +1,6 @@
 # 第三方组件与许可证清单（THIRD_PARTY_NOTICES）
 
-- 维护时间：2026-12-26（阶段 3；阶段 3 未新增任何第三方依赖，仅使用浏览器内置 Web Audio API 合成音效）
+- 维护时间：2026-12-26（阶段 4；阶段 4 未新增任何第三方依赖，未引入物理引擎，仅使用 Three.js 已有几何体 / 材质 / InstancedMesh 与浏览器内置 Web Audio API）
 - 维护规则：**每次新增 npm 依赖、原生插件、SDK 或第三方素材，必须同步更新本文件与 `ASSET_LICENSES.md`**。正式发布 APK 前须完整复核。
 - 范围：本文件只记录「第三方」；本项目自研代码与自研素材见 `ASSET_LICENSES.md`。
 
@@ -17,7 +17,7 @@
 
 ## 2. 传递依赖（由上述包自动安装，均为构建期/类型期使用，不进入 APK 产物）
 
-已核实运行时产物 `hybrid/html/game/assets/game.js` 中只包含 three 核心代码及包内工具 `BufferGeometryUtils`（Rapier、meshoptimizer、tween.js、GLTFLoader 等均未被打入，grep 结果为 0）。阶段 2 与阶段 3 均未修改 `package.json` 依赖。
+已核实运行时产物 `hybrid/html/game/assets/game.js` 中只包含 three 核心代码及包内工具 `BufferGeometryUtils`（Rapier、meshoptimizer、tween.js、GLTFLoader 等均未被打入，grep 结果为 0）。阶段 2、3、4 均未修改 `package.json` 依赖。
 
 | 名称 | 许可证 | 用途 | 备注 |
 | --- | --- | --- | --- |
@@ -50,12 +50,12 @@ Copyright © 2010-2026 three.js authors
 Licensed under the MIT License — https://github.com/mrdoob/three.js/blob/dev/LICENSE
 ```
 
-## 5. 明确未引入的依赖（截至阶段 3）
+## 5. 明确未引入的依赖（截至阶段 4）
 
 - 未引入任何广告 SDK（符合「第一版不接入广告」）
 - 未引入网络请求库 / 后端 SDK / 数据分析 SDK
-- 未引入物理引擎（阶段 1–3 均未使用；后续如引入 Rapier 等须先复核）
+- 未引入物理引擎（阶段 1–4 均未使用；阶段 4 四种玩法所需坡度 / 跳台 / 移动平台 / 碰撞全部在自研街机物理中实现；后续如引入 Rapier 等须先复核）
 - 未使用任何 CDN 资源
 - 未使用任何商业游戏素材或来源不明素材
-- 阶段 2 与阶段 3 均未新增任何 npm 依赖（仅使用已锁定的 three / vite / typescript / @types/three）
-- 未引入字体文件、图标库、图片素材、音乐 / 音效文件：阶段 2 起全部贴图为运行时 Canvas 绘制；**阶段 3 音效由浏览器内置 Web Audio API 程序化合成（振荡器 + 噪声缓冲 + 滤波器），不含任何音频文件与第三方音频库**
+- 阶段 2、3、4 均未新增任何 npm 依赖（仅使用已锁定的 three / vite / typescript / @types/three）
+- 未引入字体文件、图标库、图片素材、音乐 / 音效文件：阶段 2 起全部贴图为运行时 Canvas 绘制（阶段 4 新增桥板 / 黄黑警示条贴图与 4 套天空主题，同为 Canvas 绘制）；**阶段 3 起音效由浏览器内置 Web Audio API 程序化合成（振荡器 + 噪声缓冲 + 滤波器），阶段 4 新增金币音效，仍不含任何音频文件与第三方音频库**

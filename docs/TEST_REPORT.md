@@ -511,3 +511,206 @@ cli.exe publish web --project "D:/ExtremeRush"
 - **D 物理挑战**：陡坡、平衡桥、狭窄道路、跳跃、坡道冲刺、碰撞与惯性（先评估街机物理是否足够，再决定是否引入物理引擎并核查许可证）。
 
 **开阶段 4 前需要用户完成**：按 `docs/ANDROID_TEST_GUIDE_STAGE3.md` 在真机走一遍阶段 3 的菜单 / 倒计时 / 暂停 / 结算 / 音效 / 设置，并回传 3–4 张截图与诊断面板文字（重点确认 `host.hasUni` 与 query 是否生效）。
+
+---
+
+# 阶段 4 测试报告：四种玩法（ER-005）
+
+- 报告日期：2026-12-26
+- 对应提交：`ER-005: stage 4 four gameplay modes (stunt, obstacle, highway, physics)`；文档提交 `ER-005b`
+- 状态定义：`PASS` 有实际测试证据；`FAIL` 测试失败；`BLOCKED` 受环境 / 外部条件阻塞；`NOT TESTED` 尚未执行。
+
+## S4-1. 本阶段目标
+
+在**不复制**赛车控制 / 车辆数据 / 摄像机 / 输入 / 关卡流程的前提下，用数据驱动的关卡定义支撑 5 个关卡（基础驾驶 + A/B/C/D 四种玩法），全部共用同一套 `DEFAULT_SPEC` 车辆物理、`CameraSystem`、`InputManager`、`RacingScene` 状态机与 HUD：
+
+1. **通用赛道模型**：弧长 `s` + 横向偏移 `d` 的赛道坐标，支持直线 / 圆弧（定曲率）/ 高度线性变化 / 变宽 / 缺口（无路面）/ 断裂路面（band 函数）/ 移动平台（横向往复）/ 护栏（左右单选或双侧、可不带）。
+2. **A 特技飞车「云端回环」**（`stunt-skyway`）：高空悬浮赛道（基础高度 y=60）、爬升弯道、360° 螺旋环塔、两座巨型跳台 + 空中缺口、空中金币、落地检查点（`s >= 检查点 && grounded`）。
+3. **B 障碍挑战「钢构回廊」**（`obstacle-foundry`）：旋转巨锤、横向移动挡板、两段断裂道路、横向移动平台（站在上面会被带动，站到平台外坠落）、限时 + 跌落上限 3 次。
+4. **C 公路竞速「山海长路」**（`highway-riviera`）：城市高速 → 盘山弯道 → 沿海公路（3 个区域主题）、同向行驶车流、高速「刹车 + 转向」漂移、护栏导向。
+5. **D 物理挑战「峡谷试炼」**（`physics-canyon`）：陡坡（上坡掉速 / 下坡加速）、平衡桥与狭窄无护栏路段、跳台、坡道冲刺、路障桶。
+6. **金币与结算**：关卡金币（HUD 计数、音效、结算金币行、`result` 回传给宿主）；金币为 0 的关卡不显示金币行。
+7. **调参依据**：新增无头物理仿真（纯逻辑层机器人司机跑完全部关卡，见 S4-6）与赛道自交检查，用于标定跳台缺口所需车速、环塔半径、评级阈值与时限；**不代替真机手感验证**。
+
+## S4-2. 修改的文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `game-engine/src/track/Track.ts` | 重写为数据驱动的程序化赛道渲染：按关卡 `TrackSpec` 生成路面 ribbon（按材质 / 缺口 / 移动平台分段）、断裂路面、路缘警示条、桥体侧裙、护栏 ribbon + 立柱、龙门 / 检查点拱门（按赛道切线朝向）、路灯，以及 5 套区域装饰（海岸 / 云海 / 工业钢构 / 城市山海 / 峡谷岩柱）+ 4 套天空主题 |
+| `game-engine/src/vehicle/VehiclePhysics.ts` | 车辆状态新增 `s / d / grade / drifting`；`SupportQuery` 接口改为赛道查询；坡度重力（系数 0.8）、下坡贴地跟随量、跳台按坡度起飞、平台带动、护栏钳制 + **护栏导向**（贴护栏时车头被导向赛道切线，速率 8 rad/s；首次撞击 ×0.72、持续刮擦 1.2/s）、漂移（刹车 + 转向 = 甩尾，抓地 ×1.5、温和手刹减速） |
+| `game-engine/src/vehicle/CarModel.ts` | 车体俯仰：着地按 `atan(grade)`、腾空按 `atan(竖直速度/水平速度)` 指数平滑；`rotation.order='YXZ'` |
+| `game-engine/src/gameplay/Levels.ts` | `LevelConfig` 新增 `kind`；5 个关卡配置（时限 / 跌落上限 / S-A-B-C 阈值按仿真重新标定） |
+| `game-engine/src/gameplay/RacingScene.ts` | 按 `kind` 切换天空 / 光照主题；接入 `TrackModel` + `Track` + `TrackEntities`；金币收集与音效；四类障碍 / 车流命中效果与统一冷却；检查点与终点改为「落地判定」；跌落阈值取 `spec.fallY`；`restart` 清金币 / 冷却 / 仿真时间；调试接口 `debugTeleport / debugForceFinish / debugProbe` 与诊断信息 `getTrackInfo / getEntitySnapshot` |
+| `game-engine/src/ui/Hud.ts` | 金币 HUD（`#coin-hud`，无金币关卡隐藏）；结算新增金币行（`#result-coins-stat`，`coinTotal<=0` 时隐藏） |
+| `game-engine/src/core/GameApp.ts` | 每帧同步金币 HUD；诊断 `race` 增 `kind / coins / coinTotal`，新增 `track` / `entities`；`result` 消息带金币；暴露调试接口 |
+| `game-engine/src/main.ts` | 版本 0.4.0；`?debug=1` 暴露 `window.__ER_DEBUG__{ teleport(s,d,kmh), forceFinish(), probe(s,d), snapshot() }` |
+| `game-engine/src/audio/Sfx.ts` | 新增金币音效 `coin()`（1245Hz + 1660Hz triangle） |
+| `game-engine/src/core/ProceduralTextures.ts` | `createSkyTexture(theme)` 支持 `dusk / day / industrial / canyon` 四套天空；新增 `createPlankTexture()`（桥板）、`createHazardStripeTexture()`（黄黑警示条 / 移动平台） |
+| `game-engine/public/index.html` | 计时条内新增金币计数；结算面板新增金币行；诊断标题改「阶段 4 四种玩法」 |
+| `pages/game/game.vue` | `LEVEL_MAP` 扩为 1–5 及 5 个关卡 id |
+| `pages/levels/levels.vue` | 5 张关卡卡片全部 `playable: true`（含玩法标签与简介）；副标题改「阶段 4 已开放全部 5 个关卡」；清理占位文案 |
+| `pages/index/index.vue` | 版本行改「阶段 4 · 四种玩法（5 关全开）」 |
+| `hybrid/html/game/*` | 重新构建产物（`assets/game.js` 679.59 kB / gzip 175.82 kB；磁盘 663.7 KB；`index.html` 23,724 字节） |
+
+## S4-3. 新增的文件
+
+| 文件 | 职责 |
+| --- | --- |
+| `game-engine/src/track/TrackModel.ts` | 赛道数学模型：`PieceSpec`（长度 / 转角 / 高度变化 / 半宽 / 护栏 / 缺口 / 断裂 band / 移动平台 slide / 材质 / 区域）、解析积分生成采样（步长 2m）、局部窗口查询 `query(x,z,hintS,time,halfWidth)`（返回 `s,d,y,grade,support,wallSide,clampedX,clampedZ,heading,carryX,carryZ`） |
+| `game-engine/src/track/levelSpecs.ts` | 5 个关卡的 `TrackSpec`（赛道段、检查点、终点、跌落高度、金币 / 巨锤 / 挡板 / 路障桶 / 车流数据） |
+| `game-engine/src/track/Entities.ts` | 交互实体：金币（InstancedMesh）、旋转巨锤、移动挡板、路障桶、车流（InstancedMesh）；确定性时间公式驱动视觉与判定；碰撞检测与实体快照 |
+| `docs/ANDROID_TEST_GUIDE_STAGE4.md` | 阶段 4 真机验证清单与回填模板 |
+| `docs/evidence/stage4_*.png / stage4*-results.json` | 阶段 4 测试证据（25 张桌面引擎截图 + 8 张 H5 外壳截图 + 引擎 32 项 / H5 6 项结果 JSON） |
+
+## S4-4. 删除的文件及原因
+
+无（`Track.ts` 中阶段 2/3 的硬编码直线几何由 `TrackModel` + 数据驱动渲染取代，文件本身保留）。
+
+## S4-5. 构建与编译命令
+
+```bash
+cd /d/ExtremeRush/game-engine
+npx tsc --noEmit       # 0 错误
+npm run build          # vite build + copy-html
+# → ../hybrid/html/game/index.html  (23,724 字节)
+# → ../hybrid/html/game/assets/game.js  (679.59 kB / gzip 175.82 kB；磁盘 663.7 KB IIFE)
+
+# HBuilderX：编译 uni-app 并导出 App 资源
+cli.exe publish app-android --type appResource --project "D:/ExtremeRush"
+# → unpackage/resources/__UNI__1E11F29/www/ 共 1.5 MB；hybrid/html/game/assets/game.js 679,597 字节（与仓库产物 sha1 一致）
+# → app-service.js 含 5 关文案（全部 5 个关卡）
+
+# HBuilderX：发行 H5
+cli.exe publish web --project "D:/ExtremeRush"
+# → unpackage/dist/build/web/
+```
+
+## S4-6. 实际执行的测试与结果
+
+**测试环境**：Windows 10、Chrome 159 headless（CDP 驱动）、ANGLE D3D11 / GTX 1650、`--enable-unsafe-swiftshader --autoplay-policy=no-user-gesture-required`；引擎测试视口 960×540，H5 外壳 1280×720。
+**脚本（按 `.gitignore` 不入库）**：`.tmp-test/verify-stage4.mjs`（32 项）、`.tmp-test/verify-h5-stage4.mjs`（6 项）、回归 `.tmp-test/verify-stage3.mjs`（29 项）；无头仿真 `.tmp-test/sim/headless.ts`（机器人司机跑全程）、`geom.ts`（赛道自交检查）。
+**输入方式**：`Input.dispatchKeyEvent` 真实按键事件；`?debug=1` 的 `__ER_DEBUG__.teleport(s,d,speedKmh)` 用于把车辆精确放到跳台 / 障碍 / 车流 / 陡坡 / 窄桥前（仅测试用，正常游玩不暴露）。
+
+### 引擎主流程（32 项，全部 PASS）
+
+| 编号 | 测试内容 | 结果 | 实测数据 |
+| --- | --- | --- | --- |
+| L1 | 关卡 1「海景直道」加载：`kind=coast`、长度 / 终点 / 检查点 / 实体计数，无控制台错误 | **PASS** | `totalLength=940 finish=900 cps=[240,440,640,820] fallY=-18`；无金币 / 障碍 / 车流 |
+| L2 | 关卡 2「云端回环」加载 | **PASS** | `kind=stunt totalLength=1368 finish=1342 cps=[294,486,682,1150,1296] fallY=40 coins=28` |
+| L3 | 关卡 3「钢构回廊」加载 | **PASS** | `kind=obstacle totalLength=728 finish=706 cps=[180,384,518,628] fallY=-4.5 hammers=5 sliders=8` |
+| L4 | 关卡 4「山海长路」加载 | **PASS** | `kind=highway totalLength=1800 finish=1770 cps=[330,600,1210,1530] fallY=-2 traffic=14` |
+| L5 | 关卡 5「峡谷试炼」加载 | **PASS** | `kind=physics totalLength=976 finish=938 cps=[200,350,540,642,874] fallY=-7 barrels=5` |
+| A1 | A 特技：高速冲上第一座跳台腾空飞越 32m 缺口，落到落地平台（未坠落），收集空中金币 | **PASS** | `sawAir=true airY=87.07 landedS=456.95 y=84.5 falls=0 coins=2` |
+| A2 | A 特技：HUD 金币计数显示，数值与快照一致 | **PASS** | `#coin-hud` 可见、`#coin-value=2/28`、`coinTotal=28` |
+| A3 | A 特技：车速不足冲不过缺口 → 坠落 +1 并回到最近检查点重新起步 | **PASS** | `falls=1 s=294 cp=1 phase=racing` |
+| A4 | A 特技：螺旋环塔（半径约 73m、上升 22m）进入后全程按住左转 + 油门可通过，沿路被护栏导向、不坠落 | **PASS** | 到达 `s=766.7 y=96.65 d=-3.12`，`falls` 未增加（`fallsBeforeA4=1`），无坠落 |
+| A5 | A 特技：冲线结算显示「金币 n/28」行并回传宿主 `success=true` | **PASS** | `resCoins=10/28` 行可见；`result` 消息 `{levelId:'stunt-skyway',levelIndex:2,success:true,rank:'S'}` |
+| A6 | A 特技流程无控制台错误 | **PASS** | `[]` |
+| B1 | B 障碍：旋转巨锤命中 → 速度大幅下降并提示 | **PASS** | `speed=32 km/h`，toast「被旋转巨锤击中，减速！」 |
+| B2 | B 障碍：撞上移动挡板 → 被顶回约 2m 且速度 ×0.35，并提示 | **PASS** | 传送到 `s=312` 挡板正前方后停在 `s=311.68`、`speed=21 km/h`，toast「撞上移动挡板，被顶回！」 |
+| B3 | B 障碍：移动平台横向往复时带动静止车辆（车辆 d 跟随平台位置，不坠落） | **PASS** | 平台偏移 -0.52 → 2.47m，`d=2.44 grounded=true falls=0` |
+| B4 | B 障碍：站到移动平台可通行带之外（平台缺口）→ 坠落 +1 并重置到检查点 | **PASS** | `falls=1`，重置到已通过检查点 `s=384` |
+| B5 | B 障碍：断裂道路（右半缺失）——驶入缺失侧坠落 +1，留在左侧半幅路面稳定不坠落 | **PASS** | 缺失侧 `falls=2`；左侧 `d=-3 s=190 grounded=true falls 不再增加` |
+| B6 | B 障碍：累计 3 次坠落（`maxFalls=3`）→ 判负「跌落过多」，失败样式并回传 `success=false` | **PASS** | `phase=failed failReason=falls`，标题「跌落过多」，副标「钢构回廊 · 跌落达到上限」，消息 `success:false rank:null` |
+| B7 | B 障碍：判负后「再来一次」→ 回到起点倒计时，跌落 / 计时 / 位置清零 | **PASS** | `phase=countdown falls=0 s=24` |
+| B8 | B 障碍：终点冲线 → `finished`，结算显示评级 / 用时（障碍关无金币行） | **PASS** | `phase=finished rank=S`，`#result-coins-stat` 不可见 |
+| B9 | B 障碍流程无控制台错误 | **PASS** | `[]` |
+| C1 | C 公路：追尾车流 → 速度 ×0.55 并横向推开约 1.1m，提示「撞到车流」 | **PASS** | 车道 5.2 → 被推到 `d=6.26`（+1.06m）、`speed=39 km/h`、toast「撞到车流，减速！」 |
+| C2 | C 公路：高速「刹车 + 转向」进入漂移（`drifting=true`，减速温和）；松开方向继续刹车转为全力制动（减速快得多） | **PASS** | 漂移 0.32s 后 108 km/h（`yaw=0.90 rad/s`）；松方向 0.42s 后 55 km/h、`drifting=false` |
+| C3 | C 公路：弯道外侧护栏有效——不转向直行被护栏钳制（`wallContact` 出现、`d` 不超过护栏内限 6.55m），沿护栏滑行不坠落 | **PASS** | `maxD=6.55 wallHits=2 falls=0 s=244.69` |
+| C4 | C 公路：终点冲线 → `finished`，结算面板正常 | **PASS** | `rank=S`、结算遮罩可见 |
+| C5 | C 公路流程无控制台错误 | **PASS** | `[]` |
+| D1 | D 物理：坡度 0.30 的 80m 陡坡——全油门 190 km/h 冲坡 71m 后速度明显下降 | **PASS** | 190 → 170 km/h（`s=196.18 grade=0.30`） |
+| D2 | D 物理：下坡松油门（坡度 -0.343）比平地松油门同距离后速度快得多 | **PASS** | 下坡 126 km/h vs 平地 78 km/h |
+| D3 | D 物理：平衡桥（半宽 2.4m、无护栏）——居中静止稳定不坠落；高速偏出桥面立即坠落并回检查点 | **PASS** | 静止 `y=0 grounded=true falls=0`；偏出后 `falls=1 s=350` |
+| D4 | D 物理：冲上跳台腾空飞越 26m 缺口并落到落地平台 | **PASS** | `sawAirD=true airYD=9.26`，落到 `y=7` 平台 `s=655.36`，坠落数未增加（`falls=1` 为此前 D3 累计） |
+| D5 | D 物理：撞到路障桶 → 速度 ×0.55 并提示 | **PASS** | `speed=40 km/h`，toast「撞到路障桶，减速！」 |
+| D6 | D 物理：坡道冲刺（34m 爬升 9m）飞越 24m 缺口后冲线 → `finished` | **PASS** | `sawAir2=true`，`rank=S`，`s=938.03`，结算可见 |
+| D7 | D 物理流程无控制台错误 | **PASS** | `[]` |
+
+### 阶段 3 回归（29 项，全部 PASS）
+
+- `verify-stage3.mjs` 断言的版本号改为 0.4.0、出生点位置随赛道坐标调整（`z=-40`）后重跑：**29/29 PASS**（本次阶段 4 回归结果归档于 `docs/evidence/stage3-regression-stage4-results.json`；阶段 3 原始归档 `stage3-results.json` 保留不动）。
+- 覆盖：倒计时 / 计时 / 检查点 / 冲线 / 结算 / 最佳成绩 / 暂停菜单三按钮 / 超时判负 / 再来一次 / 设置生效 / `file://` 加载，全部通过。
+
+### uni-app 外壳 H5 版（6 项，全部 PASS，`verify-h5-stage4.mjs`）
+
+| 编号 | 测试内容 | 结果 | 实测数据 |
+| --- | --- | --- | --- |
+| H01 | 主菜单：标题 / 开始游戏 / 设置 / 最佳纪录 / 阶段 4 版本行 | **PASS** | 文本含「阶段 4 · 四种玩法（5 关全开）」 |
+| H02 | 关卡入口：5 张卡片全部可玩（无锁定卡片、无「敬请期待」） | **PASS** | `lockedCount=0`；5 个关名 + 四个玩法标签 + 「全部 5 个关卡」 |
+| H03 | 5 关全部可从外壳进入：iframe 携带 `level=<id>` 且引擎 `race.kind` 一一对应 | **PASS** | 1→coast(940) 2→stunt(1368) 3→obstacle(728) 4→highway(1800) 5→physics(976)；`sound=1&quality=high` |
+| H04 | 设置页：切「音效关」「画质低」并写入 uni storage | **PASS** | `er_settings={"sound":false,"quality":"low"}` |
+| H05 | 设置生效回路：再次进入关卡时引擎收到 `sound=0 & quality=low`，且为所选障碍关 | **PASS** | `level=obstacle-foundry&sound=0&quality=low`，诊断 `kind=obstacle settings={sound:false,quality:'low'}` |
+| H06 | H5 外壳无控制台错误 / 异常 | **PASS** | `[]` |
+
+### 无头物理仿真（纯逻辑层，非真机 / 非浏览器）
+
+机器人司机（纯追踪 + 按曲率限速 + 缺口 / 移动平台 / 断裂路面自动换线）以固定步长 1/60s 跑完全部关卡；「100% 配速」= 按 `maxLatAccel×0.92` 的弯道极限速度行驶，「80% 配速」= 把所有目标速度降为 80%（模拟谨慎驾驶）。结果仅用于标定关卡参数与评级阈值，**不作为真机性能或手感的证据**：
+
+| 关卡 | 100% 配速用时 | 评级 | 80% 配速用时 | 评级 | 跌落 | 最大腾空 | 备注（跌落 0） |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| coast-straight | 18.95s | S | 21.37s | S | 0 | — | 评级阈值 S22 / A26 / B33 |
+| stunt-skyway | 35.27s | S | 41.42s | A | 0 | 0.85s | 两座跳台均可飞越（落地 y 分别为 84.5 / 121.5） |
+| obstacle-foundry | 15.77s | S | 17.43s | S | 0 | — | 全程不撞障碍；断裂路面 / 移动平台自动换线 |
+| highway-riviera | 36.88s | S | 43.30s | A | 0 | — | 车流不碰撞（换线） |
+| physics-canyon | 20.72s | S | 23.15s | A | 0 | 1.05s | 跳台 / 坡道冲刺均落在平台 |
+
+- 赛道自交检查（`geom.ts`）：5 条赛道弧长相距 > 40m 的采样点之间空间距离均 ≥ 9.5m 或高度差 ≥ 6m（`near=0`），无重叠路段；stunt 包围盒 x[-586,0] z[-521,0] y[60.0,121.5]。
+
+### 本阶段发现并修复的问题
+
+| # | 问题 | 根因 | 修复 |
+| --- | --- | --- | --- |
+| 1 | A4 螺旋环塔按住左转 + 油门时车辆在环塔内左右撞墙、甩头打转，无法通过 | ① 环塔半径 54m（340m / 360°）过小：全油门很快超过横向抓地上限，且触屏为二值转向，减速后转向半径骤减（r=v²/a）横穿路面；② 撞墙只钳制位置不导向，减速后车头继续朝内，反复撞墙失速 | ① 环塔加宽为 73.2m（460m / 360°、上升 22m、半宽 7.0、护栏内缩 6.0）；② 物理层新增**护栏导向**：贴护栏时车头以 8 rad/s 导向赛道切线，刮擦减速由 2.2/s 降为 1.2/s（所有关卡通用，弯道撞墙后沿护栏滑行而非打转）；A4 复测 PASS |
+| 2 | 下坡时车辆出现「一顿一顿的微跳」，偶尔失去转向 | 贴地判定只允许 `y <= support + 0.8` 吸附，下坡时路面下降快于车辆吸附范围 | 增加贴地跟随量 `followDown = 0.5 + speed×dt×0.5`；坡度重力系数 0.55 → 0.8（上坡掉速、下坡加速更明显）；无头仿真 5 关下坡段无腾空 |
+| 3 | 评级 / 时限失真：80% 配速在 5 关全是 S，时限 100–120s 几乎不可能超时 | 初版阈值按估计填写，未做标定 | 以无头仿真（100% / 80% 配速）重新标定：coast S22/A26/B33 限 55s；stunt S41/A48/B60 限 70s；obstacle S19/A23/B30 限 45s；highway S42/A50/B62 限 70s；physics S23/A28/B36 限 55s（80% 配速本轮为 S/A/S/A/A） |
+| 4 | 车辆 / 赛道若干物理与渲染细节缺陷 | — | 跳台前加长加速直道（stunt 76m / 70m）使慢速过弯玩家也有足够距离提速到跳台所需车速（第一跳台约需 150 km/h、第二跳台约需 139 km/h）；断裂路面的护栏只立在仍有路面的一侧；移动平台黄黑警示边条改为平台网格子对象随平台平移；各关 `fallY` 按赛道高度重设（stunt 40、obstacle -4.5、highway -2、physics -7）；路灯灯臂矩阵补 `updateMatrix()` |
+| 5 | `TrackModel.query` 重复声明 `heading` 导致打包报错 | 编辑时重复插入一行 | 删除重复声明，`tsc --noEmit` 与 `rolldown` 均通过 |
+
+> 另修正测试脚本自身问题：A4 误把前序 A3 已累计的 `falls=1` 当作本次失败（改为记录基线 `fallsBeforeA4`）；B4 断言重置位置写死起点 24（传送到 420 时已通过检查点 180/384，实际重置到 384）；C1 横向推开方向写死 +1.1（改为断言推开量绝对值）；C3 从弯道中段出发 1 秒内尚未碰到护栏（改为从 45° 弯道入口 s=190 出发）；阶段 3 脚本清理 profile 目录在 Windows 上触发安全删除超时（改为每次运行独立 profile 目录）；A2 文案 n/29 → n/28。
+>
+> 交付前重跑全部自动化：**引擎阶段 4 32/32 PASS、阶段 3 回归 29/29 PASS、H5 外壳 6/6 PASS**；`tsc --noEmit` 0 错误；HBuilderX `publish web` 与 `appResource` 重新导出成功（`unpackage/resources/__UNI__1E11F29/www` 1.5 MB，`game.js` 679,597 字节与仓库产物 sha1 一致）。
+
+## S4-7. 尚未验证的内容（不宣称通过）
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| 阶段 4 四种玩法在 Android 真机上的手感 / 外观 / 音效 | **NOT TESTED** | 桌面 headless 自动化与无头仿真已通过；需用户按 `docs/ANDROID_TEST_GUIDE_STAGE4.md` 真机实测 5 关 |
+| 真机 FPS / 中低端机性能 | **NOT TESTED** | 本阶段未采集任何真机帧率；装饰物 / 实例化 / 阴影开销需真机确认（headless SwiftShader 的 FPS 不代表手机） |
+| 金币 / 障碍 / 车流 / 移动平台在真机上的观感与判定宽容度 | **NOT TESTED** | 判定数值按逻辑层实现并自动化验证，真机手感（尤其巨锤 / 挡板的躲避窗口、跳台速度门槛）待确认 |
+| 螺旋环塔在真机触屏二值转向下的实际体验 | **NOT TESTED** | 逻辑层验证「按住左转 + 油门可沿护栏通过」；真机触屏长时间按住 + 低帧率下的可玩性待确认 |
+| 阶段 3 真机项（宿主行、`postMessage`、query、音效出声） | **NOT TESTED** | 阶段 3 报告 S3-7 全部保留；如用户尚未实测，请在阶段 4 真机验证时一并确认 |
+| 阶段 4 的 APK 云打包与实际安装 | **NOT TESTED** | 仅验证 `appResource` 导出；正式打包留阶段 7 |
+| 断网启动 / 返回键 / 切后台恢复 / 长时间稳定性 | **NOT TESTED** | 阶段 1 遗留项，阶段 7 统一验证 |
+| 阶段 5 车库成长系统 | **NOT TESTED（未开始）** | 下一阶段 |
+
+## S4-8. 已知问题与阶段 4 边界
+
+1. 赛车、场景装饰仍为程序化占位资产（阶段 6 替换 / 精细化）；5 个关卡共用同一套车辆数据 `DEFAULT_SPEC`（改装 / 升级在阶段 5）。
+2. 金币仅第 2 关（云端回环，28 枚）有；其余关卡 `coinTotal=0` 时 HUD 与结算金币行自动隐藏；金币暂无消耗去处（阶段 5 车库消费）。
+3. 车流为同向行驶（17–27 m/s），不会出现对向车；碰撞只做减速 + 横向推开，不做车辆损毁 / 物理推挤。
+4. 障碍与车流碰撞使用统一冷却（`hazardCooldown`：巨锤 / 挡板 / 车流 0.9s，路障桶 0.6s），冷却期间不会重复判定；挡板 / 车流的「顶回 / 推开」为位置瞬移式修正（无动画过渡）。
+5. 漂移为「高速 + 刹车 + 转向」触发的街机式甩尾，无独立漂移蓄力 / 得分系统。
+6. 检查点 / 终点要求 `grounded`（落地判定），因此空中穿过检查点位置不会计数，需落地后再经过。
+7. 真机上的触屏按钮布局、横屏、状态栏遮挡等外观问题沿用阶段 2/3 结论，本阶段未改 HUD 布局（仅新增金币计数与结算金币行）。
+8. 无头仿真机器人不是玩家：它证明关卡「逻辑上可通行、评级阈值有区分度」，**不能证明手感好玩**。
+
+## S4-9. 回滚方法
+
+- 阶段 4 代码与产物在 `ER-005`，文档在 `ER-005b`；阶段 3 在 `ER-004 / ER-004b`。
+- 回到阶段 3：`git revert <ER-005> <ER-005b>`，或 `git reset --hard f0dcfae`（仅本地仓库；之后 `cd game-engine && npm run build` 可重建阶段 3 产物）。
+- 仅回滚引擎产物：`git checkout f0dcfae -- hybrid/html/game`。
+- 仅回滚外壳页面：`git checkout f0dcfae -- pages`（会同时移除 5 关全开卡片，恢复阶段 3 占位）。
+
+## S4-10. Git commit
+
+- `ER-005: stage 4 four gameplay modes (stunt, obstacle, highway, physics)`
+- `ER-005b: stage 4 docs, test report and android test guide`
+
+## S4-11. 下一阶段任务（阶段 5：车库成长）
+
+- 车辆数据从 `DEFAULT_SPEC` 单一常量升级为可升级配置（引擎 / 加速 / 操控 / 极速等），车库页读取 / 写入本地进度，金币可用于升级（阶段 4 已实现金币收集与回传接口）。
+- 关卡解锁与进度：5 关（及后续关卡）按通关 / 评级解锁，主菜单与关卡页展示金币、最佳成绩、评级。
+- 多车辆选择（如车型差异：极速型 / 操控型 / 均衡型）仍共用同一套车辆物理接口。
+- 需先由用户完成阶段 4 真机验证（`docs/ANDROID_TEST_GUIDE_STAGE4.md`），确认四种玩法可玩、无明显卡点后再开始阶段 5。
