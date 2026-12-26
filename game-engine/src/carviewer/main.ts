@@ -3,6 +3,7 @@
 // + 多车漆色板（金属橙 / 深空灰 / 冰川银 / 赤焰红 / 苍蓝）+ 拖拽自由旋转 + 实时渲染统计。
 // 不接入游戏流程；供车辆外观审核使用（实际 Three.js 渲染，非效果图）。
 import { Showroom } from '../showroom/Showroom'
+import { ensureCarTemplate, carTemplateStats } from '../vehicle/CarGltf'
 import { accentForPaint } from '../vehicle/CarModel'
 import type { CarDef } from '../vehicle/Vehicles'
 
@@ -26,8 +27,8 @@ const VIEWS: Array<{ id: string; name: string; en: string; args: [number, number
   { id: 'rearleft', name: '后左 45°', en: 'REAR L', args: [142, 11, 1.0, 0, 0.52, 0] },
   { id: 'rearright', name: '后右 45°', en: 'REAR R', args: [-142, 11, 1.0, 0, 0.52, 0] },
   { id: 'roof', name: '车顶', en: 'TOP', args: [18, 56, 1.05, 0, 0.45, 0] },
-  { id: 'wheel', name: '轮毂特写', en: 'WHEEL', args: [-135, 8, 0.42, -0.86, 0.37, -1.38] },
-  { id: 'wing', name: '尾翼细节', en: 'WING', args: [152, 18, 0.52, 0.1, 1.0, 1.95] }
+  { id: 'wheel', name: '轮毂特写', en: 'WHEEL', args: [58, 5, 0.66, 0.86, 0.42, 1.36] },
+  { id: 'wing', name: '尾翼细节', en: 'WING', args: [158, 16, 0.56, 0.05, 0.95, -1.85] }
 ]
 
 function $(id: string): HTMLElement {
@@ -40,10 +41,12 @@ function carDef(paint: { id: string; color: number }): CarDef {
   return { id: 'review-' + paint.id, name: paint.id, tag: '', desc: '', price: 0, color: paint.color, base: UPGRADE_BASE }
 }
 
-function bootstrap(): void {
+async function bootstrap(): Promise<void> {
   const stage = $('stage')
   let showroom: Showroom
   try {
+    $('boot').innerHTML = '<b>加载 CarConcept 超跑模型…</b><span>Khronos glTF-Sample-Assets · CC-BY 4.0</span>'
+    await ensureCarTemplate()
     showroom = new Showroom(stage, 'studio')
   } catch (err) {
     const boot = $('boot')
@@ -108,11 +111,20 @@ function bootstrap(): void {
     writeDiag()
     toast(`车漆：${p.name}`)
   }
-  const collectInfo = (): { paint: string; view: string; stats: ReturnType<Showroom['getStats']>; detail: Record<string, number>; accent: number; color: number } => ({
+  const collectInfo = (): {
+    paint: string
+    view: string
+    stats: ReturnType<Showroom['getStats']>
+    detail: Record<string, number>
+    model: Record<string, number | string> | null
+    accent: number
+    color: number
+  } => ({
     paint: paint.id,
     view: view.id,
     stats: showroom.getStats(),
     detail: showroom.getCarDetail(),
+    model: carTemplateStats(),
     accent: accentForPaint(paint.color),
     color: paint.color
   })
@@ -169,13 +181,11 @@ function bootstrap(): void {
   window.addEventListener('pagehide', () => showroom.dispose())
 }
 
-try {
-  bootstrap()
-} catch (err) {
+bootstrap().catch((err) => {
   const boot = document.getElementById('boot')
   if (boot) {
     boot.classList.remove('hidden')
     boot.classList.add('error')
     boot.innerHTML = '<b>车辆展示启动失败</b>' + (err instanceof Error ? err.message : String(err))
   }
-}
+})

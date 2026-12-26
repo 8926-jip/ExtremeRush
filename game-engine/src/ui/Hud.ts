@@ -5,7 +5,7 @@ import { formatTime } from '../core/Settings'
 import type { RacePhase } from '../gameplay/RacingScene'
 
 export type HudState = 'ok' | 'warn' | 'fail' | undefined
-export type StaticHudKey = 'webgl' | 'renderer' | 'three' | 'env' | 'settings' | 'car' | 'host'
+export type StaticHudKey = 'webgl' | 'renderer' | 'three' | 'env' | 'settings' | 'car' | 'carModel' | 'host'
 export type RunHudKey = 'fps' | 'size' | 'vehicle' | 'fx'
 
 export interface RunHudData {
@@ -89,7 +89,7 @@ export class Hud {
 
   constructor() {
     const byId = (id: string): HTMLElement | null => document.getElementById(id)
-    for (const key of ['webgl', 'renderer', 'three', 'env', 'settings', 'car', 'host'] as StaticHudKey[]) {
+    for (const key of ['webgl', 'renderer', 'three', 'env', 'settings', 'car', 'carModel', 'host'] as StaticHudKey[]) {
       const el = byId('hud-' + key)
       if (el) this.staticNodes.set(key, el)
     }

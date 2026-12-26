@@ -592,6 +592,7 @@
     <div class="hud-row"><span class="k">车辆</span><span class="v" id="hud-vehicle">-</span></div>
     <div class="hud-row"><span class="k">设置</span><span class="v" id="hud-settings">-</span></div>
     <div class="hud-row"><span class="k">赛车</span><span class="v" id="hud-car">-</span></div>
+    <div class="hud-row"><span class="k">车型</span><span class="v" id="hud-carModel">-</span></div>
     <div class="hud-row"><span class="k">特效</span><span class="v" id="hud-fx">-</span></div>
     <div class="hud-row"><span class="k">宿主</span><span class="v" id="hud-host">-</span></div>
     <div class="hud-row"><span class="k">环境</span><span class="v" id="hud-env">-</span></div>
@@ -719,6 +720,8 @@
     }
   </script>
   <!-- 经典脚本（IIFE），相对路径；由 game-engine 构建生成 -->
+  <!-- ER-008：CarConcept 模型（CC-BY 4.0）base64 数据，独立脚本只加载一次 -->
+  <script src="./assets/carconcept-data.js"></script>
   <script src="./assets/game.js"></script>
 </body>
 </html>

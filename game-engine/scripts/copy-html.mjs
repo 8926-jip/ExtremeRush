@@ -9,8 +9,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const publicDir = resolve(root, 'public')
 const outDir = resolve(root, '../hybrid/html/game')
 
-if (!existsSync(resolve(outDir, 'assets/game.js')) || !existsSync(resolve(outDir, 'assets/showroom.js')) || !existsSync(resolve(outDir, 'assets/carviewer.js'))) {
-  console.error('[copy-html] 未找到构建产物 assets/game.js / showroom.js / carviewer.js，请先确认三次 vite build 成功')
+if (!existsSync(resolve(outDir, 'assets/game.js')) || !existsSync(resolve(outDir, 'assets/showroom.js')) || !existsSync(resolve(outDir, 'assets/carviewer.js')) || !existsSync(resolve(outDir, 'assets/carconcept-data.js'))) {
+  console.error('[copy-html] 未找到构建产物 assets/game.js / showroom.js / carviewer.js / carconcept-data.js')
   process.exit(1)
 }
 
@@ -29,7 +29,9 @@ for (const legacy of ['data', 'textures']) {
 const size = statSync(resolve(outDir, 'assets/game.js')).size
 const sizeShowroom = statSync(resolve(outDir, 'assets/showroom.js')).size
 const sizeViewer = statSync(resolve(outDir, 'assets/carviewer.js')).size
+const sizeCar = statSync(resolve(outDir, 'assets/carconcept-data.js')).size
 console.log('[copy-html] 输出目录:', outDir)
 console.log('[copy-html] assets/game.js =', (size / 1024).toFixed(1), 'KB（IIFE 经典脚本）')
 console.log('[copy-html] assets/showroom.js =', (sizeShowroom / 1024).toFixed(1), 'KB（IIFE 经典脚本）')
 console.log('[copy-html] assets/carviewer.js =', (sizeViewer / 1024).toFixed(1), 'KB（IIFE 经典脚本）')
+console.log('[copy-html] assets/carconcept-data.js =', (sizeCar / 1024).toFixed(1), 'KB（CarConcept GLB base64）')

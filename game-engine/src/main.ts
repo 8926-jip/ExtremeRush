@@ -9,6 +9,7 @@ import { parseSettingsFromQuery } from './core/Settings'
 import { findLevel } from './gameplay/Levels'
 import { Hud } from './ui/Hud'
 import { parseVehicleQuery } from './vehicle/Vehicles'
+import { ensureCarTemplate, carTemplateStats } from './vehicle/CarGltf'
 
 function envLabel(): string {
   const ua = navigator.userAgent || ''
@@ -20,7 +21,7 @@ function envLabel(): string {
   return `${protocol} · 桌面浏览器`
 }
 
-function bootstrap(): void {
+async function bootstrap(): Promise<void> {
   const hud = new Hud()
 
   // ---------- 0. 设置与关卡（由 uni-app 游戏页通过 query 传入） ----------
@@ -105,7 +106,20 @@ function bootstrap(): void {
     return
   }
 
-  // ---------- 2. 初始化渲染器与赛车场景 ----------
+  // ---------- 2. 加载真实赛车模型（Khronos CarConcept，CC-BY 4.0）后再初始化场景 ----------
+  try {
+    await ensureCarTemplate()
+    const carStats = carTemplateStats()
+    if (carStats) diagBase.carModel = carStats
+  } catch (err) {
+    // 模型解析失败不直接黑屏：打印错误并以旧程序化车兜底（诊断可见）
+    console.error('[engine] CarConcept 模型加载失败，将回退程序化模型', err)
+    diagBase.carModelError = err instanceof Error ? err.message : String(err)
+  }
+  const carStatsNow = carTemplateStats()
+  if (carStatsNow) hud.setStatic('carModel', `CarConcept GLB · ${carStatsNow.triangles} 三角面 · 长 ${carStatsNow.length}m · ${carStatsNow.meshes} 部件 · CC-BY 4.0`, carStatsNow ? 'ok' : 'warn')
+
+  // ---------- 3. 初始化渲染器与赛车场景 ----------
   let app: GameApp
   try {
     const container = document.getElementById('game-root')
@@ -133,15 +147,13 @@ function bootstrap(): void {
     }
     ;(window as unknown as { __ER_DEBUG__?: typeof debugApi }).__ER_DEBUG__ = debugApi
   }
-  console.log('[engine] ExtremeRush ER-008 视觉整改（3D 展厅 / 海景示范赛道 / 实景赛事选择）已启动')
+  console.log('[engine] ExtremeRush ER-008 第二轮（CarConcept 真实超跑模型 / 3D 展厅 / 海岸示范赛道）已启动')
 }
 
-try {
-  bootstrap()
-} catch (err) {
-  // 兜底：任何未预料的同步异常也要让用户看到原因
+bootstrap().catch((err) => {
+  // 兜底：任何未预料的异常也要让用户看到原因
   const message = err instanceof Error ? err.message : String(err)
   const win = window as Window & { __erBootFail?: (m: string) => void }
   if (win.__erBootFail) win.__erBootFail('运行错误：' + message)
   console.error('[engine] 启动异常', err)
-}
+})

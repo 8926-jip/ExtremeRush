@@ -17,7 +17,7 @@ import type { InputManager } from '../input/InputManager'
 import { getTrackSpec } from '../track/levelSpecs'
 import { Track } from '../track/Track'
 import type { LevelKind, TrackSpec } from '../track/TrackModel'
-import { CarModel } from '../vehicle/CarModel'
+import { createCarModel, type CarModelApi } from '../vehicle/CarGltf'
 import { SceneFx, type FxQuality } from '../fx/Effects'
 import { DEFAULT_SPEC, VehiclePhysics, type VehicleSpec } from '../vehicle/VehiclePhysics'
 import { rankForTime, type LevelConfig, type Rank } from './Levels'
@@ -215,7 +215,7 @@ export class RacingScene {
 
   private readonly track: Track
   private readonly spec: TrackSpec
-  private readonly car: CarModel
+  private readonly car: CarModelApi
   private readonly physics: VehiclePhysics
   private readonly camSystem: CameraSystem
   private readonly fx: SceneFx
@@ -322,7 +322,7 @@ export class RacingScene {
     this.track.applySceneAtmosphere(scene)
 
     // ---------- 赛车与物理 ----------
-    this.car = new CarModel(options.carColor)
+    this.car = createCarModel(options.carColor ?? 0xff5a1f)
     scene.add(this.car.root)
     this.physics = new VehiclePhysics(options.vehicleSpec ?? DEFAULT_SPEC)
     this.bestTime = loadBest(this.level.id)

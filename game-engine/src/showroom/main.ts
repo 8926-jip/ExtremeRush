@@ -5,6 +5,7 @@
 //   页面跳转通过 post('navigate', { to }) 交给 uni-app 宿主（App: uni.postMessage / H5: parent.postMessage）。
 // - 对外暴露 window.__SHOWROOM_DEBUG__.info() 供自动化验证读取真实渲染统计（drawCalls / triangles / fps / carId / yaw）。
 import { Showroom } from './Showroom'
+import { ensureCarTemplate } from '../vehicle/CarGltf'
 import { createPlatformBridge } from '../core/PlatformBridge'
 import {
   CARS,
@@ -124,7 +125,7 @@ function $(id: string): HTMLElement {
   return el
 }
 
-function bootstrap(): void {
+async function bootstrap(): Promise<void> {
   const params = new URLSearchParams(location.search)
   const mode: 'menu' | 'garage' = params.get('mode') === 'garage' ? 'garage' : 'menu'
   let progress: Progress = defaultProgress()
@@ -149,6 +150,8 @@ function bootstrap(): void {
   const container = $('stage')
   let showroom: Showroom
   try {
+    // 先解析真实赛车模型（CarConcept GLB），就绪后再建场景（期间 boot 遮罩显示「加载赛车」）
+    await ensureCarTemplate()
     showroom = new Showroom(container, mode)
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
@@ -541,9 +544,7 @@ function bootstrap(): void {
   window.addEventListener('pagehide', () => showroom.dispose())
 }
 
-try {
-  bootstrap()
-} catch (err) {
+bootstrap().catch((err) => {
   const msg = err instanceof Error ? err.message : String(err)
   const boot = document.getElementById('boot')
   if (boot) {
@@ -552,4 +553,4 @@ try {
     boot.innerHTML = '<b>展厅启动失败</b>' + msg
   }
   console.error('[showroom] 启动异常', err)
-}
+})

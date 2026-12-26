@@ -2,7 +2,8 @@
 // 内容：程序化影棚环境反射（PMREM）+ 环形暗场背景 + 高光地台 + 旋转展示转台 + 三灯位布光 + 接触阴影 + 浮尘粒子。
 // 车辆由 CarModel（截面放样 GT 赛车）构建，支持拖拽旋转、自动缓转、换车（重建模型 + 车灯反射 + 缩放弹入）。
 import * as THREE from 'three'
-import { CarModel, accentForPaint } from '../vehicle/CarModel'
+import { accentForPaint } from '../vehicle/CarModel'
+import { createCarModel, type CarModelApi } from '../vehicle/CarGltf'
 import type { CarDef } from '../vehicle/Vehicles'
 
 const TURNTABLE_Y = 0.075
@@ -173,7 +174,7 @@ export class Showroom {
   private readonly dust: THREE.Points
   private readonly dustBase: Float32Array
   private readonly dustSpeeds: Float32Array
-  private car: CarModel | null = null
+  private car: CarModelApi | null = null
   private carId: string | null = null
   private viewMode: 'menu' | 'garage' | 'studio' = 'menu'
   private presetActive = false
@@ -470,7 +471,7 @@ export class Showroom {
     const az = (azDeg * Math.PI) / 180
     const el = (elDeg * Math.PI) / 180
     const fit = aspect < 1.45 ? 1.38 : aspect < 1.75 ? 1.12 : 1
-    const dist = 6.1 * distMul * fit
+    const dist = 6.9 * distMul * fit
     this.camera.clearViewOffset()
     this.camera.position.set(tx + Math.sin(az) * Math.cos(el) * dist, ty + Math.sin(el) * dist, tz + Math.cos(az) * Math.cos(el) * dist)
     this.camera.lookAt(tx, ty, tz)
@@ -509,8 +510,10 @@ export class Showroom {
       this.car = null
     }
     const accent = accentForPaint(def.color)
-    this.car = new CarModel(def.color, accent)
+    this.car = createCarModel(def.color, accent)
     this.car.root.position.set(0, 0.015, 0)
+    // 游戏内车头朝 -Z；展厅固定机位与主菜单机位都在 +Z 一侧，展示时把车整体转 180° 让车头朝向镜头
+    this.car.root.rotation.y = Math.PI
     this.carPivot.add(this.car.root)
     this.carId = def.id
     // 车灯颜色与展示环、补光颜色跟随车辆风格
@@ -522,7 +525,7 @@ export class Showroom {
   }
 
   /** 当前展示车（供外部更新刹车灯 / 火焰演示等，可空） */
-  get carModel(): CarModel | null {
+  get carModel(): CarModelApi | null {
     return this.car
   }
 

@@ -2,7 +2,7 @@
 // 两种视角共享同一车辆状态；切换视角只改变相机的位置/朝向求解方式，绝不改动车辆物理状态。
 import * as THREE from 'three'
 import type { VehicleState } from '../vehicle/VehiclePhysics'
-import type { CarModel } from '../vehicle/CarModel'
+import type { CarModelApi } from '../vehicle/CarGltf'
 
 export type CameraMode = 'chase' | 'cockpit'
 
@@ -72,7 +72,7 @@ export class CameraSystem {
   update(
     dt: number,
     state: VehicleState,
-    car: CarModel,
+    car: CarModelApi,
     speedRatio: number,
     elapsed: number
   ): void {
@@ -133,7 +133,7 @@ export class CameraSystem {
 
   // ---------------- 第一人称驾驶舱 ----------------
 
-  private updateCockpit(state: VehicleState, car: CarModel, speedRatio: number, elapsed: number): void {
+  private updateCockpit(state: VehicleState, car: CarModelApi, speedRatio: number, elapsed: number): void {
     // 更新世界矩阵后取座舱锚点的世界坐标，确保相机严格位于车内驾驶员位置
     car.root.updateMatrixWorld(true)
     this.tmpPos.setFromMatrixPosition(car.cockpitAnchor.matrixWorld)
