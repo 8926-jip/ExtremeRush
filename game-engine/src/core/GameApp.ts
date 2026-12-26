@@ -1,11 +1,15 @@
-// 游戏应用主类：负责 Three.js 渲染器生命周期、渲染循环、暂停、尺寸适配与资源释放。
-// 具体玩法（赛道 / 赛车 / 摄像机 / 输入）由 RacingScene 承载，本类不包含玩法逻辑。
+// 游戏应用主类：负责 Three.js 渲染器生命周期、渲染循环、暂停、关卡流程衔接、尺寸适配与资源释放。
+// 具体玩法（赛道 / 赛车 / 输入 / 计分）由 RacingScene 承载，界面由 Hud 承载，本类只做编排。
 import * as THREE from 'three'
-import { FpsMeter } from './Diagnostics'
-import { RacingScene, type RacingSnapshot } from '../gameplay/RacingScene'
+import type { Sfx } from '../audio/Sfx'
+import { RacingScene, type RaceResult, type RacingSnapshot } from '../gameplay/RacingScene'
+import type { LevelConfig } from '../gameplay/Levels'
 import { InputManager } from '../input/InputManager'
 import { Hud } from '../ui/Hud'
 import { TouchControls } from '../ui/TouchControls'
+import { FpsMeter } from './Diagnostics'
+import type { HostBridge } from './PlatformBridge'
+import { formatTime, QUALITY_PROFILES, type GameSettings } from './Settings'
 
 export interface AppSnapshot {
   fps: number
@@ -16,6 +20,14 @@ export interface AppSnapshot {
   canvasHeight: number
   pixelRatio: number
   elapsedSeconds: number
+  shadows: boolean
+}
+
+export interface GameAppDeps {
+  settings: GameSettings
+  level: LevelConfig
+  bridge: HostBridge
+  sfx: Sfx
 }
 
 export class GameApp {
@@ -29,6 +41,7 @@ export class GameApp {
   private readonly container: HTMLElement
   private readonly hud: Hud
   private readonly diagBase: Record<string, unknown>
+  private readonly deps: GameAppDeps
 
   private rafId = 0
   private lastTime = 0
@@ -39,10 +52,11 @@ export class GameApp {
   private contextLost = false
   private unsubscribePause: (() => void) | null = null
 
-  constructor(container: HTMLElement, hud: Hud, diagBase: Record<string, unknown>) {
+  constructor(container: HTMLElement, hud: Hud, diagBase: Record<string, unknown>, deps: GameAppDeps) {
     this.container = container
     this.hud = hud
     this.diagBase = diagBase
+    this.deps = deps
   }
 
   /** 启动渲染器并进入渲染循环；初始化失败时抛出异常，由调用方显示错误提示 */
@@ -50,6 +64,7 @@ export class GameApp {
     if (this.renderer) {
       throw new Error('引擎已初始化，禁止重复初始化')
     }
+    const quality = QUALITY_PROFILES[this.deps.settings.quality]
 
     // WebGLRenderer 在 Three.js r188 中仅支持 WebGL 2；不支持时会在此抛错
     this.renderer = new THREE.WebGLRenderer({
@@ -57,7 +72,8 @@ export class GameApp {
       powerPreference: 'high-performance',
       alpha: false
     })
-    this.renderer.shadowMap.enabled = true
+    // 画质档位：低画质关闭实时阴影，保中低端机帧率
+    this.renderer.shadowMap.enabled = quality.shadows
     // Three.js r188 已移除 PCFSoftShadowMap，使用移动端更稳的 PCF 阴影过滤
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -70,13 +86,26 @@ export class GameApp {
     this.input = new InputManager()
     this.racing = new RacingScene(this.scene, this.renderer, {
       input: this.input,
-      onEvent: (message) => this.hud.showToast(message)
+      level: this.deps.level,
+      shadowMapSize: quality.shadowMapSize,
+      sfx: this.deps.sfx,
+      onEvent: (message) => this.hud.showToast(message),
+      onCountdown: (n) => this.hud.showCountdown(n),
+      onFinish: (result) => this.handleFinish(result)
     })
     this.touch = new TouchControls(this.input)
 
     // 暂停由应用层统一管理：冻结物理更新、清空持续输入、显示暂停遮罩
     this.unsubscribePause = this.input.onEdge('pause', () => this.togglePause())
     this.hud.onResumeClick(() => this.setPaused(false))
+    this.hud.onRestartClick(() => this.restart())
+    this.hud.onMenuClick(() => this.exitToMenu())
+    this.hud.onRetryClick(() => this.restart())
+    this.hud.onResultExitClick(() => this.exitToMenu())
+
+    // 首次用户手势解锁 Web Audio（浏览器 / WebView 音频自动播放限制）
+    window.addEventListener('pointerdown', this.onUserGesture, { capture: true, passive: true })
+    window.addEventListener('keydown', this.onUserGesture, true)
 
     this.resize()
     window.addEventListener('resize', this.onResize)
@@ -98,8 +127,11 @@ export class GameApp {
     if (paused) {
       this.input?.clearAll()
       this.touch?.resetVisual()
+      this.deps.sfx.setEngine(0, false, false)
+      this.hud.setPaused(true, this.describePauseInfo())
+    } else {
+      this.hud.setPaused(false)
     }
-    this.hud.setPaused(paused)
     // 立即同步一次 HUD / 诊断数据，保证暂停瞬间的读数与画面一致（暂停期间循环不更新 UI）
     this.syncUiNow()
     this.lastTime = performance.now()
@@ -110,11 +142,28 @@ export class GameApp {
   }
 
   togglePause(): void {
+    // 已冲线 / 已判负时结算界面覆盖屏幕，ESC 不再叠加暂停菜单
+    if (this.racing?.isFrozen()) return
     this.setPaused(!this.paused)
   }
 
   isPaused(): boolean {
     return this.paused
+  }
+
+  /** 重新开始本关（暂停菜单 / 结算界面共用）：清空计时、检查点、跌落并重新倒计时 */
+  restart(): void {
+    if (this.disposed || !this.racing) return
+    if (this.paused) this.setPaused(false)
+    this.hud.hideResult()
+    this.input?.clearAll()
+    this.touch?.resetVisual()
+    this.racing.restart()
+    this.syncUiNow()
+    this.lastTime = performance.now()
+    if (!document.hidden && !this.contextLost && !this.paused && this.rafId === 0) {
+      this.rafId = requestAnimationFrame(this.loop)
+    }
   }
 
   /** 获取当前运行快照（用于诊断输出） */
@@ -129,7 +178,8 @@ export class GameApp {
       canvasWidth: renderer ? renderer.domElement.width : 0,
       canvasHeight: renderer ? renderer.domElement.height : 0,
       pixelRatio: renderer ? renderer.getPixelRatio() : 1,
-      elapsedSeconds: Math.round(this.elapsed * 10) / 10
+      elapsedSeconds: Math.round(this.elapsed * 10) / 10,
+      shadows: renderer ? renderer.shadowMap.enabled : false
     }
   }
 
@@ -145,6 +195,8 @@ export class GameApp {
     window.removeEventListener('orientationchange', this.onResize)
     document.removeEventListener('visibilitychange', this.onVisibilityChange)
     window.removeEventListener('pagehide', this.onPageHide)
+    window.removeEventListener('pointerdown', this.onUserGesture, true)
+    window.removeEventListener('keydown', this.onUserGesture, true)
 
     if (this.renderer) {
       this.renderer.domElement.removeEventListener('webglcontextlost', this.onContextLost)
@@ -160,6 +212,8 @@ export class GameApp {
 
     this.racing?.dispose()
     this.racing = null
+
+    this.deps.sfx.dispose()
 
     if (this.renderer) {
       this.renderer.dispose()
@@ -192,12 +246,25 @@ export class GameApp {
     const delta = Math.min(Math.max(rawDelta, 0), 0.1)
     this.elapsed += delta
 
+    const racing = this.racing as RacingScene
     this.fps.update(delta)
-    this.racing!.update(delta, this.elapsed)
-    this.renderer!.render(this.scene!, this.racing!.camera)
+
+    // 结算 / 判负后冻结车辆与计时（结算界面覆盖，场景保持最后一帧）
+    if (!racing.isFrozen()) {
+      racing.update(delta, this.elapsed)
+      const hold = this.input ? this.input.read() : { throttle: false }
+      const ratio = racing.getSpeedKmh() / Math.max(1, racing.getMaxSpeedKmh())
+      this.deps.sfx.setEngine(ratio, hold.throttle, true)
+    }
+    this.renderer!.render(this.scene as THREE.Scene, racing.camera)
 
     // 速度表逐帧刷新（内部只在整数变化时写 DOM）
-    this.hud.updateSpeed(this.racing!.getSpeedKmh(), this.racing!.getMaxSpeedKmh())
+    this.hud.updateSpeed(racing.getSpeedKmh(), racing.getMaxSpeedKmh())
+    if (racing.getPhase() === 'countdown') {
+      this.hud.updateTimer(0)
+    } else if (racing.getPhase() === 'racing') {
+      this.hud.updateTimer(racing.getRaceTime())
+    }
 
     // 诊断 HUD 每 250ms 刷新一次，避免每帧操作 DOM
     this.hudTimer += delta
@@ -207,10 +274,15 @@ export class GameApp {
     }
   }
 
-  /** 立即把速度与诊断数据刷新到 DOM（暂停 / 恢复时调用） */
+  /** 立即把速度、计时与诊断数据刷新到 DOM（暂停 / 恢复 / 结算时调用） */
   private syncUiNow(): void {
     if (!this.racing) return
     this.hud.updateSpeed(this.racing.getSpeedKmh(), this.racing.getMaxSpeedKmh())
+    if (this.racing.getPhase() === 'countdown') {
+      this.hud.updateTimer(0)
+    } else {
+      this.hud.updateTimer(this.racing.getRaceTime())
+    }
     this.updateHud()
   }
 
@@ -232,13 +304,22 @@ export class GameApp {
       checkpointPassed: racing.checkpointPassed,
       checkpointTotal: racing.checkpointTotal,
       progressPercent: racing.progressPercent,
-      finished: racing.finished,
+      phase: racing.phase,
       vehicleText: this.describeVehicle(racing)
     })
     this.hud.writeDiag({
       ...this.diagBase,
       runtime: snapshot,
       racing,
+      race: {
+        phase: racing.phase,
+        levelId: this.deps.level.id,
+        levelIndex: this.deps.level.index,
+        levelName: this.deps.level.name,
+        timeLimit: racing.timeLimit,
+        maxFalls: racing.maxFalls
+      },
+      audio: this.deps.sfx.status(),
       input: this.input ? { held: this.input.snapshot(), paused: this.paused } : null
     })
   }
@@ -251,14 +332,68 @@ export class GameApp {
     return `${v.speedKmh} km/h · x=${v.x.toFixed(1)} z=${v.z.toFixed(1)} · ${state}${wall}${brake} · 跌落${r.falls} 重置${r.resets}`
   }
 
+  private describePauseInfo(): string {
+    if (!this.racing) return ''
+    const snap = this.racing.getSnapshot()
+    const progress =
+      snap.phase === 'countdown'
+        ? '发车倒计时'
+        : `用时 ${formatTime(this.racing.getRaceTime())} · 检查点 ${snap.checkpointPassed}/${snap.checkpointTotal}`
+    return `${this.deps.level.name} · ${progress}`
+  }
+
+  // ---------------- 关卡结算 / 退出 ----------------
+
+  /** 冲线或判负时：弹出结算界面并把成绩回传宿主页面 */
+  private handleFinish(result: RaceResult): void {
+    this.input?.clearAll()
+    this.touch?.resetVisual()
+    this.deps.sfx.setEngine(0, false, false)
+    const snap = this.racing ? this.racing.getSnapshot() : null
+    this.hud.showResult({
+      success: result.success,
+      levelName: this.deps.level.name,
+      timeText: formatTime(result.time),
+      bestText: result.best !== null ? formatTime(result.best) : '--',
+      rank: result.rank,
+      newRecord: result.newRecord,
+      checkpointPassed: snap ? snap.checkpointPassed : 0,
+      checkpointTotal: snap ? snap.checkpointTotal : 0,
+      splits: result.splits,
+      falls: result.falls,
+      reason: result.reason
+    })
+    this.deps.bridge.post('result', {
+      levelId: this.deps.level.id,
+      levelIndex: this.deps.level.index,
+      success: result.success,
+      time: result.time,
+      best: result.best,
+      rank: result.rank
+    })
+    this.syncUiNow()
+  }
+
+  /** 返回主菜单：通知宿主页面退出游戏页；若没有宿主（桌面直接打开）则重新开始本关 */
+  private exitToMenu(): void {
+    this.input?.clearAll()
+    this.touch?.resetVisual()
+    this.deps.sfx.setEngine(0, false, false)
+    if (this.deps.bridge.hosted) {
+      this.deps.bridge.exit()
+      return
+    }
+    this.restart()
+  }
+
   // ---------------- 尺寸与事件 ----------------
 
   private resize(): void {
     if (!this.renderer || !this.racing) return
     const width = Math.max(1, this.container.clientWidth || window.innerWidth)
     const height = Math.max(1, this.container.clientHeight || window.innerHeight)
-    // 移动端限制像素比上限为 2，避免高分辨率屏过度消耗 GPU 填充率
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+    // 移动端按画质档位限制像素比上限，避免高分辨率屏过度消耗 GPU 填充率
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, QUALITY_PROFILES[this.deps.settings.quality].pixelRatioCap)
     this.renderer.setPixelRatio(pixelRatio)
     this.renderer.setSize(width, height, false)
     this.racing.resize(width, height)
@@ -266,6 +401,10 @@ export class GameApp {
 
   private onResize = (): void => {
     this.resize()
+  }
+
+  private onUserGesture = (): void => {
+    this.deps.sfx.unlock()
   }
 
   private onVisibilityChange = (): void => {
@@ -285,6 +424,7 @@ export class GameApp {
 
   private pauseLoop(): void {
     if (this.disposed || this.contextLost) return
+    this.deps.sfx.setEngine(0, false, false)
     cancelAnimationFrame(this.rafId)
     this.rafId = 0
   }
@@ -303,6 +443,7 @@ export class GameApp {
     this.contextLost = true
     this.input?.clearAll()
     this.touch?.resetVisual()
+    this.deps.sfx.setEngine(0, false, false)
     cancelAnimationFrame(this.rafId)
     this.rafId = 0
     console.error('[engine] WebGL 上下文丢失')

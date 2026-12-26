@@ -1,0 +1,38 @@
+[
+  {
+    "id": "H01",
+    "name": "uni-app 主菜单：标题 / 开始游戏 / 设置 / 最佳纪录",
+    "pass": true,
+    "detail": "EXTREME RUSH · 3D 闯关赛车 | 极速狂飙：极限赛道 | 阶段 3 · 游戏基础系统 | 开始游戏 | 设置 | 海景直道 · 最佳纪录 | -- | 横屏游玩 · 手机触屏操控 · 第三人称 / 驾驶舱双视角 · 建议 Android 8.0 及以上"
+  },
+  {
+    "id": "H02",
+    "name": "关卡入口：列出海景直道 + 四种玩法占位（A/B/C/D）",
+    "pass": true,
+    "detail": "‹ | 返回 | 关卡选择 | 阶段 3 开放「海景直道」；四种玩法关卡将在阶段 4 陆续开放 | 1 | 基础驾驶 | 海景直道 | 高架海岸直道，掌握加速、刹车、转向与双视角，冲线计时评级 | 最佳 -- | 2 | A 玩法 | 特技飞车 | 高空悬浮赛道、巨型跳台、环形轨道与空中金币 | 阶段 4 开放 | 3 | B 玩法 | 障碍挑战 | 旋转巨锤、移动挡板、断裂道路与限时通过 | 阶段 4 开放 | 4 | C 玩法 | 公路竞速 | 城市高速、山路与沿海道路，避让车流、漂移超车 | 阶段 4 开放 | 5 | D 玩法 | 物理挑战 | 陡坡、平衡桥、狭窄道路与坡道冲刺 | 阶段 4 开放"
+  },
+  {
+    "id": "H03",
+    "name": "游戏页：web-view iframe 加载引擎并就绪，query 传递 level/sound/quality",
+    "pass": true,
+    "detail": "{\"src\":\"http://127.0.0.1:52144/hybrid/html/game/index.html?level=coast-straight&sound=1&quality=high\",\"href\":\"http://127.0.0.1:52144/hybrid/html/game/index.html?level=coast-straight&sound=1&quality=high\",\"phase\":true}"
+  },
+  {
+    "id": "H04",
+    "name": "设置页：切换音效关 / 画质低 并写入 uni storage",
+    "pass": true,
+    "detail": "[[\"er_settings\",\"{\\\"type\\\":\\\"object\\\",\\\"data\\\":{\\\"sound\\\":false,\\\"quality\\\":\\\"low\\\"}}\"]]"
+  },
+  {
+    "id": "H05",
+    "name": "设置生效回路：再次进入游戏时引擎收到 sound=0 & quality=low",
+    "pass": true,
+    "detail": "{\"src\":\"http://127.0.0.1:52144/hybrid/html/game/index.html?level=coast-straight&sound=0&quality=low\",\"diag\":\"{\\\"settings\\\":{\\\"sound\\\":false,\\\"quality\\\":\\\"low\\\"},\\\"host\\\":{\\\"hasUni\\\":false,\\\"hosted\\\":true}}\"}"
+  },
+  {
+    "id": "H06",
+    "name": "H5 外壳页面无控制台错误 / 异常",
+    "pass": true,
+    "detail": "[]"
+  }
+]

@@ -1,7 +1,11 @@
 // HUD 控制器：只负责把引擎与车辆状态写入页面 DOM 节点，不参与任何 3D 渲染逻辑。
 // 页面元素全部在 public/index.html 中定义；元素缺失时静默跳过，避免真机样式差异导致引擎崩溃。
+// 阶段 3 新增：比赛计时器、倒计时提示、暂停菜单（继续 / 重新开始 / 返回主菜单）、结算面板。
+import { formatTime } from '../core/Settings'
+import type { RacePhase } from '../gameplay/RacingScene'
+
 export type HudState = 'ok' | 'warn' | 'fail' | undefined
-export type StaticHudKey = 'webgl' | 'renderer' | 'three' | 'env'
+export type StaticHudKey = 'webgl' | 'renderer' | 'three' | 'env' | 'settings' | 'host'
 export type RunHudKey = 'fps' | 'size' | 'vehicle'
 
 export interface RunHudData {
@@ -18,8 +22,23 @@ export interface RunHudData {
   checkpointPassed: number
   checkpointTotal: number
   progressPercent: number
-  finished: boolean
+  phase: RacePhase
   vehicleText: string
+}
+
+/** 结算界面展示数据（由 GameApp 在 onFinish 时组装） */
+export interface ResultView {
+  success: boolean
+  levelName: string
+  timeText: string
+  bestText: string
+  rank: string | null
+  newRecord: boolean
+  checkpointPassed: number
+  checkpointTotal: number
+  splits: number[]
+  falls: number
+  reason: 'timeout' | 'falls' | null
 }
 
 interface BootWindow extends Window {
@@ -41,17 +60,22 @@ export class Hud {
   private readonly speedFillEl: HTMLElement | null
   private readonly progressFillEl: HTMLElement | null
   private readonly progressTextEl: HTMLElement | null
+  private readonly timerEl: HTMLElement | null
+  private readonly countdownEl: HTMLElement | null
   private readonly toastEl: HTMLElement | null
   private readonly pauseEl: HTMLElement | null
-  private readonly resumeBtn: HTMLElement | null
+  private readonly pauseInfoEl: HTMLElement | null
+  private readonly resultEl: HTMLElement | null
 
   private lastSpeedShown = -1
+  private lastTimerBucket = -1
   private toastTimer = 0
+  private countdownTimer = 0
   private diagExpanded = false
 
   constructor() {
     const byId = (id: string): HTMLElement | null => document.getElementById(id)
-    for (const key of ['webgl', 'renderer', 'three', 'env'] as StaticHudKey[]) {
+    for (const key of ['webgl', 'renderer', 'three', 'env', 'settings', 'host'] as StaticHudKey[]) {
       const el = byId('hud-' + key)
       if (el) this.staticNodes.set(key, el)
     }
@@ -70,9 +94,12 @@ export class Hud {
     this.speedFillEl = byId('speed-fill')
     this.progressFillEl = byId('progress-fill')
     this.progressTextEl = byId('progress-text')
+    this.timerEl = byId('timer-value')
+    this.countdownEl = byId('countdown')
     this.toastEl = byId('toast')
     this.pauseEl = byId('pause-overlay')
-    this.resumeBtn = byId('btn-resume')
+    this.pauseInfoEl = byId('pause-info')
+    this.resultEl = byId('result-overlay')
 
     // 点击左上角状态胶囊：展开/收起诊断面板（仅此元素拦截触摸，其余 HUD 不拦截）
     this.chipEl?.addEventListener('click', (e) => {
@@ -81,7 +108,9 @@ export class Hud {
     })
   }
 
-  /** 写入静态诊断字段（WebGL / 渲染器 / Three.js 版本 / 环境） */
+  // ---------------- 静态 / 运行期 HUD ----------------
+
+  /** 写入静态诊断字段（WebGL / 渲染器 / Three.js 版本 / 环境 / 设置） */
   setStatic(key: StaticHudKey, text: string, state?: HudState): void {
     const el = this.staticNodes.get(key)
     if (!el) return
@@ -97,9 +126,15 @@ export class Hud {
     }
     if (this.chipView) this.chipView.textContent = data.cameraMode === 'chase' ? '追尾' : '驾驶舱'
     if (this.chipCp) {
-      this.chipCp.textContent = data.finished
-        ? '已冲线'
-        : `检查点 ${data.checkpointPassed}/${data.checkpointTotal}`
+      const cpText = `检查点 ${data.checkpointPassed}/${data.checkpointTotal}`
+      this.chipCp.textContent =
+        data.phase === 'countdown'
+          ? '准备发车'
+          : data.phase === 'racing'
+            ? cpText
+            : data.phase === 'finished'
+              ? '已完赛'
+              : '挑战失败'
     }
 
     const fpsEl = this.runNodes.get('fps')
@@ -131,6 +166,33 @@ export class Hud {
     }
   }
 
+  /** 比赛计时器（每帧调用）：按 1/20 秒分桶写 DOM，约 20Hz 刷新 */
+  updateTimer(seconds: number): void {
+    if (!this.timerEl) return
+    const bucket = Math.floor(seconds * 20)
+    if (bucket === this.lastTimerBucket) return
+    this.lastTimerBucket = bucket
+    this.timerEl.textContent = formatTime(seconds, 2)
+  }
+
+  /** 倒计时大字：n=3/2/1 显示数字（由下一个数字替换），n=0 显示「GO!」并在 0.85s 后隐藏 */
+  showCountdown(n: number): void {
+    if (!this.countdownEl) return
+    window.clearTimeout(this.countdownTimer)
+    const el = this.countdownEl
+    el.textContent = n > 0 ? String(n) : 'GO!'
+    el.classList.toggle('go', n <= 0)
+    el.classList.remove('hidden')
+    // 重置 CSS 动画：移除类 → 强制回流 → 加回类
+    el.classList.remove('pop')
+    void el.offsetWidth
+    el.classList.add('pop')
+    // 数字跟随倒计时进度由下一次调用替换（避免首帧卡顿造成数字提前消失的空档）；只有 GO 需要定时隐藏
+    if (n <= 0) {
+      this.countdownTimer = window.setTimeout(() => el.classList.add('hidden'), 850)
+    }
+  }
+
   /** 顶部临时提示（检查点、视角切换、重置等） */
   showToast(message: string): void {
     if (!this.toastEl) return
@@ -142,20 +204,101 @@ export class Hud {
     }, 1600)
   }
 
-  /** 暂停遮罩显示/隐藏 */
-  setPaused(paused: boolean): void {
+  // ---------------- 暂停菜单 ----------------
+
+  /** 暂停遮罩显示/隐藏；info 为暂停时展示的进度摘要（用时 · 检查点） */
+  setPaused(paused: boolean, info?: string): void {
     if (!this.pauseEl) return
     this.pauseEl.classList.toggle('hidden', !paused)
+    if (paused && info !== undefined && this.pauseInfoEl) this.pauseInfoEl.textContent = info
     if (!paused) this.lastSpeedShown = -1
   }
 
-  /** 注册「继续游戏」按钮回调 */
+  /** 暂停菜单「继续游戏」 */
   onResumeClick(handler: () => void): void {
-    this.resumeBtn?.addEventListener('click', (e) => {
-      e.preventDefault()
-      handler()
-    })
+    this.bindClick('btn-resume', handler)
   }
+
+  /** 暂停菜单「重新开始」 */
+  onRestartClick(handler: () => void): void {
+    this.bindClick('btn-restart', handler)
+  }
+
+  /** 暂停菜单「返回主菜单」 */
+  onMenuClick(handler: () => void): void {
+    this.bindClick('btn-menu', handler)
+  }
+
+  // ---------------- 结算面板 ----------------
+
+  /** 显示结算界面（冲线成功 / 超时 / 跌落过多共用） */
+  showResult(view: ResultView): void {
+    const el = this.resultEl
+    if (!el) return
+    const set = (id: string, text: string): void => {
+      const node = document.getElementById(id)
+      if (node) node.textContent = text
+    }
+    set('result-time', view.timeText)
+    set('result-best', view.bestText)
+    set('result-cp', `${view.checkpointPassed}/${view.checkpointTotal}`)
+    set('result-falls', String(view.falls))
+    set('result-title', view.success ? '冲线完成' : view.reason === 'timeout' ? '挑战超时' : '跌落过多')
+    set(
+      'result-sub',
+      view.success
+        ? `${view.levelName} · 用时越短评级越高`
+        : view.reason === 'timeout'
+          ? `${view.levelName} · 超过时限，未能完赛`
+          : `${view.levelName} · 跌落达到上限`
+    )
+
+    const badge = document.getElementById('result-badge')
+    if (badge) {
+      badge.textContent = view.success ? (view.rank ?? 'C') : '×'
+      badge.className = 'result-badge ' + (view.success ? 'rank-' + (view.rank ?? 'C').toLowerCase() : 'rank-fail')
+    }
+    const record = document.getElementById('result-record')
+    if (record) record.classList.toggle('hidden', !(view.success && view.newRecord))
+
+    // 检查点分段用时
+    const splitsEl = document.getElementById('result-splits')
+    if (splitsEl) {
+      splitsEl.textContent = ''
+      if (view.splits.length > 0) {
+        view.splits.forEach((t, i) => {
+          const item = document.createElement('span')
+          item.className = 'split-item'
+          item.textContent = `CP${i + 1} ${formatTime(t, 2)}`
+          splitsEl.appendChild(item)
+        })
+      } else {
+        const empty = document.createElement('span')
+        empty.className = 'split-item muted'
+        empty.textContent = '未通过任何检查点'
+        splitsEl.appendChild(empty)
+      }
+    }
+
+    el.classList.toggle('failed', !view.success)
+    el.classList.remove('hidden')
+  }
+
+  hideResult(): void {
+    this.resultEl?.classList.add('hidden')
+  }
+
+  /** 结算界面「再来一次 / 重新开始」 */
+  onRetryClick(handler: () => void): void {
+    this.bindClick('btn-retry', handler)
+  }
+
+  /** 结算界面「返回主菜单」 */
+  onResultExitClick(handler: () => void): void {
+    this.bindClick('btn-result-exit', handler)
+  }
+
+  // ---------------- 诊断 / 启动 ----------------
 
   setDiagExpanded(expanded: boolean): void {
     this.diagExpanded = expanded
@@ -198,5 +341,16 @@ export class Hud {
     } catch (err) {
       console.warn('[hud] 诊断数据序列化失败', err)
     }
+  }
+
+  // ---------------- 内部 ----------------
+
+  private bindClick(id: string, handler: () => void): void {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.addEventListener('click', (e) => {
+      e.preventDefault()
+      handler()
+    })
   }
 }

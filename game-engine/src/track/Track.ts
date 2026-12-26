@@ -92,12 +92,27 @@ export class Track {
     return TRACK.checkpoints[passedCount]
   }
 
-  /** 将已通过的检查点拱门变为绿色 */
+  // 检查点拱门两种状态：待通过（冷色微光）/ 已通过（暗绿微光）。
+  // 自发光强度控制在 1 以下——阶段 2 真机反馈「已通过」拱门荧光绿过亮刺眼，近距离像发光柱。
+  private static readonly CP_IDLE = { color: 0x0a2a3a, emissive: 0x2cc8ff, intensity: 0.85 }
+  private static readonly CP_PASSED = { color: 0x123524, emissive: 0x2fd17a, intensity: 0.38 }
+
+  /** 将已通过的检查点拱门变为暗绿色 */
   markCheckpointPassed(index: number): void {
     const mat = this.checkpointMaterials[index]
     if (!mat) return
-    mat.emissive.setHex(0x35ff8f)
-    mat.color.setHex(0x0b3a24)
+    mat.color.setHex(Track.CP_PASSED.color)
+    mat.emissive.setHex(Track.CP_PASSED.emissive)
+    mat.emissiveIntensity = Track.CP_PASSED.intensity
+  }
+
+  /** 重新开始关卡时把所有检查点拱门恢复为待通过状态 */
+  resetCheckpoints(): void {
+    for (const mat of this.checkpointMaterials) {
+      mat.color.setHex(Track.CP_IDLE.color)
+      mat.emissive.setHex(Track.CP_IDLE.emissive)
+      mat.emissiveIntensity = Track.CP_IDLE.intensity
+    }
   }
 
   dispose(): void {
@@ -388,9 +403,9 @@ export class Track {
       top.dispose()
       if (!geo) return
       const mat = new THREE.MeshStandardMaterial({
-        color: 0x0a2a3a,
-        emissive: 0x2cc8ff,
-        emissiveIntensity: 1.5,
+        color: Track.CP_IDLE.color,
+        emissive: Track.CP_IDLE.emissive,
+        emissiveIntensity: Track.CP_IDLE.intensity,
         roughness: 0.4,
         metalness: 0.3
       })

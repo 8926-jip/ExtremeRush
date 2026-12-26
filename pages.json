@@ -8,6 +8,20 @@
       }
     },
     {
+      "path": "pages/levels/levels",
+      "style": {
+        "navigationBarTitleText": "关卡选择",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/settings/settings",
+      "style": {
+        "navigationBarTitleText": "设置",
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/game/game",
       "style": {
         "navigationBarTitleText": "极速狂飙：极限赛道",

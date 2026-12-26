@@ -8,9 +8,10 @@
   <link rel="icon" href="data:," />
   <title>ExtremeRush · 极速狂飙：极限赛道</title>
   <!--
-    阶段 2 基础赛车原型页面（由 game-engine 构建产物 + 本文件组成，位于 hybrid/html/game）。
+    阶段 3 游戏基础系统页面（由 game-engine 构建产物 + 本文件组成，位于 hybrid/html/game）。
     只加载本地相对路径脚本 ./assets/game.js，不依赖任何 CDN、网络请求或外部贴图。
-    所有 UI 按钮均为 DOM 元素，与 Three.js 画布分层：画布负责 3D，DOM 负责 HUD 与触屏输入。
+    所有 UI 按钮均为 DOM 元素，与 Three.js 画布分层：画布负责 3D，DOM 负责 HUD、菜单与触屏输入。
+    可选的 query 参数（由 uni-app 游戏页传入）：level=关卡序号|id，sound=0|1，quality=high|medium|low。
   -->
   <style>
     * { box-sizing: border-box; }
@@ -122,6 +123,50 @@
       color: rgba(220, 234, 255, 0.85);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
       white-space: nowrap;
+    }
+
+    /* ============ 计时器（进度条下方） ============ */
+    #timer {
+      position: fixed;
+      top: calc(42px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: rgba(8, 14, 26, 0.5);
+      border: 1px solid rgba(111, 211, 255, 0.22);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #ffe1c2;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      z-index: 4;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    /* ============ 倒计时大字 ============ */
+    #countdown {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 150px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 4px;
+      color: #ffffff;
+      text-shadow: 0 0 36px rgba(58, 215, 255, 0.75), 0 6px 24px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+      z-index: 12;
+    }
+    #countdown.go { color: #ffd166; text-shadow: 0 0 44px rgba(255, 138, 76, 0.85), 0 6px 24px rgba(0, 0, 0, 0.6); }
+    #countdown.hidden { display: none; }
+    #countdown.pop { animation: cd-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+    @keyframes cd-pop {
+      0% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
     /* ============ 速度表（底部居中） ============ */
@@ -272,7 +317,7 @@
     /* ============ 顶部提示 ============ */
     #toast {
       position: fixed;
-      top: calc(44px + env(safe-area-inset-top, 0px));
+      top: calc(74px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(-6px);
       padding: 8px 18px;
@@ -330,6 +375,103 @@
       appearance: none;
     }
     .btn-resume:active { transform: scale(0.96); }
+    .btn-ghost {
+      min-width: 120px;
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 23px;
+      border: 1px solid rgba(140, 200, 255, 0.42);
+      background: rgba(16, 26, 44, 0.88);
+      color: #cfe2ff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .btn-ghost:active { transform: scale(0.96); background: rgba(40, 62, 96, 0.9); }
+    .overlay-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    /* ============ 结算面板 ============ */
+    #result-overlay .overlay-card { min-width: 440px; max-width: 640px; padding: 14px 24px 16px; }
+    #result-overlay.failed .overlay-card { border-color: rgba(255, 110, 110, 0.55); }
+    #result-overlay.failed .overlay-card strong { color: #ff8a8a; }
+    .result-badge {
+      width: 54px;
+      height: 54px;
+      line-height: 50px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      font-size: 30px;
+      font-weight: 900;
+      font-style: italic;
+      border: 2px solid #9fb2cf;
+      color: #e8f4ff;
+      background: rgba(16, 26, 44, 0.9);
+    }
+    .result-badge.rank-s { color: #1a1200; background: linear-gradient(160deg, #ffe08a, #ffb62e); border-color: #fff0c2; box-shadow: 0 0 22px rgba(255, 196, 60, 0.55); }
+    .result-badge.rank-a { color: #041520; background: linear-gradient(160deg, #8fe6ff, #2db8f0); border-color: #c9f2ff; }
+    .result-badge.rank-b { color: #1b0d02; background: linear-gradient(160deg, #ffc293, #ff8a3c); border-color: #ffe0c6; }
+    .result-badge.rank-c { color: #dbe6f7; background: rgba(60, 74, 96, 0.9); border-color: #9fb2cf; }
+    .result-badge.rank-fail { color: #ffd7d7; background: rgba(80, 18, 22, 0.9); border-color: #ff8a8a; }
+    .result-card p { margin: 2px 0 8px; }
+    .record-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #1a1200;
+      background: linear-gradient(90deg, #ffe08a, #ffb62e);
+      vertical-align: middle;
+    }
+    .record-tag.hidden { display: none; }
+    .result-rows {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 4px 0 6px;
+    }
+    .result-stat {
+      flex: 0 1 auto;
+      min-width: 96px;
+      padding: 5px 10px;
+      background: rgba(8, 14, 26, 0.6);
+      border: 1px solid rgba(111, 211, 255, 0.2);
+      border-radius: 8px;
+    }
+    .result-stat span { display: block; font-size: 11px; color: #7d8aa8; line-height: 1.4; }
+    .result-stat b { display: block; font-size: 16px; color: #e8f4ff; font-variant-numeric: tabular-nums; line-height: 1.35; }
+    #result-splits {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin: 2px 0 10px;
+      min-height: 20px;
+    }
+    .split-item {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #9fd9ff;
+      background: rgba(58, 215, 255, 0.12);
+      border: 1px solid rgba(58, 215, 255, 0.28);
+      font-variant-numeric: tabular-nums;
+    }
+    .split-item.muted { color: #7d8aa8; border-color: rgba(125, 138, 168, 0.3); background: rgba(125, 138, 168, 0.1); }
 
     /* ============ 启动 / 错误面板 ============ */
     .boot-status {
@@ -358,13 +500,20 @@
     .boot-status.error .boot-detail { display: block; margin-top: 6px; color: #ffb3b3; word-break: break-all; }
 
     /* 窄屏（竖屏误入）时缩小按钮，避免按钮互相重叠 */
-    @media (max-width: 720px) {
+    @media (max-width: 720px), (max-height: 460px) {
       .btn-steer { width: 74px; height: 74px; }
       .btn-brake { width: 66px; height: 66px; }
       .btn-throttle { width: 84px; height: 84px; }
       #speed-value { font-size: 44px; }
       .speed-bar { width: 140px; }
       .btn-sm { min-width: 52px; height: 32px; font-size: 12px; padding: 0 8px; }
+      #countdown { font-size: 110px; }
+      #result-overlay .overlay-card { min-width: 360px; padding: 10px 16px 12px; }
+      .result-badge { width: 44px; height: 44px; line-height: 40px; font-size: 24px; margin-bottom: 2px; }
+      .overlay-card strong { font-size: 18px; }
+      .result-stat { min-width: 80px; padding: 3px 8px; }
+      .result-stat b { font-size: 14px; }
+      .btn-resume, .btn-ghost { height: 40px; min-width: 104px; font-size: 14px; }
     }
   </style>
 </head>
@@ -381,13 +530,15 @@
   </div>
 
   <div id="diag-panel" class="hidden">
-    <div class="hud-title">ExtremeRush · 阶段 2 基础赛车原型</div>
+    <div class="hud-title">ExtremeRush · 阶段 3 游戏基础系统</div>
     <div class="hud-row"><span class="k">WebGL</span><span class="v" id="hud-webgl">检测中…</span></div>
     <div class="hud-row"><span class="k">渲染器</span><span class="v" id="hud-renderer">-</span></div>
     <div class="hud-row"><span class="k">Three.js</span><span class="v" id="hud-three">-</span></div>
     <div class="hud-row"><span class="k">帧率</span><span class="v" id="hud-fps">-</span></div>
     <div class="hud-row"><span class="k">画面</span><span class="v" id="hud-size">-</span></div>
     <div class="hud-row"><span class="k">车辆</span><span class="v" id="hud-vehicle">-</span></div>
+    <div class="hud-row"><span class="k">设置</span><span class="v" id="hud-settings">-</span></div>
+    <div class="hud-row"><span class="k">宿主</span><span class="v" id="hud-host">-</span></div>
     <div class="hud-row"><span class="k">环境</span><span class="v" id="hud-env">-</span></div>
   </div>
 
@@ -396,6 +547,12 @@
     <div id="progress-fill"></div>
     <span id="progress-text">0%</span>
   </div>
+
+  <!-- 比赛计时器 -->
+  <div id="timer"><span id="timer-value">00:00.00</span></div>
+
+  <!-- 发车倒计时（3 / 2 / 1 / GO!） -->
+  <div id="countdown" class="countdown hidden">3</div>
 
   <!-- 速度表 -->
   <div id="speedo">
@@ -425,12 +582,36 @@
 
   <div id="toast" aria-live="polite"></div>
 
-  <!-- 暂停遮罩 -->
+  <!-- 暂停菜单 -->
   <div id="pause-overlay" class="overlay hidden">
     <div class="overlay-card">
       <strong>已暂停</strong>
-      <p>点击「继续游戏」或按 ESC 返回赛道</p>
-      <button type="button" id="btn-resume" class="btn-resume">继续游戏</button>
+      <p id="pause-info">点击「继续游戏」或按 ESC 返回赛道</p>
+      <div class="overlay-actions">
+        <button type="button" id="btn-resume" class="btn-resume">继续游戏</button>
+        <button type="button" id="btn-restart" class="btn-ghost">重新开始</button>
+        <button type="button" id="btn-menu" class="btn-ghost">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算界面（冲线成功 / 超时 / 跌落过多） -->
+  <div id="result-overlay" class="overlay hidden">
+    <div class="overlay-card result-card">
+      <div id="result-badge" class="result-badge rank-c">C</div>
+      <strong><span id="result-title">冲线完成</span><span id="result-record" class="record-tag hidden">新纪录</span></strong>
+      <p id="result-sub">海景直道 · 用时越短评级越高</p>
+      <div class="result-rows">
+        <div class="result-stat"><span>用时</span><b id="result-time">00:00.00</b></div>
+        <div class="result-stat"><span>最佳记录</span><b id="result-best">--</b></div>
+        <div class="result-stat"><span>检查点</span><b id="result-cp">0/4</b></div>
+        <div class="result-stat"><span>跌落</span><b id="result-falls">0</b></div>
+      </div>
+      <div id="result-splits"></div>
+      <div class="overlay-actions">
+        <button type="button" id="btn-retry" class="btn-resume">再来一次</button>
+        <button type="button" id="btn-result-exit" class="btn-ghost">返回主菜单</button>
+      </div>
     </div>
   </div>
 

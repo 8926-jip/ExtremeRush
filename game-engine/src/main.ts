@@ -1,8 +1,12 @@
-// 阶段 2 入口：检测 WebGL 2 → 初始化 Three.js 渲染器与基础赛车场景 → 写入诊断数据
+// 阶段 3 入口：解析设置与关卡 → 检测 WebGL 2 → 初始化渲染器、赛车场景与流程系统 → 写入诊断数据
 // 任何失败路径都会通过页面兜底脚本显示可读的中文错误面板。
 import * as THREE from 'three'
+import { Sfx } from './audio/Sfx'
 import { detectWebGLSupport } from './core/Diagnostics'
 import { GameApp } from './core/GameApp'
+import { createPlatformBridge } from './core/PlatformBridge'
+import { parseSettingsFromQuery } from './core/Settings'
+import { findLevel } from './gameplay/Levels'
 import { Hud } from './ui/Hud'
 
 function envLabel(): string {
@@ -18,6 +22,13 @@ function envLabel(): string {
 function bootstrap(): void {
   const hud = new Hud()
 
+  // ---------- 0. 设置与关卡（由 uni-app 游戏页通过 query 传入） ----------
+  const params = new URLSearchParams(location.search)
+  const settings = parseSettingsFromQuery(location.search)
+  const level = findLevel(params.get('level'))
+  const bridge = createPlatformBridge()
+  const sfx = new Sfx(settings.sound)
+
   // ---------- 1. WebGL 能力检测 ----------
   const support = detectWebGLSupport()
   hud.setStatic(
@@ -28,17 +39,30 @@ function bootstrap(): void {
   hud.setStatic('three', 'r' + THREE.REVISION)
   hud.setStatic('env', `${envLabel()} · dpr ${(window.devicePixelRatio || 1).toFixed(2)}`)
   hud.setStatic('renderer', support.renderer, 'ok')
+  hud.setStatic(
+    'settings',
+    `音效${settings.sound ? '开' : '关'} · 画质${settings.quality === 'high' ? '高' : settings.quality === 'medium' ? '中' : '低'} · 关卡 ${level.name}`
+  )
+  // 宿主通道状态（真机验证 uni.postMessage 是否被 App 端 web-view 注入；独立打开 index.html 时正常显示无宿主）
+  hud.setStatic(
+    'host',
+    bridge.hasUni ? 'uni 通道 ✓' : bridge.hosted ? 'iframe 兜底（未见 uni）' : '未见 uni 注入（独立页面或仅 plus 兜底）',
+    bridge.hasUni ? 'ok' : 'warn'
+  )
 
   // 诊断基础数据：随运行快照一起写入 #diag-json
   const diagBase: Record<string, unknown> = {
     stage: 'bootstrap',
-    appVersion: '0.2.0',
+    appVersion: '0.3.0',
     three: THREE.REVISION,
     protocol: location.protocol,
     href: location.href,
     userAgent: navigator.userAgent,
     webgl: support,
-    glRenderer: support.renderer
+    glRenderer: support.renderer,
+    settings,
+    level: { id: level.id, index: level.index, name: level.name },
+    host: { hasUni: bridge.hasUni, hosted: bridge.hosted }
   }
 
   if (!support.webgl2) {
@@ -54,7 +78,7 @@ function bootstrap(): void {
   try {
     const container = document.getElementById('game-root')
     if (!container) throw new Error('缺少 #game-root 容器节点')
-    app = new GameApp(container, hud, diagBase)
+    app = new GameApp(container, hud, diagBase, { settings, level, bridge, sfx })
     app.start()
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -67,7 +91,7 @@ function bootstrap(): void {
   diagBase.ok = true
   diagBase.stage = 'running'
   hud.writeDiag(diagBase)
-  console.log('[engine] ExtremeRush 阶段 2 基础赛车原型已启动')
+  console.log('[engine] ExtremeRush 阶段 3 游戏基础系统已启动')
 }
 
 try {
