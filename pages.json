@@ -15,6 +15,13 @@
       }
     },
     {
+      "path": "pages/garage/garage",
+      "style": {
+        "navigationBarTitleText": "车库",
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/settings/settings",
       "style": {
         "navigationBarTitleText": "设置",

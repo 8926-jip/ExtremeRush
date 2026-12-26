@@ -10,6 +10,7 @@ import { TouchControls } from '../ui/TouchControls'
 import { FpsMeter } from './Diagnostics'
 import type { HostBridge } from './PlatformBridge'
 import { formatTime, QUALITY_PROFILES, type GameSettings } from './Settings'
+import type { VehicleQuery } from '../vehicle/Vehicles'
 
 export interface AppSnapshot {
   fps: number
@@ -28,6 +29,8 @@ export interface GameAppDeps {
   level: LevelConfig
   bridge: HostBridge
   sfx: Sfx
+  /** 阶段 5：本局车辆（车库所选车辆 + 升级），缺省使用初始车 0 级 */
+  vehicle?: VehicleQuery
 }
 
 export class GameApp {
@@ -89,6 +92,8 @@ export class GameApp {
       level: this.deps.level,
       shadowMapSize: quality.shadowMapSize,
       sfx: this.deps.sfx,
+      vehicleSpec: this.deps.vehicle?.spec,
+      carColor: this.deps.vehicle?.def.color,
       onEvent: (message) => this.hud.showToast(message),
       onCountdown: (n) => this.hud.showCountdown(n),
       onFinish: (result) => this.handleFinish(result)
@@ -350,6 +355,17 @@ export class GameApp {
         coins: racing.coins,
         coinTotal: racing.coinTotal
       },
+      vehicle: this.deps.vehicle
+        ? {
+            carId: this.deps.vehicle.carId,
+            name: this.deps.vehicle.def.name,
+            upgrades: this.deps.vehicle.upgrades.slice(),
+            maxSpeedKmh: Math.round(this.deps.vehicle.spec.maxSpeed * 36) / 10,
+            accel: Math.round(this.deps.vehicle.spec.accel * 100) / 100,
+            grip: Math.round(this.deps.vehicle.spec.maxLatAccel * 100) / 100,
+            brake: Math.round(this.deps.vehicle.spec.brakeDecel * 100) / 100
+          }
+        : null,
       track: this.racing.getTrackInfo(),
       entities: this.racing.getEntitySnapshot(),
       audio: this.deps.sfx.status(),
@@ -400,13 +416,20 @@ export class GameApp {
       coins: result.coins,
       coinTotal: result.coinTotal
     })
+    // resultId：宿主据此去重（H5 与 App 通道异常重复投递时不会重复发金币）
     this.deps.bridge.post('result', {
+      resultId: `${this.deps.level.id}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
       levelId: this.deps.level.id,
       levelIndex: this.deps.level.index,
       success: result.success,
       time: result.time,
       best: result.best,
-      rank: result.rank
+      rank: result.rank,
+      newRecord: result.newRecord,
+      coins: result.coins,
+      coinTotal: result.coinTotal,
+      falls: result.falls,
+      reason: result.reason
     })
     this.syncUiNow()
   }

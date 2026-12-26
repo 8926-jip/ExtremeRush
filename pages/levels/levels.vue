@@ -7,7 +7,11 @@
       </view>
       <view class="topbar-title">
         <text class="topbar-main">关卡选择</text>
-        <text class="topbar-sub">阶段 4 已开放全部 5 个关卡：基础驾驶 + A/B/C/D 四种玩法</text>
+        <text class="topbar-sub">闯关解锁：通关前一关才开放下一关 · 金币可在车库购买车辆与升级</text>
+      </view>
+      <view class="wallet">
+        <text class="wallet-label">金币</text>
+        <text class="wallet-value">{{ progress.coins }}</text>
       </view>
     </view>
 
@@ -17,19 +21,22 @@
           v-for="lv in levels"
           :key="lv.id"
           class="card"
-          :class="{ locked: !lv.playable }"
+          :class="{ locked: !lv.unlocked }"
           hover-class="card-hover"
           @click="onPick(lv)"
         >
           <view class="card-top">
             <text class="card-index">{{ lv.index }}</text>
-            <text class="card-tag" :class="{ open: lv.playable }">{{ lv.tag }}</text>
+            <text class="card-tag" :class="{ open: lv.unlocked }">{{ lv.tag }}</text>
           </view>
           <text class="card-name">{{ lv.name }}</text>
           <text class="card-desc">{{ lv.desc }}</text>
           <view class="card-foot">
-            <text v-if="lv.playable" class="best">最佳 {{ bestOf(lv.id) }}</text>
-            <text v-else class="locked-text">敬请期待</text>
+            <template v-if="lv.unlocked">
+              <text class="best">最佳 {{ bestOf(lv.id) }}</text>
+              <text v-if="lv.rank" class="rank" :class="'rank-' + lv.rank">{{ lv.rank }}</text>
+            </template>
+            <text v-else class="locked-text">未解锁 · 通关「{{ prevName(lv.index) }}」</text>
           </view>
         </view>
       </view>
@@ -38,57 +45,72 @@
 </template>
 
 <script>
-// 关卡入口：5 个关卡全部可玩（基础驾驶 + A 特技飞车 / B 障碍挑战 / C 公路竞速 / D 物理挑战）
+// 关卡入口（阶段 5）：闯关解锁（通关上一关才开放下一关），展示最佳用时与最高评级
+import { loadProgress, levelUnlocked, LEVEL_IDS } from '../../common/progress.js'
 const BEST_KEY_PREFIX = 'er_best_'
+
+const BASE_LEVELS = [
+  {
+    id: 'coast-straight',
+    index: 1,
+    name: '海景直道',
+    tag: '基础驾驶',
+    desc: '高架海岸直道，掌握加速、刹车、转向与双视角，冲线计时评级'
+  },
+  {
+    id: 'stunt-skyway',
+    index: 2,
+    name: '云端回环',
+    tag: 'A 特技飞车',
+    desc: '高空悬浮赛道无护栏，螺旋环塔与巨型跳台；速度过快会甩出赛道，空中金币'
+  },
+  {
+    id: 'obstacle-foundry',
+    index: 3,
+    name: '钢构回廊',
+    tag: 'B 障碍挑战',
+    desc: '无护栏高台、旋转巨锤（被扫中会击飞坠落）、移动挡板、断裂道路与移动平台'
+  },
+  {
+    id: 'highway-riviera',
+    index: 4,
+    name: '山海长路',
+    tag: 'C 公路竞速',
+    desc: '城市高速、盘山弯道与沿海公路；顶住前车走不动，必须变道避让车流'
+  },
+  {
+    id: 'physics-canyon',
+    index: 5,
+    name: '峡谷试炼',
+    tag: 'D 物理挑战',
+    desc: '陡坡、下行惯性、平衡桥、狭窄道路、跳跃与坡道冲刺，躲开路障桶'
+  }
+]
 
 export default {
   data() {
     return {
-      levels: [
-        {
-          id: 'coast-straight',
-          index: 1,
-          name: '海景直道',
-          tag: '基础驾驶',
-          desc: '高架海岸直道，掌握加速、刹车、转向与双视角，冲线计时评级',
-          playable: true
-        },
-        {
-          id: 'stunt-skyway',
-          index: 2,
-          name: '云端回环',
-          tag: 'A 特技飞车',
-          desc: '高空悬浮赛道、螺旋环塔、巨型跳台与空中金币，落地检查点计时',
-          playable: true
-        },
-        {
-          id: 'obstacle-foundry',
-          index: 3,
-          name: '钢构回廊',
-          tag: 'B 障碍挑战',
-          desc: '旋转巨锤、移动挡板、断裂道路与移动平台，限时通过',
-          playable: true
-        },
-        {
-          id: 'highway-riviera',
-          index: 4,
-          name: '山海长路',
-          tag: 'C 公路竞速',
-          desc: '城市高速、盘山弯道与沿海公路，避让车流、刹车加转向漂移超车',
-          playable: true
-        },
-        {
-          id: 'physics-canyon',
-          index: 5,
-          name: '峡谷试炼',
-          tag: 'D 物理挑战',
-          desc: '陡坡、下行惯性、平衡桥、狭窄道路、跳跃与坡道冲刺，躲开路障桶',
-          playable: true
-        }
-      ]
+      levels: BASE_LEVELS.map((l) => ({ ...l, unlocked: false, rank: null })),
+      progress: { coins: 0, cleared: {} }
     }
   },
+  onShow() {
+    this.refresh()
+  },
   methods: {
+    refresh() {
+      const p = loadProgress()
+      this.progress = p
+      this.levels = BASE_LEVELS.map((l) => {
+        const rec = p.cleared && p.cleared[l.id]
+        return { ...l, unlocked: levelUnlocked(l.index, p), rank: rec && rec.rank ? rec.rank : null }
+      })
+    },
+    prevName(index) {
+      const prevId = LEVEL_IDS[index - 2]
+      const prev = BASE_LEVELS.find((l) => l.id === prevId)
+      return prev ? prev.name : ''
+    },
     bestOf(levelId) {
       try {
         const t = Number(uni.getStorageSync(BEST_KEY_PREFIX + levelId))
@@ -106,8 +128,8 @@ export default {
       return pad(m) + ':' + pad(s) + '.' + pad(cs)
     },
     onPick(lv) {
-      if (!lv.playable) {
-        uni.showToast({ title: '「' + lv.name + '」敬请期待', icon: 'none' })
+      if (!lv.unlocked) {
+        uni.showToast({ title: '先通关「' + this.prevName(lv.index) + '」解锁', icon: 'none' })
         return
       }
       uni.navigateTo({
@@ -175,6 +197,7 @@ export default {
 .topbar-title {
   display: flex;
   flex-direction: column;
+  flex: 1;
 }
 
 .topbar-main {
@@ -188,6 +211,29 @@ export default {
   margin-top: 2px;
   font-size: 12px;
   color: #6b7894;
+}
+
+.wallet {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(12, 20, 36, 0.8);
+  border: 1px solid rgba(255, 209, 102, 0.3);
+}
+
+.wallet-label {
+  font-size: 12px;
+  color: #8b97b3;
+}
+
+.wallet-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffd166;
+  font-variant-numeric: tabular-nums;
 }
 
 .cards-scroll {
@@ -206,7 +252,7 @@ export default {
 
 .card {
   flex: 0 0 auto;
-  width: 208px;
+  width: 214px;
   display: flex;
   flex-direction: column;
   padding: 12px 14px;
@@ -221,7 +267,7 @@ export default {
 }
 
 .card.locked {
-  opacity: 0.6;
+  opacity: 0.55;
   border-color: rgba(125, 138, 168, 0.28);
 }
 
@@ -274,6 +320,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
+  gap: 8px;
 }
 
 .best {
@@ -282,8 +329,36 @@ export default {
   font-variant-numeric: tabular-nums;
 }
 
-.locked-text {
+.rank {
   font-size: 12px;
+  font-weight: 800;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  color: #0b0f1a;
+  background: #ffd166;
+}
+
+.rank-S {
+  background: #ffd166;
+}
+
+.rank-A {
+  background: #9be7ff;
+}
+
+.rank-B {
+  background: #8fe3a8;
+}
+
+.rank-C {
+  background: #c3cbd9;
+}
+
+.locked-text {
+  font-size: 11px;
   color: #7d8aa8;
 }
 </style>

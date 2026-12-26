@@ -8,6 +8,7 @@ import { createPlatformBridge } from './core/PlatformBridge'
 import { parseSettingsFromQuery } from './core/Settings'
 import { findLevel } from './gameplay/Levels'
 import { Hud } from './ui/Hud'
+import { parseVehicleQuery } from './vehicle/Vehicles'
 
 function envLabel(): string {
   const ua = navigator.userAgent || ''
@@ -26,6 +27,7 @@ function bootstrap(): void {
   const params = new URLSearchParams(location.search)
   const settings = parseSettingsFromQuery(location.search)
   const level = findLevel(params.get('level'))
+  const vehicle = parseVehicleQuery(location.search)
   const bridge = createPlatformBridge()
   const sfx = new Sfx(settings.sound)
 
@@ -42,6 +44,10 @@ function bootstrap(): void {
   hud.setStatic(
     'settings',
     `音效${settings.sound ? '开' : '关'} · 画质${settings.quality === 'high' ? '高' : settings.quality === 'medium' ? '中' : '低'} · 关卡 ${level.name}`
+  )
+  hud.setStatic(
+    'car',
+    `${vehicle.def.name} · 升级 引擎${vehicle.upgrades[0]} 极速${vehicle.upgrades[1]} 操控${vehicle.upgrades[2]} 制动${vehicle.upgrades[3]} · 极速 ${Math.round(vehicle.spec.maxSpeed * 3.6)} km/h`
   )
   // 宿主通道状态（真机验证 uni.postMessage 是否可用；独立打开 index.html 时正常显示无宿主）
   // App 端 window.plus 可能晚于脚本加载才注入（plusready），因此每次状态变化都重新读取
@@ -62,7 +68,7 @@ function bootstrap(): void {
   // 诊断基础数据：随运行快照一起写入 #diag-json
   const diagBase: Record<string, unknown> = {
     stage: 'bootstrap',
-    appVersion: '0.4.0',
+    appVersion: '0.5.0',
     three: THREE.REVISION,
     protocol: location.protocol,
     href: location.href,
@@ -71,6 +77,12 @@ function bootstrap(): void {
     glRenderer: support.renderer,
     settings,
     level: { id: level.id, index: level.index, name: level.name },
+    vehicle: {
+      carId: vehicle.carId,
+      name: vehicle.def.name,
+      upgrades: vehicle.upgrades,
+      maxSpeedKmh: Math.round(vehicle.spec.maxSpeed * 36) / 10
+    },
     host: {
       get hasUni() {
         return bridge.hasUni
@@ -97,7 +109,7 @@ function bootstrap(): void {
   try {
     const container = document.getElementById('game-root')
     if (!container) throw new Error('缺少 #game-root 容器节点')
-    app = new GameApp(container, hud, diagBase, { settings, level, bridge, sfx })
+    app = new GameApp(container, hud, diagBase, { settings, level, bridge, sfx, vehicle })
     app.start()
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -120,7 +132,7 @@ function bootstrap(): void {
     }
     ;(window as unknown as { __ER_DEBUG__?: typeof debugApi }).__ER_DEBUG__ = debugApi
   }
-  console.log('[engine] ExtremeRush 阶段 4 四种玩法已启动')
+  console.log('[engine] ExtremeRush 阶段 5 车库成长与闯关已启动')
 }
 
 try {

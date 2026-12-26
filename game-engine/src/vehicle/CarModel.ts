@@ -40,12 +40,12 @@ export class CarModel {
   private smoothGroundPitch = 0
   private lastSpeed = 0
 
-  constructor() {
+  constructor(paintColor = 0xff5a1f) {
     this.root.name = 'Car'
     this.root.rotation.order = 'YXZ'
 
     const paint = new THREE.MeshPhysicalMaterial({
-      color: 0xff5a1f,
+      color: paintColor,
       metalness: 0.55,
       roughness: 0.28,
       clearcoat: 1.0,

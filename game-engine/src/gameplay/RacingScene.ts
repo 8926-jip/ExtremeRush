@@ -18,7 +18,7 @@ import { getTrackSpec } from '../track/levelSpecs'
 import { Track } from '../track/Track'
 import type { LevelKind, TrackSpec } from '../track/TrackModel'
 import { CarModel } from '../vehicle/CarModel'
-import { DEFAULT_SPEC, VehiclePhysics } from '../vehicle/VehiclePhysics'
+import { DEFAULT_SPEC, VehiclePhysics, type VehicleSpec } from '../vehicle/VehiclePhysics'
 import { rankForTime, type LevelConfig, type Rank } from './Levels'
 
 export type RacePhase = 'countdown' | 'racing' | 'finished' | 'failed'
@@ -174,6 +174,8 @@ export interface RacingSnapshot {
   /** 赛道总长 / 终点弧长 */
   trackLength: number
   finishS: number
+  /** 本局车辆极速（km/h，随车辆 / 升级变化） */
+  maxSpeedKmh: number
 }
 
 export interface RacingSceneOptions {
@@ -188,6 +190,10 @@ export interface RacingSceneOptions {
   onCountdown?: (n: number) => void
   /** 结算回调：冲线成功或判负时触发一次 */
   onFinish?: (result: RaceResult) => void
+  /** 本局车辆参数（阶段 5：按车库所选车辆与升级计算；缺省为 DEFAULT_SPEC） */
+  vehicleSpec?: VehicleSpec
+  /** 车漆颜色（阶段 5：车库车辆外观区分） */
+  carColor?: number
 }
 
 export class RacingScene {
@@ -226,6 +232,8 @@ export class RacingScene {
   private coins = 0
   private hazardCooldown = 0
   private wallTouchPrev = false
+  /** 是否正顶住前车（车流阻挡的接触沿：仅用于首次接触提示 / 音效） */
+  private trafficTouch = false
 
   /** 调试用时限覆盖（?timeLimit=秒），仅用于自动化验证超时判负 */
   private readonly timeLimitOverride: number | null
@@ -247,6 +255,10 @@ export class RacingScene {
 
     // ---------- 赛道定义（按关卡 id 选择） ----------
     this.spec = getTrackSpec(this.level.id)
+    // 调试参数 ?notraffic=1（仅用于自动化验证护栏等与车流无关的项目，正常游玩不传）
+    if (params.get('notraffic') === '1' && this.spec.traffic) {
+      this.spec = { ...this.spec, traffic: undefined }
+    }
     const theme = THEMES[this.spec.kind] ?? THEMES.coast
 
     // ---------- 天空与雾 ----------
@@ -290,9 +302,9 @@ export class RacingScene {
     scene.add(this.track.group)
 
     // ---------- 赛车与物理 ----------
-    this.car = new CarModel()
+    this.car = new CarModel(options.carColor)
     scene.add(this.car.root)
-    this.physics = new VehiclePhysics(DEFAULT_SPEC)
+    this.physics = new VehiclePhysics(options.vehicleSpec ?? DEFAULT_SPEC)
     this.bestTime = loadBest(this.level.id)
 
     // 自动化测试调试入口：?spawn=final 直接从最后一个检查点出发，便于快速验证冲线与结算
@@ -364,6 +376,7 @@ export class RacingScene {
     this.rank = null
     this.failReason = null
     this.wallTouchPrev = false
+    this.trafficTouch = false
     this.simTime = 0
     this.track.resetCheckpoints()
     this.track.entities.reset()
@@ -382,6 +395,7 @@ export class RacingScene {
     const cps = this.spec.checkpointsS
     const s = this.checkpointPassed > 0 ? cps[this.checkpointPassed - 1] : this.spec.spawnS
     this.placeVehicleAt(s)
+    this.trafficTouch = false
     this.resets++
     // 追尾视角需要立即对齐到新位置，避免从远端缓慢飞回
     if (this.camSystem.getMode() === 'chase') this.camSystem.snapChase(this.physics.state)
@@ -467,7 +481,11 @@ export class RacingScene {
     this.simTime += dt
     this.raceTimeSeconds += dt
     const hold = this.input.read()
+    const prevS = state.s
     this.physics.step(dt, { throttle: hold.throttle, brake: hold.brake, steer: hold.steer }, this.track.model, this.simTime)
+
+    // 车流阻挡（顶住前车 / 被前车顶住）：接触期间把车辆压在前车保险杠后，速度被限制为前车速度，不能穿过
+    this.resolveTraffic(prevS)
 
     // 撞墙音效：墙接触上升沿触发一次
     if (state.wallContact && !this.wallTouchPrev) this.sfx?.hit()
@@ -603,7 +621,8 @@ export class RacingScene {
       simTime: round2(this.simTime),
       kind: this.spec.kind,
       trackLength: Math.round(this.track.model.totalLength),
-      finishS: this.spec.finishS
+      finishS: this.spec.finishS,
+      maxSpeedKmh: Math.round(this.physics.spec.maxSpeed * 3.6)
     }
   }
 
@@ -688,20 +707,72 @@ export class RacingScene {
     this.onFinish(result)
   }
 
-  // ---------------- 内部：障碍 / 车流碰撞 ----------------
+  // ---------------- 内部：车流阻挡 / 障碍碰撞 ----------------
+
+  /**
+   * 车流阻挡（阶段 5 起，取代原「横推 + ×0.55 闪退」）：
+   * 车身与前车重叠（同车道附近且纵向 ±4.3m）时，把本车压在前车保险杠后方 4.35m，
+   * 并把速度限制为不超过前车速度——顶着车前进不了，也不会被弹开；转向变道离开重叠后即可超越。
+   */
+  private resolveTraffic(prevS: number): void {
+    const state = this.physics.state
+    const entities = this.track.entities
+    if (entities.trafficCount === 0) return
+    const block = entities.trafficBlock(state, this.simTime)
+    if (!block) {
+      this.trafficTouch = false
+      return
+    }
+    const GAP = 4.35
+    // 用本帧移动前的位置判断在前车后方还是前方：避免玩家从后面顶上来、本帧越过前车中心时被误判成「在前方」而瞬移到车头
+    const behind = prevS <= block.s + 0.05
+    const limitS = behind ? block.s - GAP : block.s + GAP
+    if (behind ? state.s > limitS : state.s < limitS) {
+      const p = this.track.model.pointAt(limitS, state.d)
+      state.x = p.x
+      state.z = p.z
+      state.y = p.y
+      state.s = limitS
+      state.grade = p.grade
+      state.grounded = true
+      state.verticalVelocity = 0
+    }
+    if (behind) {
+      // 顶住前车：前进速度不能超过前车（可倒车脱离）
+      if (state.speed > block.speed) state.speed = block.speed
+    } else if (state.speed < block.speed) {
+      // 极少数被前车追尾的情况：被推着走
+      state.speed = block.speed
+    }
+    if (!this.trafficTouch) {
+      this.trafficTouch = true
+      this.sfx?.hit()
+      this.onEvent('顶住前车！变道超车')
+    }
+  }
 
   private applyHazards(dt: number): void {
     const state = this.physics.state
     const entities = this.track.entities
 
-    // 1) 旋转巨锤：扫中后大幅减速
+    // 1) 旋转巨锤：扫中后被击飞（横向冲量把车甩出无护栏的路面边缘 → 坠落）
     if (entities.hammerCount > 0) {
       const hit = entities.hammerHit(state, this.simTime)
-      if (hit >= 0) {
-        state.speed *= 0.45
+      if (hit) {
+        const p = this.track.model.pointAt(state.s, 0)
+        const fx = -Math.sin(p.heading)
+        const fz = -Math.cos(p.heading)
+        const rx = Math.cos(p.heading)
+        const rz = -Math.sin(p.heading)
+        const KNOCK = 24
+        this.physics.applyKnock(
+          (fx * hit.pushS + rx * hit.pushD) * KNOCK,
+          (fz * hit.pushS + rz * hit.pushD) * KNOCK
+        )
+        state.speed *= 0.85
         this.sfx?.hit()
-        this.onEvent('被旋转巨锤击中，减速！')
-        this.hazardCooldown = 0.9
+        this.onEvent('被旋转巨锤击飞！')
+        this.hazardCooldown = 1.1
         return
       }
     }
@@ -728,19 +799,6 @@ export class RacingScene {
         this.onEvent('撞到路障桶，减速！')
         this.hazardCooldown = 0.6
         return
-      }
-    }
-
-    // 4) 车流：追尾 / 刮碰后掉速并被横向推开一点
-    if (entities.trafficCount > 0) {
-      const hit = entities.trafficHit(state, this.simTime)
-      if (hit) {
-        const dir = state.d >= hit.lane ? 1 : -1
-        const newD = state.d + dir * 1.1
-        this.repositionAt(state.s, newD, 0.55)
-        this.sfx?.hit()
-        this.onEvent('撞到车流，减速！')
-        this.hazardCooldown = 0.9
       }
     }
     void dt

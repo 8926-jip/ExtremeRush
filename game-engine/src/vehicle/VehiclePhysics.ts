@@ -48,6 +48,8 @@ const WALL_ALIGN_RATE = 8.0
 /** 倒车限速（m/s，约 32 km/h）与倒车加速度（m/s²） */
 const REVERSE_MAX_SPEED = 9
 const REVERSE_ACCEL = 6.5
+/** 外力击退冲量（巨锤击飞等）的衰减率（1/s）：位移 ≈ 初速度 / 衰减率 */
+const KNOCK_DECAY = 2.5
 
 export interface VehicleState {
   x: number
@@ -74,6 +76,9 @@ export interface VehicleState {
   grade: number
   /** 本帧是否处于漂移状态（供 HUD / 音效 / 测试使用） */
   drifting: boolean
+  /** 外力击退速度（世界坐标 m/s，阶段 5 巨锤击飞用；随时间衰减，不随车头朝向变化） */
+  knockX: number
+  knockZ: number
 }
 
 export interface VehicleInput {
@@ -109,7 +114,9 @@ export function createVehicleState(x = 0, z = 0, heading = 0): VehicleState {
     s: 0,
     d: 0,
     grade: 0,
-    drifting: false
+    drifting: false,
+    knockX: 0,
+    knockZ: 0
   }
 }
 
@@ -145,9 +152,17 @@ export class VehiclePhysics {
     st.wallContact = false
     st.braking = false
     st.drifting = false
+    st.knockX = 0
+    st.knockZ = 0
     st.s = s
     st.d = d
     st.grade = grade
+  }
+
+  /** 施加外力击退冲量（世界坐标 m/s）：替代原有击退速度，之后按 KNOCK_DECAY 衰减 */
+  applyKnock(vx: number, vz: number): void {
+    this.state.knockX = vx
+    this.state.knockZ = vz
   }
 
   /** 当前高度是否低于通用跌落线（关卡可另用更严格的 fallY 判定） */
@@ -254,8 +269,14 @@ export class VehiclePhysics {
         nz += cur.carryZ * dt
       }
     }
-    nx += fx * s.speed * dt
-    nz += fz * s.speed * dt
+    nx += fx * s.speed * dt + s.knockX * dt
+    nz += fz * s.speed * dt + s.knockZ * dt
+    // 击退速度按指数衰减（与地面 / 空中无关）：撞飞后横向滑出路面边缘即失去支撑坠落
+    const knockDamp = Math.max(0, 1 - KNOCK_DECAY * dt)
+    s.knockX *= knockDamp
+    s.knockZ *= knockDamp
+    if (Math.abs(s.knockX) < 0.02) s.knockX = 0
+    if (Math.abs(s.knockZ) < 0.02) s.knockZ = 0
 
     const q = track.query(nx, nz, s.s, time, spec.halfWidth)
     if (q.wallSide) {

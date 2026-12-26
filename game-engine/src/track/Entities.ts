@@ -219,8 +219,13 @@ export class TrackEntities {
     return got
   }
 
-  /** 旋转巨锤命中检测：返回命中索引，未命中返回 -1 */
-  hammerHit(state: VehicleState, time: number): number {
+  /**
+   * 旋转巨锤命中检测：未命中返回 null。
+   * 命中时同时给出击退方向（赛道坐标：pushS 沿前进方向、pushD 横向，单位向量）——
+   * 取巨锤臂上被撞点的切向速度方向（ω × r），横向分量过小时强制偏向车所在的外侧，
+   * 保证「被锤扫中 = 被甩出路面」而不是原地掉速。
+   */
+  hammerHit(state: VehicleState, time: number): { index: number; pushS: number; pushD: number } | null {
     for (let i = 0; i < this.hammers.length; i++) {
       const h = this.hammers[i]
       if (!state.grounded || Math.abs(state.y - h.roadY) > 2.2) continue
@@ -233,9 +238,33 @@ export class TrackEntities {
       // 巨锤在赛道坐标 (s, d) 平面内是一条过旋转中心、方向为 (cosθ, sinθ) 的线段
       const perp = Math.abs(rs * sin - rd * cos)
       const proj = rs * cos + rd * sin
-      if (perp < 0.95 && Math.abs(proj) <= h.radius + 0.2) return i
+      if (perp < 0.95 && Math.abs(proj) <= h.radius + 0.2) {
+        // 臂上距中心 proj 处的切向速度：ω * proj * (-sinθ, cosθ)
+        let vs = -h.spec.speed * proj * sin
+        let vd = h.spec.speed * proj * cos
+        let len = Math.hypot(vs, vd)
+        if (len < 0.5) {
+          // 正好在旋转中心附近：没有切向速度，按车所在位置向外甩
+          const side = state.d >= 0 ? 1 : -1
+          vs = 0
+          vd = side
+          len = 1
+        }
+        vs /= len
+        vd /= len
+        // 横向分量不足时增大横向权重（沿路方向被扫中也要能甩出去）
+        if (Math.abs(vd) < 0.62) {
+          const side = Math.abs(vd) > 0.05 ? Math.sign(vd) : state.d >= 0 ? 1 : -1
+          vd = side * 0.85
+          vs *= 0.5
+          const l2 = Math.hypot(vs, vd)
+          vs /= l2
+          vd /= l2
+        }
+        return { index: i, pushS: vs, pushD: vd }
+      }
     }
-    return -1
+    return null
   }
 
   /** 移动挡板命中检测：返回命中挡板的 { index, d }（d 为挡板当前横向位置），未命中返回 null */
@@ -264,20 +293,24 @@ export class TrackEntities {
     return -1
   }
 
-  /** 车流碰撞检测：返回命中车辆 { index, lane }，未命中返回 null */
-  trafficHit(state: VehicleState, time: number): { index: number; lane: number } | null {
-    if (this.traffic.length === 0) return null
-    // 车流位置与 updateTraffic 使用同一公式：先按时间刷新 s
+  /** 车流阻挡检测：返回与车辆发生车身重叠的最近前车 { index, s, lane, speed }，未重叠返回 null。
+   *  横向：|d - lane| < 1.9（本车半宽 0.95 + 前车半宽 0.95）；纵向：|state.s - carS| < 4.3（车长 4.3m 各半）。
+   *  阈值 1.9 使相邻车道（±1.75）与正中央（d=0，距两侧车道 1.75）都在车身重叠范围内：
+   *  不能骑着中线从两辆车之间穿过，必须找空车道或等车流错开。
+   *  位置 s 与 updateTraffic 使用同一公式，判定与视觉一致。 */
+  trafficBlock(state: VehicleState, time: number): { index: number; s: number; lane: number; speed: number } | null {
+    let best: { index: number; s: number; lane: number; speed: number; dist: number } | null = null
     for (let i = 0; i < this.traffic.length; i++) {
       const car = this.traffic[i]
       const raw = car.s0 + car.speed * time
       const s = -30 + (((raw + 30) % this.trafficSpan) + this.trafficSpan) % this.trafficSpan
       car.s = s
-      if (Math.abs(state.s - s) < 4.6 && Math.abs(state.d - car.lane) < 1.9) {
-        return { index: i, lane: car.lane }
-      }
+      if (Math.abs(state.d - car.lane) >= 1.9) continue
+      const ds = Math.abs(state.s - s)
+      if (ds >= 4.3) continue
+      if (!best || ds < best.dist) best = { index: i, s, lane: car.lane, speed: car.speed, dist: ds }
     }
-    return null
+    return best ? { index: best.index, s: best.s, lane: best.lane, speed: best.speed } : null
   }
 
   /** 诊断快照（便于自动化测试读取实体运行状态） */

@@ -4,11 +4,23 @@
       <view class="brand">
         <text class="kicker">EXTREME RUSH · 3D 闯关赛车</text>
         <text class="title">极速狂飙：极限赛道</text>
-        <text class="ver">阶段 4 · 四种玩法（5 关全开）</text>
+        <text class="ver">阶段 5 · 车库成长与闯关</text>
+      </view>
+
+      <view class="wallet">
+        <view class="wallet-item">
+          <text class="wallet-label">金币</text>
+          <text class="wallet-value" id="home-coins">{{ coins }}</text>
+        </view>
+        <view class="wallet-item">
+          <text class="wallet-label">当前赛车</text>
+          <text class="wallet-value car">{{ carName }}</text>
+        </view>
       </view>
 
       <view class="menu">
         <button class="btn primary" hover-class="btn-hover" @click="goLevels">开始游戏</button>
+        <button class="btn" hover-class="btn-hover" @click="openGarage">车库改装</button>
         <button class="btn" hover-class="btn-hover" @click="goSettings">设置</button>
       </view>
 
@@ -17,23 +29,34 @@
         <text class="record-value">{{ bestText }}</text>
       </view>
 
-      <text class="hint">横屏游玩 · 手机触屏操控 · 第三人称 / 驾驶舱双视角 · 特技 / 障碍 / 竞速 / 物理 四种玩法 · 建议 Android 8.0 及以上</text>
+      <text class="hint">闯关解锁：通关前一关才开放下一关；金币来自赛道收集与评级奖励，可在车库购买车辆与升级 · 横屏游玩 · 触屏操控</text>
     </view>
   </view>
 </template>
 
 <script>
-// 主菜单：阶段 3 起作为游戏主界面，入口为关卡选择与设置；最佳成绩由游戏页回传后写入 uni storage
+// 主菜单（阶段 5）：入口为关卡选择、车库改装与设置；金币 / 当前赛车 / 最佳成绩在 onShow 时从本地进度刷新
+import { loadProgress, carById } from '../../common/progress.js'
 const BEST_KEY = 'er_best_coast-straight'
 
 export default {
   data() {
-    return { bestText: '--' }
+    return { bestText: '--', coins: 0, carName: '疾风 GT' }
   },
   onShow() {
-    this.refreshBest()
+    this.refreshAll()
   },
   methods: {
+    refreshAll() {
+      this.refreshBest()
+      try {
+        const p = loadProgress()
+        this.coins = p.coins
+        this.carName = carById(p.car).name
+      } catch (err) {
+        console.warn('[index] 读取进度失败', err)
+      }
+    },
     refreshBest() {
       try {
         const t = Number(uni.getStorageSync(BEST_KEY))
@@ -57,6 +80,15 @@ export default {
         fail: (err) => {
           console.error('[index] 打开关卡页失败', err)
           uni.showToast({ title: '无法打开关卡页', icon: 'none' })
+        }
+      })
+    },
+    openGarage() {
+      uni.navigateTo({
+        url: '/pages/garage/garage',
+        fail: (err) => {
+          console.error('[index] 打开车库页失败', err)
+          uni.showToast({ title: '无法打开车库页', icon: 'none' })
         }
       })
     },
@@ -90,7 +122,7 @@ export default {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 860px;
+  max-width: 900px;
 }
 
 .brand {
@@ -107,7 +139,7 @@ export default {
 }
 
 .title {
-  font-size: 38px;
+  font-size: 36px;
   font-weight: 700;
   letter-spacing: 3px;
   color: #f4f8ff;
@@ -121,21 +153,56 @@ export default {
   color: #6b7894;
 }
 
+.wallet {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.wallet-item {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: rgba(12, 20, 36, 0.78);
+  border: 1px solid rgba(255, 209, 102, 0.3);
+}
+
+.wallet-label {
+  font-size: 12px;
+  color: #8b97b3;
+}
+
+.wallet-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffd166;
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-value.car {
+  font-size: 14px;
+  color: #9fe0ff;
+}
+
 .menu {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 16px;
-  margin-top: 22px;
+  gap: 14px;
+  margin-top: 16px;
 }
 
 .btn {
-  min-width: 148px;
-  height: 46px;
-  line-height: 46px;
-  padding: 0 26px;
+  min-width: 136px;
+  height: 44px;
+  line-height: 44px;
+  padding: 0 22px;
   border-radius: 10px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: #cfe2ff;
   background: rgba(16, 26, 44, 0.9);
@@ -163,8 +230,8 @@ export default {
   flex-direction: row;
   align-items: baseline;
   gap: 10px;
-  margin-top: 18px;
-  padding: 6px 18px;
+  margin-top: 14px;
+  padding: 5px 18px;
   border-radius: 999px;
   background: rgba(12, 20, 36, 0.7);
   border: 1px solid rgba(111, 211, 255, 0.22);
@@ -176,14 +243,14 @@ export default {
 }
 
 .record-value {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: #ffd166;
   font-variant-numeric: tabular-nums;
 }
 
 .hint {
-  margin-top: 12px;
+  margin-top: 11px;
   font-size: 12px;
   color: #6b7894;
   line-height: 1.6;
