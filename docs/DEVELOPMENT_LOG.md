@@ -46,3 +46,9 @@
 
 - 需要用户连接 Android 真机并在 HBuilderX 中运行到 Android 基座 / 安装 APK，完成真机 WebView 与 WebGL 2 验证（操作步骤见 `docs/ANDROID_TEST_GUIDE.md`）。
 - 真机验证通过后再开始阶段 2（基础赛车原型）。
+
+## 2026-12-26 19:58 阶段 1 真机验证回传（T19–T22 PASS）
+- 用户通过 HBuilderX 真机运行并回传 2 张截图（docs/evidence/stage1_android_realdevice_1.jpg / _2.jpg）。
+- 实测：WebGL 2 可用、Adreno (TM) 840、Three.js r188、120/119 FPS、4 draw calls、1636×710、像素比 2.00、环境 file:// · Android WebView · dpr 3.25；资源「贴图(内联) ✓ 贴图(相对路径) ✓ JSON(fetch) ✗」。
+- 新结论：Android WebView file:// 下相对路径贴图可用，但 fetch 仍被拦截 → 阶段 2 起运行期资源一律内联或 Canvas 程序化生成，不依赖任何文件请求。
+- 未验证（保留 NOT TESTED）：断网启动、返回键、切后台恢复、长时间稳定性、APK 实际安装启动、中低端机性能；沉浸式全屏留阶段 7。

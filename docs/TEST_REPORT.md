@@ -102,32 +102,39 @@ cli pack --project D:/ExtremeRush --platform android --android.packagename com.e
 | T17 | Android 云打包（APK 生成） | **PASS** | 云端证书（type 3）打包成功；APK 14,643,716 字节，保存于 `unpackage/release/apk/ExtremeRush-0.1.0-stage1.apk`；`unzip -l` 确认 APK 内含 `assets/apps/__UNI__1E11F29/www/hybrid/html/game/` 全部 4 个文件；lib 仅 `arm64-v8a` |
 | T18 | 云打包（公共测试证书 type 1） | **FAIL（云端策略）** | 返回「Android公共测试证书存在安全隐患，新应用不再支持使用此证书提交打包」，已改用云端证书 |
 
-### 6.4 Android 运行时验证（本阶段的核心缺口，必须如实标注）
+### 6.4 Android 真机运行时验证（2026-12-26 19:58 用户回传真机截图）
+
+证据：`docs/evidence/stage1_android_realdevice_1.jpg`、`stage1_android_realdevice_2.jpg`（同一页面连续两次截图，FPS 分别为 120 / 119）。
+
+截图实读数据：WebGL 2 可用；渲染器 `Adreno (TM) 840`；Three.js `r188`；FPS `120 / 119`，4 draw calls；资源「贴图(内联) ✓ 贴图(相对路径) ✓ JSON(fetch) ✗」；画面 `1636×710 · 像素比 2.00`；环境 `file:// · Android WebView · dpr 3.25`。横屏显示，左侧 HUD 未被状态栏 / 挖孔遮挡，顶部状态栏与底部手势条仍可见（未做沉浸式全屏）。
 
 | 编号 | 测试内容 | 结果 | 原因 / 说明 |
 | --- | --- | --- | --- |
-| T19 | Android 真机连接 | **BLOCKED** | `adb devices` 为空：当前没有连接任何 Android 手机或开启 USB 调试的设备 |
-| T20 | Android 真机 web-view 加载本地页面 | **BLOCKED** | 依赖 T19 |
-| T21 | Android 真机 WebGL 2 可用性 | **BLOCKED** | 依赖 T19 |
-| T22 | Android 真机 Three.js 初始化 / FPS | **BLOCKED** | 依赖 T19；**未取得任何真机 FPS 数据，不宣称达到 30 FPS** |
-| T23 | Android 真机 APK 安装与启动 | **BLOCKED** | 无设备；APK 已生成但未安装运行 |
-| T24 | MuMu 模拟器替代验证 | **BLOCKED** | `MuMuManager.exe control -v 0 launch` 返回 errcode 0，但实例 `is_process_started=false`；沙箱安全策略拦截了模拟器内部调用的 `wmic.exe`（程序黑名单），无法绕过。且模拟器本身也不能替代真机结论 |
-| T25 | 断网状态启动（Android） | **NOT TESTED** | 需真机飞行模式；桌面 `file://` 无网络加载成功仅作间接参考 |
-| T26 | 真机横屏 / 全屏 / 安全区 / 返回键 / 切后台恢复 | **NOT TESTED** | 依赖 T19（`pageOrientation: landscape` 仅验证已编译进配置） |
-| T27 | 真机长时间运行稳定性与内存增长 | **NOT TESTED** | 依赖 T19 |
-| T28 | 真机触屏输入 | **NOT TESTED** | 阶段 2 才实现触屏按钮，本阶段无触控内容 |
+| T19 | Android 真机连接与运行 | **PASS** | 用户通过 HBuilderX 在真机运行并回传截图；机型与 Android 版本用户未提供，记录为「未采集」 |
+| T20 | Android 真机 web-view 加载本地页面 | **PASS** | HUD 环境行为 `file:// · Android WebView`，页面来自本地 `hybrid/html/game/index.html` |
+| T21 | Android 真机 WebGL 2 可用性 | **PASS** | 显示「WebGL 2 可用」，渲染器 `Adreno (TM) 840`，Three.js r188 正常初始化 |
+| T22 | Android 真机 Three.js 初始化 / FPS | **PASS（仅该设备）** | 截图读数 120 / 119 FPS、4 draw calls、1636×710、像素比 2.00。注意：Adreno 840 属高端 GPU，**不代表中低端机性能，不据此宣称全机型达到 30 FPS** |
+| T23 | Android 真机 APK 安装与启动 | **NOT TESTED** | 无法从截图判断运行来源是调试基座还是 APK；阶段 7 统一验证正式安装包 |
+| T24 | MuMu 模拟器替代验证 | **BLOCKED** | `MuMuManager.exe control -v 0 launch` 返回 errcode 0，但实例 `is_process_started=false`；沙箱安全策略拦截了模拟器内部调用的 `wmic.exe`（程序黑名单），无法绕过 |
+| T25 | 断网状态启动（Android） | **NOT TESTED** | 用户未回传飞行模式测试结论；阶段 2 末尾真机回归时一并确认 |
+| T26 | 真机横屏 / 安全区 / 返回键 / 切后台恢复 | **部分 PASS** | 横屏与 HUD 避开状态栏 / 挖孔：**PASS**（截图）；返回键、切后台恢复、沉浸式全屏：**NOT TESTED**（全屏留到阶段 7 处理） |
+| T27 | 真机长时间运行稳定性与内存增长 | **NOT TESTED** | 依赖更长的实机运行，阶段 3 之后专项验证 |
+| T28 | 真机触屏输入 | **NOT TESTED** | 阶段 1 无触控内容，阶段 2 实现触屏按钮后验证 |
 
-**阶段 1 结论**：桌面端、H5 外壳、uni-app 编译、本地 App 资源打包、APK 云打包链路均有实测证据（PASS）；**Android 真机 WebView / WebGL 2 运行仍为 BLOCKED，需用户在 HBuilderX 中连接真机完成验证后才可判定阶段 1 全部通过并进入阶段 2。**
+**真机新发现（结论已并入设计约束）**：Android WebView 在 `file://` 下**允许** `<img>` 加载相对路径贴图（与桌面 Chrome 不同，T09 在真机上为 ✓），但 **`fetch()` 仍被拦截**（JSON(fetch) ✗，与桌面一致）。因此既定策略不变且更严格：**运行期一切数据与贴图全部内联进 JS 或由 Canvas 程序化生成，禁止依赖 fetch / XHR 读取本地文件。**
+
+**阶段 1 结论**：核心目标——本地 web-view 加载页面、WebGL 2、Three.js 初始化、FPS/状态显示、失败提示、本地资源进入 App 资源包、APK 云打包、**Android 真机运行**——均有实测证据（PASS）。断网/返回键/切后台/长稳/触屏属于尚未执行的项（NOT TESTED），不宣称通过，转入阶段 2 的真机回归清单。
 
 ## 7. 尚未验证的内容
 
-- Android 真机（或任何 Android 设备）上的 web-view 本地页面加载、WebGL 2、Three.js 初始化、实际 FPS。
-- APK 安装、启动、断网运行、横屏显示、返回键、切后台恢复、长时间稳定性。
-- 桌面 headless 的 60 FPS 仅代表 GTX 1650 上渲染循环正常，**不代表任何手机性能**。
+- 断网启动、返回键、切后台恢复、长时间稳定性（真机）。
+- 中低端 Android 设备的 WebGL 2 与性能（当前仅一台 Adreno 840 高端机有数据）。
+- APK 安装包在真机上的直接安装运行（阶段 7）。
+- 桌面 headless 的 60 FPS 仅代表 GTX 1650 上渲染循环正常，真机 120 FPS 仅代表该高端机；**均不代表中低端手机性能**。
 
 ## 8. 已知问题 / 风险
 
-1. `file://` 本地页面无法通过相对路径读取贴图与 JSON（T09/T10）：已确定「资源内联进 JS」策略，阶段 2 起强制执行。
+1. `file://` 本地页面无法通过相对路径读取贴图与 JSON（T09/T10）：已确定「资源内联进 JS」策略，阶段 2 起强制执行。真机实测补充：Android WebView 下相对路径贴图可读（✓），但 fetch 不可读（✗），阶段 2 起所有运行期资源改为内联或 Canvas 程序化生成，不依赖任何文件请求。
 2. `android.androidpacktype 1`（公共测试证书）已不可用：后续打包统一使用云端证书或自有证书（阶段 7 处理正式签名）。
 3. 云打包警告（非阻塞）：未勾选 x86 CPU（仅 arm64-v8a）；缺少隐私政策配置（上架国内应用市场前需处理，阶段 7）；默认不含相机/麦克风等模块（本项目暂不需要）。
 4. HBuilderX 曾因空目录缓存把项目识别为 `Web`：已通过重新导入修复；若用户本机 HBuilderX 项目树中仍显示旧的 Web 类型，请右键移除项目后重新添加 `D:\ExtremeRush`。
