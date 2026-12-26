@@ -110,3 +110,17 @@
 - 验证：引擎阶段 4 **34/34 PASS**（新增 A7 跌落重生后静止满油门仍能飞越缺口、D8 倒车）；H5 外壳 **7/7 PASS**（新增 H07 真实宿主暂停→返回主菜单→`hash=#/`）；阶段 3 回归 **29/29 PASS**（单独运行）；`respawn.ts` 全部重生点 156–193 km/h 可越过；无头仿真 100% 配速全 S、80% 配速 S/A；`tsc --noEmit` 0 错误；`game.js` 680,336 字节，`vendor/uni.webview.js` 7,044 字节；HBuilderX `publish web` / `appResource` 重新导出成功。
 - 文档：TEST_REPORT 追加「阶段 4 真机反馈修复（ER-005c）」，TECH_ARCHITECTURE 同步倒车 / 关卡数据 / 助跑约束 / 9.8 宿主通信桥，README / GAME_DESIGN / THIRD_PARTY_NOTICES（登记 uni.webview.js 与 Apache-2.0 全文）/ ASSET_LICENSES / ANDROID_TEST_GUIDE_STAGE4 同步更新。
 - NOT TESTED：App 真机返回主菜单与 `result` 回传完整链路、触屏「刹车 / 倒车」长按手感与按钮排版、加长后各关真机手感 / 帧率 / 音效。
+
+## 2026-12-26 阶段 5 车库成长与难度强化（ER-006 / ER-006b）
+
+- 用户指示：进入阶段 5 车库成长；第 2 关取消道路两侧保护、能掉下去；第 3 关也要能掉下去，且被旋转巨锤碰到应被推下去；第 4 关撞到车应顶着前车开不动（而非闪退）；闯关游戏要有难度，并提出好想法。
+- 引擎侧新增：`vehicle/Vehicles.ts`（车辆库 starter 疾风 GT / speedster 赤焰 SR / grip 苍蓝 RS、升级 4 项 0–5 级、`buildVehicleSpec`、`parseVehicleQuery` 解析并钳制 `?car=&upg=`），`VehiclePhysics` 新增外力击退冲量 `knockX/knockZ`（`applyKnock`，衰减 2.5/s），`CarModel(paintColor)` 车漆参数化，`RacingScene` 接收 `vehicleSpec/carColor`、`resolveTraffic(prevS)` 车流阻挡、巨锤击飞（`hammerHit` 返回 `{index,pushS,pushD}`，`KNOCK=24 m/s`，横向分量不足 0.62 时强制 ±0.85）、`?notraffic=1` 调试、诊断 `vehicle` 与 HUD「赛车」行、`result` 消息新增 `resultId/newRecord/coins/coinTotal/falls/reason`，版本 `0.5.0`。
+- 关卡数据：第 2 关除环塔内侧导向护栏（`guard:'left', guardInner:6.0`）外全段 `guard:'none'`；第 3 关全段 `guard:'none'`（巨锤击飞可甩落）；第 4 关车流由「×0.55 + 横推 1.1m」改为顶车阻挡（同车道 |d-lane|<1.9、后车面板 GAP=4.35、`behind` 用 `prevS` 判断）；全 5 关补金币（12 / 28 / 18 / 18 / 15）。
+- 外壳侧新增：`common/progress.js`（`er_progress` 进度结构、升级花费 60/100/150/220/320、评级奖励 S150/A90/B50/C20、`levelUnlocked` 闯关解锁、`applyResult` 入账与去重字段、`computeSpec` 公式镜像）、`pages/garage/garage.vue`（买车 / 切换 / 升级）；重写 `pages/index/index.vue`（金币与当前赛车 + 车库入口）、`pages/levels/levels.vue`（锁定卡片 + 评级徽章 + 最佳）；`game.vue` 拼 `car/upg` 并做结算入账。
+- 过程中修掉的问题：
+  1. 车流阻挡用 step 后位置判前后，高速一帧越过前车中心后被误判到车头瞬移 → 改用 step 前 `prevS` 判断 `behind`。
+  2. H5 页面栈保留多个游戏页实例，各自 `window.addEventListener('message')` 导致同一 `result` 被 7 个旧实例重复入账（金币 199、clears=7）→ `game.vue` 改模块级单例监听 + `h5ActivePage` + 模块级 `lastHandledResultId` 去重。
+  3. H5 测试脚本种进度格式与 uni-app H5 `getStorageSync` 的 `{type,data}` 包装不一致 → 脚本按包装格式读写。
+- 验证（全部实跑）：`tsc --noEmit` 0 错误；`npm run build` → `game.js` 684,791 字节 / gzip 177.76 kB、`index.html` 24,496 字节；`verify-stage4.mjs` **39/39 PASS**（新增 A8 无护栏坠落、B1 巨锤击飞、C1 顶车、C1b 变道超车、C3 `notraffic` 护栏、E1–E3 车辆与升级）；`verify-stage3.mjs` **29/29 PASS**（版本断言改 0.5.0，T06 一次抖动后重跑通过）；`verify-h5-stage5.mjs` **12/12 PASS**（闯关解锁、车库升级与购车、结算去重与解锁回路、返回主菜单）；无头仿真 5 关 100% 配速全 FINISH 全 S、`respawn.ts` 第 2 关全部 LANDED；HBuilderX `publish web` 与 `appResource` 导出成功（`game.js` sha1 `702c49e1…` 一致、`vendor/uni.webview.js` 入包、`app-service.js` 含新逻辑）。
+- 文档：README / GAME_DESIGN（含 9 条后续玩法建议）/ TECH_ARCHITECTURE 第 10 节 / TEST_REPORT 阶段 5 / 新增 `docs/ANDROID_TEST_GUIDE_STAGE5.md` / THIRD_PARTY_NOTICES（阶段 5 无新依赖）/ ASSET_LICENSES。
+- NOT TESTED：阶段 5 在 Android 真机上的车库交互与金币入账、无护栏坠落 / 巨锤击飞 / 顶车手感、阶段 4 遗留真机项（返回主菜单、result 回传、倒车）、阶段 5 APK 云打包、中低端机帧率与长稳。

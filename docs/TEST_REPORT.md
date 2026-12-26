@@ -785,3 +785,99 @@ cli.exe publish web --project "D:/ExtremeRush"
 ## 5. Git 提交
 
 - `ER-005c: fix return-to-menu (uni.webview.js), jump runways after respawn, add reverse`
+
+---
+
+# 阶段 5：车库成长与难度强化（ER-006 / ER-006b）
+
+## S5-1. 本阶段目标
+
+1. 实现阶段 5 车库成长：金币获取（赛道收集 + 评级奖励）、车辆购买与切换、4 项升级（0–5 级）、闯关解锁、进度持久化、结算入账与去重。
+2. 按用户要求强化关卡难度：第 2 关取消护栏可坠落（保留环塔内侧导向护栏）；第 3 关取消护栏且巨锤命中改为击飞坠落；第 4 关车流改为顶住前车、必须变道超车；全 5 关补充金币。
+
+## S5-2. 修改的文件
+
+- 引擎：`game-engine/src/vehicle/VehiclePhysics.ts`（击退冲量 `knockX/knockZ`）、`vehicle/CarModel.ts`（车漆参数化）、`vehicle/Vehicles.ts`（新增）、`track/Entities.ts`（`hammerHit` 返回击飞方向、`trafficBlock` 取代 `trafficHit`）、`track/levelSpecs.ts`（第 2/3 关护栏取消、金币补全）、`gameplay/RacingScene.ts`（车辆参数注入、`resolveTraffic`、巨锤击飞、`?notraffic`）、`core/GameApp.ts`（`vehicle` 依赖、`result` 新字段、诊断）、`main.ts`（解析 `car/upg`、版本 0.5.0、HUD 赛车行）、`ui/Hud.ts`、`public/index.html`。
+- 外壳：`common/progress.js`（新增）、`pages/garage/garage.vue`（新增）、`pages/index/index.vue`、`pages/levels/levels.vue`、`pages/game/game.vue`（query 带 `car/upg`、结算入账、H5 模块级单例监听）、`pages.json`。
+- 产物：`hybrid/html/game/assets/game.js`、`hybrid/html/game/index.html`。
+
+## S5-3. 新增文件
+
+`game-engine/src/vehicle/Vehicles.ts`、`common/progress.js`、`pages/garage/garage.vue`、`docs/ANDROID_TEST_GUIDE_STAGE5.md`、测试脚本 `.tmp-test/verify-h5-stage5.mjs`（不提交）、证据 `docs/evidence/stage5_*` 与 `stage5-results.json`、`stage5-h5-results.json`。
+
+## S5-4. 构建与检查
+
+| 命令 | 结果 |
+| --- | --- |
+| `npm run typecheck`（tsc --noEmit） | PASS（0 错误） |
+| `npm run build` | PASS：`game.js` 684,791 字节（gzip 177.76 kB）、`index.html` 24,496 字节 |
+| HBuilderX `publish web` | PASS：`unpackage/dist/build/web` 编译成功 |
+| HBuilderX `publish app-android --type appResource` | PASS：`unpackage/resources/__UNI__1E11F29/www`；`game.js` sha1 `702c49e1…` 与仓库产物一致；`vendor/uni.webview.js` 入包；`app-service.js` 含「结算入账」新逻辑 |
+
+## S5-5. 实际执行的测试与结果
+
+| 测试 | 结果 | 证据 |
+| --- | --- | --- |
+| 引擎桌面自动化 `verify-stage4.mjs`（阶段 5 版，39 项） | **39/39 PASS** | `docs/evidence/stage5-results.json`、`stage5_*.png`（26 张） |
+| uni-app 外壳 H5 自动化 `verify-h5-stage5.mjs`（12 项） | **12/12 PASS** | `docs/evidence/stage5-h5-results.json`、`stage5_h5_*.png`（14 张） |
+| 阶段 3 回归 `verify-stage3.mjs`（29 项，单独运行） | **29/29 PASS**（仅版本断言 0.4.0→0.5.0） | `docs/evidence/stage3-results.json` |
+| 无头仿真 `headless.ts`（5 关 100% 配速） | 全部 FINISH 全 S：coast 18.95s / stunt 38.52s / obstacle 15.77s / highway 36.88s / physics 22.85s，wall=0 | —（终端输出，未归档为文件） |
+| 无头仿真 `respawn.ts`（重生点到下一缺口） | 第 2 关 24 / 294 / 570 / 766 / 1234 全部 LANDED（157–173 km/h）；其余关卡 LANDED | — |
+| `geom.ts` 赛道自交检查 | 5 关 near=0（阶段 4 数据，阶段 5 未改几何） | — |
+
+### 关键用例摘录（引擎 39 项）
+
+- **L1–L5**：5 关加载，track 长度（940 / 1542 / 728 / 1800 / 1096）、终点、检查点、实体计数正确，无控制台错误。
+- **A1–A8**：A 关（原编号，现对应第 2 关）——跳台飞越 32m 缺口落地、HUD 金币 `n/28`、检查点 1 后普通冲缺口会坠落并重生 s=294、重生后静止满油门可达 ≥145 km/h 飞越、**A8 冲出边缘（s=120,d=7.3）无护栏立即坠落回检查点**、环塔按住左转 + 油门通过、冲线结算金币行。
+- **B1**：被旋转巨锤扫中 → 击飞横移坠落（falls+1 回到起点 s=24），提示含「巨锤」「击飞」；B2–B8 挡板 / 平台 / 断裂路面 / 3 次跌落判负 / 再来一次 / 终点金币行 `n/18`。
+- **C1**：追尾同车道前车 → 被压在前车后约 4.35m（实测误差 <0.7）、速度≈前车、不横移弹开，提示「顶住」；**C1b**：左转变道后脱离前车（`d` 离开车道、相对前车前进 >2.5m、重新加速）；**C3**：`?notraffic=1` 下弯道外侧护栏仍钳制（`maxD=6.55m`、wallContact 出现）。
+- **D1–D8、E1–E3**：物理关与倒车回归；E1 `car=speedster&upg=2,3,1,4` → 极速 239.9 km/h、加速 15.73、grip 16.43、brake 37.12；E2 诊断「赛车」行文本；E3 非法参数回退/钳制（`car=not-a-car&upg=9,-1,abc,0` → starter `[5,0,0,0]`、201.6 km/h）。
+
+### 关键用例摘录（H5 12 项）
+
+- **H01**：主菜单显示金币 / 当前赛车 / 开始游戏 / 车库改装 / 设置 / 阶段 5。
+- **H02**：全新进度仅第 1 关可点，locked 卡片 4 张，点锁定卡片不跳转、不加载 iframe。
+- **H02b**：写入已通关进度后 5 关全部解锁、5 个评级徽章、金币 120。
+- **H03**：5 关 iframe query 均含 `level=<id>&sound=1&quality=high&car=starter&upg=0,0,0,0`，诊断 `race.kind/vehicle` 正确。
+- **H04 / H05 / H07**：设置写入与生效回路（sound=0 / quality=low）、真实宿主暂停 → 返回主菜单（退出后无 iframe、回到主菜单首页）。
+- **H08**：120 金币点引擎升级（60）→ 金币 60、`starter:[1,0,0,0]`；金币不足再点被拒。
+- **H09 / H09b**：金币不足买赤焰 SR 被拒；置 500 后购买成功（金币 200、`car=speedster`）；下次进关 query `car=speedster`，诊断 `vehicle.carId=speedster`。
+- **H10**：全新进度模拟引擎 `result`（S 级、收集 7、用时 21.5）两次同 `resultId` → 金币 157（7 + 150）、`cleared['coast-straight'].rank=S`、`clears=1`、`er_best_coast-straight=21.5`、关卡页 locked 3（第 2 关解锁）。
+
+## S5-6. 本阶段发现并修复的问题
+
+| 问题 | 根因 | 修复 |
+| --- | --- | --- |
+| 车流阻挡首次测试 C1 `gap=-17.5`：玩家 123 km/h 越过前车中心被误判到车头（瞬移到前车前方） | `resolveTraffic` 用 `state.s`（step 之后的位置）判断前后，高速一帧位移大，越过前车中心后被判为「在前方」 | 记录 step 之前的 `prevS`，`behind = prevS <= block.s + 0.05`，用本帧移动前位置判断前后；复测 C1/C1b PASS |
+| H5 H10 重复入账：同一 `resultId` 发 2 次，金币 199、`clears=7` | uni-app H5 页面栈保留旧游戏页实例，每个实例在 `onLoad` 各注册一个 `window.message` 监听，同一 `result` 被 7 个实例各自 `applyResult` 一次（实例级 `lastResultId` 无法跨实例去重） | `game.vue` 改为模块级单例监听 + `h5ActivePage` 指向当前前台实例 + 模块级 `lastHandledResultId` 双重去重；App 端仍走 `@message`；重跑 H5 12/12 PASS |
+| H5 验证脚本 H02b 种进度后未生效（`seedMode:"ls"`、`lockedCount2=4`） | 脚本直接写 `localStorage` 为裸 JSON，而 uni-app H5 `getStorageSync` 期望 `{type,data}` 包装；且全局 `uni` 不是页面模块内的 `uni`（无 `getStorageSync`） | 脚本改为按 `{type:'object',data}` 包装读写 `localStorage`（已验证 uni.setStorageSync 实际写入格式一致），并解包断言 |
+| 阶段 3 回归 T01 失败 | 断言写死 `appVersion='0.4.0'` | 更新为 `'0.5.0'`（阶段 5 版本号）；T06 一次失败为无头 touchEnd 时序抖动，单独重跑 PASS |
+| 阶段 5 验证脚本误覆盖阶段 4 截图 | `verify-stage4.mjs` 第 327 行仍写 `stage4_level*_*.png` | 改名 `stage5_level*_*.png` 并还原阶段 4 证据 |
+
+## S5-7. 尚未验证（不宣称通过）
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| Android 真机：车库页外观 / 点击 / 金币入账 / 买车升级 / 闯关解锁 | **NOT TESTED** | H5 已验证逻辑与页面，App 端 `uni.setStorageSync` 与 `web-view` query 携带 `car/upg` 需真机确认 |
+| Android 真机：第 2/3 关无护栏坠落手感、巨锤击飞、第 4 关顶车阻挡与变道 | **NOT TESTED** | 桌面自动化已验证判定与数值，真机触屏难度与手感需实测（可能需回调冲量 / 间距） |
+| Android 真机：阶段 4 遗留项（返回主菜单未实机复测、`result` 回传、倒车按钮、帧率） | **NOT TESTED** | 沿用 `ANDROID_TEST_GUIDE_STAGE5.md` 二、0 节 |
+| Android APK 云打包（阶段 5 代码） | **NOT TESTED** | 阶段 5 只做了 `publish web` 与 `appResource` 导出；APK 打包留阶段 7 |
+| 中低端机性能 / 断网 / 返回键 / 切后台 / 长稳 | **NOT TESTED** | 与阶段 4 相同 |
+
+## S5-8. 已知边界
+
+- 无护栏关卡冲出边缘即坠落，跌落上限沿用各关配置（第 2 关 5 次、第 3 关 3 次、第 4 关 5 次、第 5 关 4 次）。
+- 巨锤击飞为单次冲量（不叠加连续撞击，冷却 1.1s）。
+- 车流阻挡只对被追尾的前车生效（不处理玩家从侧面斜插时被前车侧面推动的连续推挤；越过重叠条件的瞬间会被压回前车后方）。
+- 金币与升级公式在 `Vehicles.ts` 与 `common/progress.js` 两处镜像，后续调数值需同步修改并跑 E1 与 H08/H09。
+- 阶段 5 未实现「好想法」建议列表（三星目标、每日挑战、专属关卡、漂移得分等），见 `GAME_DESIGN.md` 第四节。
+
+## S5-9. 回滚方法
+
+- 代码回滚：`git revert <ER-006>` / `git checkout 50b1764 -- .`（阶段 5 之前最后提交为 `50b1764`）；引擎产物需重新 `npm run build` 并重新 `publish web` / `appResource`。
+- 进度数据：真机 / 浏览器清除 `er_progress`（及 `er_best_*`）即回到初始状态（仅 `starter`、0 金币、仅第 1 关解锁）。
+
+## S5-10. Git 提交
+
+- `ER-006: stage 5 garage progression + harder levels (no guards, hammer knock-off, traffic blocking)`
+- `ER-006b: stage 5 docs, test report and android test guide`

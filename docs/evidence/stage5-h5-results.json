@@ -1,0 +1,74 @@
+[
+  {
+    "id": "H01",
+    "name": "uni-app 主菜单：标题 / 开始游戏 / 车库改装 / 设置 / 金币与当前赛车 / 最佳纪录 / 阶段 5 版本行",
+    "pass": true,
+    "detail": "EXTREME RUSH · 3D 闯关赛车 | 极速狂飙：极限赛道 | 阶段 5 · 车库成长与闯关 | 金币 | 0 | 当前赛车 | 疾风 GT | 开始游戏 | 车库改装 | 设置 | 海景直道 · 最佳纪录 | -- | 闯关解锁：通关前一关才开放下一关；金币来自赛道收集与评级奖励，可在车库购买车辆与升级 · 横屏游玩 · 触屏操控"
+  },
+  {
+    "id": "H02",
+    "name": "关卡入口（全新进度）：闯关解锁——仅第 1 关解锁，关卡 2–5 锁定（locked 卡片 4 张、文案「未解锁 · 通关…」）；点锁定卡片不进入游戏",
+    "pass": true,
+    "detail": "{\"lockedCount\":4,\"hashBeforeLockedClick\":\"#/pages/levels/levels\",\"hashAfterLockedClick\":\"#/pages/levels/levels\",\"hasIframeAfterLocked\":false,\"head\":\"‹ | 返回 | 关卡选择 | 闯关解锁：通关前一关才开放下一关 · 金币可在车库购买车辆与升级 | 金币 | 0 | 1 | 基础驾驶 | 海景直道 | 高架海岸直道，掌握加速、刹车、转向与双视角，冲线计时评级 | 最佳 -- | 2 | A 特技飞车 | 云端回环 | 高空悬浮赛道无护栏，螺旋环塔与巨型跳台；速度过快会甩出赛道，空中金币 | 未解锁 · 通关「海景直道」 | 3 | B 障碍挑战 | 钢构回廊 | 无护栏高台、旋转巨锤（被扫中会击飞坠落）、移动挡板、断裂道路与移动平台 | 未解锁 · 通关「云端回环」 | 4 | C 公路竞速 | 山海长路 | 城市高速、盘山弯道与沿海公路\"}"
+  },
+  {
+    "id": "H02b",
+    "name": "写入已通关进度后返回关卡页：5 张卡片全部解锁（无 locked），显示金币 120 与各关最高评级徽章 A",
+    "pass": true,
+    "detail": "{\"seedMode\":\"ls-wrapped\",\"lockedCount2\":0,\"rankBadges\":5,\"head\":\"‹ | 返回 | 关卡选择 | 闯关解锁：通关前一关才开放下一关 · 金币可在车库购买车辆与升级 | 金币 | 120 | 1 | 基础驾驶 | 海景直道 | 高架海岸直道，掌握加速、刹车、转向与双视角，冲线计时评级 | 最佳 -- | A | 2 | A 特技飞车 | 云端回环 | 高空悬浮赛道无护栏，螺旋环塔与巨型跳台；速度过快会甩出赛道，空中金币 | 最佳 -- | A | 3 | B 障碍挑战 | 钢构回廊 | 无护栏高台、旋转巨锤（被扫中会击飞坠落）、移动挡板、断裂道路与移动平台 | 最佳 -- | A | 4 | C 公路竞速 | 山海长路 | 城市高速、盘山弯道与沿海公路；顶住前\"}"
+  },
+  {
+    "id": "H03",
+    "name": "5 关全部可从外壳进入：web-view iframe 携带 level=<id> & sound=1 & quality=high & car=starter & upg=0,0,0,0，引擎诊断 race.kind 与 vehicle 正确",
+    "pass": true,
+    "detail": "[{\"n\":1,\"id\":\"coast-straight\",\"ok\":true,\"got\":{\"kind\":\"coast\",\"len\":940,\"q\":\"level=coast-straight&sound=1&quality=high&car=starter&upg=0,0,0,0\"}},{\"n\":2,\"id\":\"stunt-skyway\",\"ok\":true,\"got\":{\"kind\":\"stunt\",\"len\":1542,\"q\":\"level=stunt-skyway&sound=1&quality=high&car=starter&upg=0,0,0,0\"}},{\"n\":3,\"id\":\"obstacle-foundry\",\"ok\":true,\"got\":{\"kind\":\"obstacle\",\"len\":728,\"q\":\"level=obstacle-foundry&sound=1&quality=high&car=starter&upg=0,0,0,0\"}},{\"n\":4,\"id\":\"highway-riviera\",\"ok\":true,\"got\":{\"kind\":\"highway\",\"len\":1800,\"q\":\"level=highway-riviera&sound=1&quality=high&car=starter&upg=0,0,0,0\"}},{\"n\":5,\"id"
+  },
+  {
+    "id": "H04",
+    "name": "设置页：切换音效关 / 画质低 并写入 uni storage",
+    "pass": true,
+    "detail": "[[\"er_settings\",\"{\\\"type\\\":\\\"object\\\",\\\"data\\\":{\\\"sound\\\":false,\\\"quality\\\":\\\"low\\\"}}\"]]"
+  },
+  {
+    "id": "H05",
+    "name": "设置生效回路：再次进入关卡时引擎收到 sound=0 & quality=low（诊断 settings 对应），且关卡仍为所选障碍关",
+    "pass": true,
+    "detail": "{\"src\":\"level=obstacle-foundry&sound=0&quality=low&car=starter&upg=0,0,0,0\",\"diag\":\"{\\\"kind\\\":\\\"obstacle\\\",\\\"levelId\\\":\\\"obstacle-foundry\\\",\\\"settings\\\":{\\\"sound\\\":false,\\\"quality\\\":\\\"low\\\"}}\"}"
+  },
+  {
+    "id": "H07",
+    "name": "返回主菜单（真实 uni-app H5 宿主）：引擎诊断 host.hosted=true → 暂停菜单点「返回主菜单」→ host 通过 window.postMessage 收到 exit 并 reLaunch 回主菜单页",
+    "pass": true,
+    "detail": "{\"host\":{\"hasUni\":false,\"hosted\":true,\"appWebview\":false},\"pauseShownH5\":true,\"backHome\":true,\"hash\":\"#/\"}"
+  },
+  {
+    "id": "H08",
+    "name": "车库页：3 辆车 + 4 项升级可见；金币 120 点「引擎升级（60 金币）」→ 金币 60、starter 升级 [1,0,0,0] 写入 er_progress；金币不足再点被拒（不扣费）",
+    "pass": true,
+    "detail": "{\"garageOk\":true,\"coins0\":\"120\",\"upBtnClicked\":true,\"progAfterUp\":\"{\\\"coins\\\":60,\\\"cars\\\":[\\\"starter\\\"],\\\"car\\\":\\\"starter\\\",\\\"upg\\\":{\\\"starter\\\":[1,0,0,0]},\\\"cleared\\\":{\\\"coast-straight\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\":30,\\\"clears\\\":1},\\\"stunt-skyway\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\":30,\\\"clears\\\":1},\\\"obstacle-foundry\\\":{\\\"rank\\\":\\\"A\\\",\\\"ti\",\"progAfterUp2\":\"{\\\"coins\\\":60,\\\"cars\\\":[\\\"starter\\\"],\\\"car\\\":\\\"starter\\\",\\\"upg\\\":{\\\"starter\\\":[1,0,0,0]},\\\"cleared\\\":{\\\"coast-straight\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\":30,\\\"clears\\\":1},\\\"stunt-skyway\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\":30,\\\"clears\\\":1},\\\"obstacle-foundry\\\":{\\\"rank\\\""
+  },
+  {
+    "id": "H09",
+    "name": "车库：金币不足（60）购买 300 金币的赤焰 SR 被拒；置 500 金币后购买成功 → car=speedster、cars 含 speedster、金币 200",
+    "pass": true,
+    "detail": "{\"buyReject\":true,\"afterReject\":\"{\\\"coins\\\":60,\\\"cars\\\":[\\\"starter\\\"],\\\"car\\\":\\\"starter\\\",\\\"upg\\\":{\\\"starter\\\":[1,0,0,0]},\\\"cleared\\\":{\\\"coast-straight\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\":30,\\\"clears\\\":1},\\\"stunt-skyway\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\":30,\\\"clears\\\":1},\\\"obstacle-foun\",\"afterBuy\":\"{\\\"coins\\\":200,\\\"cars\\\":[\\\"starter\\\",\\\"speedster\\\"],\\\"car\\\":\\\"speedster\\\",\\\"upg\\\":{\\\"starter\\\":[1,0,0,0],\\\"speedster\\\":[0,0,0,0]},\\\"cleared\\\":{\\\"coast-straight\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\":30,\\\"clears\\\":1},\\\"stunt-skyway\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\":30,\\\"clears\\\":1},\\\"obstacle-foundry\\\":{\\\"rank\\\":\\\"A\\\",\\\"time\\\"\"}"
+  },
+  {
+    "id": "H09b",
+    "name": "购买并切换赤焰 SR 后进入关卡：web-view iframe 携带 car=speedster & upg=0,0,0,0，引擎诊断 vehicle.carId=speedster",
+    "pass": true,
+    "detail": "{\"src\":\"level=coast-straight&sound=0&quality=low&car=speedster&upg=0,0,0,0\",\"vehicle\":{\"carId\":\"speedster\",\"name\":\"赤焰 SR\",\"upgrades\":[0,0,0,0],\"maxSpeedKmh\":223.2,\"accel\":13.8,\"grip\":15.5,\"brake\":29}}"
+  },
+  {
+    "id": "H10",
+    "name": "结算入账与解锁回路：全新进度冲线 S 级（收集 7 + 评级奖励 150）→ 金币 157、通关记录 rank=S；重复同一 resultId 不重复入账；返回关卡页第 2 关已解锁（locked 3 → 仅剩 3 张锁定）",
+    "pass": true,
+    "detail": "{\"iframeReady\":true,\"progAfterResult\":\"{\\\"coins\\\":157,\\\"cars\\\":[\\\"starter\\\"],\\\"car\\\":\\\"starter\\\",\\\"upg\\\":{\\\"starter\\\":[0,0,0,0]},\\\"cleared\\\":{\\\"coast-straight\\\":{\\\"rank\\\":\\\"S\\\",\\\"time\\\":21.5,\\\"clears\\\":1}}}\",\"bestAfterResult\":\"21.5\",\"lockedAfterClear\":3}"
+  },
+  {
+    "id": "H06",
+    "name": "H5 外壳页面无控制台错误 / 异常",
+    "pass": true,
+    "detail": "[]"
+  }
+]

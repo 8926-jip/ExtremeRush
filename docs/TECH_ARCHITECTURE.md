@@ -439,3 +439,65 @@ game-engine/src/track/
 | 桌面直接打开 `index.html`（无宿主） | 无通道 | `hosted=false`；`exit()` 返回 false，`GameApp.exitToMenu()` 重开本关；诊断「宿主」行显示「未见 uni 注入（独立页面）」 |
 
 `exit()` 顺序：`hasUni()` 或 `inIframe` → 发 `exit` 并返回 `true`；否则若存在 `plus.webview.currentWebview()` → 关闭当前 web-view 并返回 `true`（App 端 SDK 未生效时的最后兜底）；否则返回 `false`。
+
+## 10. 阶段 5 实际实现（车库成长与难度强化）
+
+### 10.1 目录增量
+
+| 文件 | 说明 |
+| --- | --- |
+| `game-engine/src/vehicle/Vehicles.ts`（新） | 车辆库 `CARS`、升级上限 `UPGRADE_MAX=5`、升级键 `UPGRADE_KEYS=['engine','speed','grip','brake']`、成长系数 `UPGRADE_GAIN`、`buildVehicleSpec(carId, upgrades)`、`parseVehicleQuery(search)`（解析并钳制 `?car=&upg=a,b,c,d`） |
+| `common/progress.js`（新，uni-app 外壳） | 进度读写（`er_progress`）、车辆 / 升级 / 解锁 / 结算公式（`computeSpec / upgradeCost / levelUnlocked / applyResult / loadProgress / saveProgress`），与引擎公式镜像，改动需两边同步 |
+| `pages/garage/garage.vue`（新） | 车库页：车辆购买 / 切换、4 项升级、金币显示与校验 |
+| `pages/index/index.vue`、`pages/levels/levels.vue`、`pages/game/game.vue`、`pages.json` | 主菜单金币与赛车行、关卡页闯关解锁与评级徽章、游戏页拼接 `car/upg` 与 `result` 入账、新页面注册 |
+| `VehiclePhysics.ts`、`CarModel.ts`、`Entities.ts`、`RacingScene.ts`、`GameApp.ts`、`main.ts`、`Hud.ts`、`public/index.html`、`levelSpecs.ts` | 击退冲量、击飞、车流阻挡、车辆参数化、金币补全、诊断扩展 |
+
+### 10.2 车辆与升级公式（两端一致）
+
+- 基础值：`starter` 56 / 15.5 / 32 / 18 / 0.042；`speedster` 62 / 13.8 / 29 / 15.5 / 0.04；`grip` 52 / 17 / 36 / 22.5 / 0.046（顺序：maxSpeed m/s、accel m/s²、brakeDecel m/s²、maxLatAccel m/s²、steerFalloff）。
+- 升级后：`maxSpeed ×(1+0.025×speedLv)`、`accel ×(1+0.07×engineLv)`、`brakeDecel ×(1+0.07×brakeLv)`、`maxLatAccel ×(1+0.06×gripLv)`、`steerFalloff ×(1-0.035×gripLv)`。
+- `?car=` 未知值回退 `starter`；`upg` 缺位 / 非数字→0，超界钳制到 0–5（`parseVehicleQuery` 与 `sanitizeProgress` 同规则）。
+- 诊断 JSON：`vehicle:{carId,name,upgrades,maxSpeedKmh,...}`（`diagBase.vehicle` 与每帧 `updateHud` 均带）；HUD 诊断面板新增 `#hud-car`「赛车」行；快照新增 `racing.maxSpeedKmh`。
+- 车身颜色由 `CarModel(paintColor)` 注入，`RacingScene` 按 `CARS[carId].color` 传入（`RacingSceneOptions.carColor`）。
+
+### 10.3 击退冲量（VehiclePhysics）
+
+- `VehicleState` 新增 `knockX / knockZ`（世界坐标 m/s），`applyKnock(vx, vz)` 累加；每帧位移 `Δx = fx·speed·dt + knockX·dt`（`Δz` 同理）；衰减 `KNOCK_DECAY = 2.5 /s`（指数），<0.02 归零；`resetTo()` 清零。
+- 冲量只是位移叠加，不改变车辆朝向与 `speed`；有护栏的路段仍会被 `TrackModel.query` 钳制在路面内，无护栏路段横向滑出 band 即失去支撑 → 自由落体 → 跌落。
+
+### 10.4 旋转巨锤击飞（Entities.hammerHit + RacingScene.applyHazards）
+
+- `hammerHit(state, time)` 命中时返回 `{ index, pushS, pushD }`：沿锤臂撞点切向速度方向（`vs = -speed·proj·sinθ`、`vd = speed·proj·cosθ`）；横向分量不足 0.62 时强制 `vd = 0.85`（按车辆所在侧取符号），保证「被推下去」而不是原地掉速。
+- `RacingScene.applyHazards` 将 `(pushS, pushD)` 转为世界方向施加冲量：`applyKnock((fx·pushS + rx·pushD)·KNOCK, (fz·pushS + rz·pushD)·KNOCK)`，`KNOCK = 24 m/s`；同时 `speed *= 0.85`、提示「被旋转巨锤击飞！」、`hazardCooldown = 1.1s`。
+- 验证：B1（s=115 处被锤扫中 → 横向滑出约 8m 坠落，falls+1 回起点）。
+
+### 10.5 车流阻挡（Entities.trafficBlock + RacingScene.resolveTraffic）
+
+- `trafficBlock(state, time)` 返回同车道重叠前车 `{ index, s, lane, speed }`；重叠条件：`|d - lane| < 1.9` 且 `|state.s - carS| < 4.3`（相邻车道 ±1.75 与中线 0 均算重叠，不能骑线穿过）。
+- `RacingScene.update()` 在 `physics.step()` 之前记录 `prevS`，step 之后调用 `resolveTraffic(prevS)`：
+  - 前车后面板 `GAP = 4.35m`；`behind = prevS <= block.s + 0.05`（用本帧移动前的位置判断在前还是在后，避免高速越顶时被误判到车头瞬移）；
+  - 越界时把 `x / z / y / s / grade` 压回 `limitS = block.s ∓ GAP`，`grounded = true`、`verticalVelocity = 0`；
+  - `behind` 时 `speed = min(speed, block.speed)`（可倒车脱离），否则 `speed = max(speed, block.speed)`；
+  - 接触上升沿（`!trafficTouch`）触发 `sfx.hit()` 与提示「顶住前车！变道超车」；`trafficTouch` 在 `restart() / resetVehicle()` 清零。
+- 调试：`?notraffic=1` 移除车流（仅用于 C3 护栏测试）。
+
+### 10.6 关卡数据修订（levelSpecs.ts）
+
+- `stunt`：除环塔段外所有 `guard:'none'`；环塔段 `{ length:460, turn:360°, rise:22, halfWidth:7.0, guard:'left', guardInner:6.0 }`（仅内侧导向护栏，外侧开放）；新增 12 枚金币（总 28）。
+- `obstacle`：所有段 `guard:'none'`；新增 18 枚金币（断裂区金币放在完整半幅）。
+- `highway`：新增 18 枚金币（路肩 ±6.9 与中线 0 交替）；车流 / 护栏数据不变。
+- `coast` 新增 12 枚、`physics` 新增 15 枚金币。
+
+### 10.7 宿主通信与 H5 监听（阶段 5 修正）
+
+- `result` 消息新增字段：`resultId`（`${levelId}-${Date.now()}-${随机}`）、`newRecord`、`coins`、`coinTotal`、`falls`、`reason`。
+- `game.vue`：`onLoad` 读 `er_progress` 取 `car` 与 `upg` 拼进 query；成功结算写 `er_best_<levelId>`，`applyResult(progress, msg)` 入账并 `saveProgress`；`lastResultId`（实例级）+ `lastHandledResultId`（模块级）双重去重。
+- **H5 消息监听改为模块级单例**：uni-app H5 页面栈会保留旧游戏页实例，原实现每个实例各自 `window.addEventListener('message')`，导致同一 `result` 被 N 个旧实例重复结算（H10 实测 clears=7、金币 199）；现在只装一次监听，`h5ActivePage` 指向当前前台页面实例（`onShow` 更新、`onUnload` 清除），旧实例不再接收。App 端仍走 `@message`（组件级，无此问题）。
+- 阶段 5 外壳验收发现：uni-app H5 的 `getStorageSync` 读取 `localStorage[key] = JSON.stringify({ type, data })` 包装；自动化脚本种数据时必须按同格式写入（已写入 H5 测试脚本说明）。
+
+### 10.8 自动化验证与证据
+
+- 引擎：`.tmp-test/verify-stage4.mjs`（39 项，含新增 A8 / B1 击飞 / C1 顶车 / C1b 变道超车 / C3 带 `notraffic=1` / E1–E3 车辆与升级）→ `docs/evidence/stage5-results.json`。
+- H5 外壳：`.tmp-test/verify-h5-stage5.mjs`（12 项：主菜单 / 闯关解锁 / 车库升级与购车 / 结算入账去重 / 返回主菜单）→ `docs/evidence/stage5-h5-results.json`。
+- 回归：`.tmp-test/verify-stage3.mjs`（29/29，版本断言更新为 0.5.0）。
+- 无头仿真：`headless.ts` 5 关 100% 配速全 FINISH 全 S；`respawn.ts` 第 2 关 5 个重生点全部 LANDED。

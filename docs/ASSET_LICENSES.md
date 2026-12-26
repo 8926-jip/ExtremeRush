@@ -1,9 +1,9 @@
 # 素材版权登记清单（ASSET_LICENSES）
 
-- 维护时间：2026-12-26（阶段 4）
+- 维护时间：2026-12-26（阶段 5）
 - 原则：**项目内每一个美术 / 音频 / 字体素材都必须在此登记**；来源不明、仅限学习、禁止商用的素材一律不得进入正式版本。
 
-## 1. 当前已入库素材（阶段 4）
+## 1. 当前已入库素材（阶段 5）
 
 阶段 2 起**不再包含任何图片 / 音频文件**（阶段 4 同样零新增外部文件）：所有贴图均在运行时由 Canvas 2D 程序化绘制，所有音效在运行时由 Web Audio API 合成，随 `assets/game.js` 代码分发；所有 3D 模型由 Three.js 基础几何体 / 挤出几何在运行时构建。
 
@@ -24,6 +24,8 @@
 | `pages/settings/settings.vue` | UI 样式 | 设置页（音效 / 画质分段按钮，纯 CSS，无图片） | 本项目代码 | 本项目（原创） | 项目自有 | 是 | 否 | 是 | 无 |
 
 > 阶段 1 的两张验证贴图（`test-texture.png`、`grid.png`）与验证 JSON 已在阶段 2 删除，不再存在于仓库与构建产物中。
+>
+> 说明（阶段 5 / ER-006）：车库成长未新增任何外部素材文件——3 辆车的差异仅通过 `CarModel(paintColor)` 切换车漆颜色（橙 / 红 / 蓝，纯颜色参数）；车库页车辆色块与图标样式均为 CSS / 内联样式；金币沿用阶段 4 程序化圆环模型，仅调整了各关摆放位置。
 >
 > 说明（ER-005c）：`game-engine/public/vendor/uni.webview.js`（构建后位于 `hybrid/html/game/vendor/`）是 DCloud 官方 uni-app JSSDK 1.5.8 第三方代码（Apache-2.0），**不是本项目创作的素材**，仅用于 App 端 `postMessage` 宿主通信，已在 `docs/THIRD_PARTY_NOTICES.md` 第 2.1 节登记、许可证全文见 `docs/licenses/Apache-2.0.txt`。
 
