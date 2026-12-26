@@ -1,9 +1,9 @@
 [
   {
     "id": "T01",
-    "name": "启动：版本 0.5.0 / 设置与关卡解析 / 宿主通道识别",
+    "name": "启动：版本 0.6.0 / 设置与关卡解析 / 宿主通道识别",
     "pass": true,
-    "detail": "{\"ok\":true,\"ver\":\"0.5.0\",\"settings\":{\"sound\":true,\"quality\":\"high\"},\"level\":{\"id\":\"coast-straight\",\"index\":1,\"name\":\"海景直道\"},\"host\":{\"hasUni\":true,\"hosted\":true,\"appWebview\":false}}"
+    "detail": "{\"ok\":true,\"ver\":\"0.6.0\",\"settings\":{\"sound\":true,\"quality\":\"high\"},\"level\":{\"id\":\"coast-straight\",\"index\":1,\"name\":\"海景直道\"},\"host\":{\"hasUni\":true,\"hosted\":true,\"appWebview\":false}}"
   },
   {
     "id": "T02",
@@ -21,31 +21,31 @@
     "id": "T04",
     "name": "倒计时结束进入比赛（计时开始 / 计时器格式 / 状态胶囊显示检查点）",
     "pass": true,
-    "detail": "phase=racing raceTime=0.4 timer=00:00.51 chip=检查点 0/4"
+    "detail": "phase=racing raceTime=0.4 timer=00:00.46 chip=检查点 0/4"
   },
   {
     "id": "T05",
     "name": "键盘 W 加速：速度上升，HUD 计时器与比赛计时一致（±0.4s）",
     "pass": true,
-    "detail": "speed=57 z=-50.32 timer=00:01.86 raceTime=1.72"
+    "detail": "speed=50 z=-47.82 timer=00:01.56 raceTime=1.53"
   },
   {
     "id": "T06",
     "name": "触屏油门：按住加速、松开立即释放输入",
     "pass": true,
-    "detail": "heldWhileDown=1 speed=103 heldAfterUp=0"
+    "detail": "heldWhileDown=1 speed=98 heldAfterUp=0"
   },
   {
     "id": "T07",
     "name": "音效经用户手势解锁后进入 running",
     "pass": true,
-    "detail": "{\"enabled\":true,\"state\":\"running\"}"
+    "detail": "{\"enabled\":true,\"state\":\"running\",\"music\":true}"
   },
   {
     "id": "T08",
     "name": "ESC 暂停：暂停菜单显示（含进度摘要），计时与车辆冻结",
     "pass": true,
-    "detail": "info=海景直道 · 用时 00:03.89 · 检查点 0/4 t=3.9->3.9 z=-99.9->-99.9"
+    "detail": "info=海景直道 · 用时 00:03.69 · 检查点 0/4 t=3.7->3.7 z=-93.97->-93.97"
   },
   {
     "id": "T09",
@@ -57,7 +57,7 @@
     "id": "T10",
     "name": "暂停菜单「继续游戏」：遮罩隐藏、物理与计时恢复",
     "pass": true,
-    "detail": "paused=false t=3.9->4.35"
+    "detail": "paused=false t=3.7->4.17"
   },
   {
     "id": "T11",
@@ -75,7 +75,7 @@
     "id": "T13",
     "name": "正常行驶通过检查点 1：分段计时记录、提示弹出、进度更新",
     "pass": true,
-    "detail": "cp=1 split=6.65 toast=检查点 1/4 · 00:06.64 progress=22%"
+    "detail": "cp=1 split=6.73 toast=检查点 1/4 · 00:06.73 progress=21%"
   },
   {
     "id": "T14",
@@ -99,19 +99,19 @@
     "id": "T17",
     "name": "冲线：进入 finished，结算界面显示评级/用时/最佳/检查点/分段，状态胶囊为「已完赛」",
     "pass": true,
-    "detail": "{\"rank\":\"S\",\"time\":\"00:04.34\",\"best\":\"00:04.34\",\"recordVis\":true,\"splits\":1,\"chip\":\"已完赛\"}"
+    "detail": "{\"rank\":\"S\",\"time\":\"00:04.45\",\"best\":\"00:04.45\",\"recordVis\":true,\"splits\":1,\"chip\":\"已完赛\"}"
   },
   {
     "id": "T18",
     "name": "最佳成绩写入 localStorage 并回传宿主（result 消息）",
     "pass": true,
-    "detail": "{\"bestStored\":\"4.35\",\"firstBest\":4.35,\"msg\":{\"er\":true,\"kind\":\"result\",\"resultId\":\"coast-straight-1798296120210-532800\",\"levelId\":\"coast-straight\",\"levelIndex\":1,\"success\":true,\"time\":4.35,\"best\":4.35,\"rank\":\"S\",\"newRecord\":true,\"coins\":0,\"coinTotal\":12,\"falls\":0,\"reason\":null}}"
+    "detail": "{\"bestStored\":\"4.45\",\"firstBest\":4.45,\"msg\":{\"er\":true,\"kind\":\"result\",\"resultId\":\"coast-straight-1798297860903-378133\",\"levelId\":\"coast-straight\",\"levelIndex\":1,\"success\":true,\"time\":4.45,\"best\":4.45,\"rank\":\"S\",\"newRecord\":true,\"coins\":0,\"coinTotal\":12,\"falls\":0,\"reason\":null}}"
   },
   {
     "id": "T19",
     "name": "结算后冻结：ESC 不再叠加暂停菜单、R 不重置车辆（修复阶段 2 冲线后重置状态错乱）",
     "pass": true,
-    "detail": "{\"frozenA\":{\"t\":4.35,\"z\":-900.33,\"s\":131},\"now\":{\"t\":4.35,\"z\":-900.33,\"resets\":0,\"paused\":false}}"
+    "detail": "{\"frozenA\":{\"t\":4.45,\"z\":-900.33,\"s\":131},\"now\":{\"t\":4.45,\"z\":-900.33,\"resets\":0,\"paused\":false}}"
   },
   {
     "id": "T20",
@@ -123,7 +123,7 @@
     "id": "T21",
     "name": "第二次冲线成绩更慢：最佳记录不被覆盖、不显示「新纪录」",
     "pass": true,
-    "detail": "{\"firstTime\":4.35,\"secondTime\":20.36,\"bestAfter2\":4.35,\"firstBest\":4.35,\"recordHidden2\":true}"
+    "detail": "{\"firstTime\":4.45,\"secondTime\":20.36,\"bestAfter2\":4.45,\"firstBest\":4.45,\"recordHidden2\":true}"
   },
   {
     "id": "T22",
@@ -141,7 +141,7 @@
     "id": "T24",
     "name": "超时判负：进入 failed，结算显示「挑战超时」/× /失败样式，回传 success=false",
     "pass": true,
-    "detail": "{\"phase\":\"failed\",\"reason\":\"timeout\",\"rank\":null,\"badge\":\"×\",\"cls\":true,\"vis\":true,\"title\":\"挑战超时\",\"sub\":\"海景直道 · 超过时限，未能完赛\",\"msg\":{\"er\":true,\"kind\":\"result\",\"resultId\":\"coast-straight-1798296153731-649928\",\"levelId\":\"coast-straight\",\"levelIndex\":1,\"success\":false,\"time\":5.02,\"best\":4.35,\"rank\":null,\"newRecord\":false,\"coins\":0,\"coinTotal\":12,\"falls\":0,\"reason\":\"timeout\"}}"
+    "detail": "{\"phase\":\"failed\",\"reason\":\"timeout\",\"rank\":null,\"badge\":\"×\",\"cls\":true,\"vis\":true,\"title\":\"挑战超时\",\"sub\":\"海景直道 · 超过时限，未能完赛\",\"msg\":{\"er\":true,\"kind\":\"result\",\"resultId\":\"coast-straight-1798297894475-436614\",\"levelId\":\"coast-straight\",\"levelIndex\":1,\"success\":false,\"time\":5.02,\"best\":4.45,\"rank\":null,\"newRecord\":false,\"coins\":0,\"coinTotal\":12,\"falls\":0,\"reason\":\"timeout\"}}"
   },
   {
     "id": "T25",
@@ -159,7 +159,7 @@
     "id": "T27",
     "name": "设置：quality=low 关闭阴影且像素比 1；sound=0 音效禁用（手势后仍禁用）",
     "pass": true,
-    "detail": "{\"settings\":{\"sound\":false,\"quality\":\"low\"},\"runtime\":{\"shadows\":false,\"pr\":1},\"audio\":{\"enabled\":false,\"state\":\"disabled\"},\"audioAfterKey\":{\"enabled\":false,\"state\":\"disabled\"},\"settingsTxt\":\"音效关 · 画质低 · 关卡 海景直道\"}"
+    "detail": "{\"settings\":{\"sound\":false,\"quality\":\"low\"},\"runtime\":{\"shadows\":false,\"pr\":1},\"audio\":{\"enabled\":false,\"state\":\"disabled\",\"music\":false},\"audioAfterKey\":{\"enabled\":false,\"state\":\"disabled\",\"music\":false},\"settingsTxt\":\"音效关 · 画质低 · 关卡 海景直道\"}"
   },
   {
     "id": "T28",
@@ -171,6 +171,6 @@
     "id": "T29",
     "name": "file:// 本地加载（同 Android WebView）：启动、倒计时、进入比赛并可驾驶",
     "pass": true,
-    "detail": "{\"protocol\":\"file:\",\"phase\":\"racing\",\"speed\":61,\"z\":-51.81,\"errors\":[]}"
+    "detail": "{\"protocol\":\"file:\",\"phase\":\"racing\",\"speed\":59,\"z\":-50.98,\"errors\":[]}"
   }
 ]

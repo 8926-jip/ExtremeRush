@@ -501,3 +501,56 @@ game-engine/src/track/
 - H5 外壳：`.tmp-test/verify-h5-stage5.mjs`（12 项：主菜单 / 闯关解锁 / 车库升级与购车 / 结算入账去重 / 返回主菜单）→ `docs/evidence/stage5-h5-results.json`。
 - 回归：`.tmp-test/verify-stage3.mjs`（29/29，版本断言更新为 0.5.0）。
 - 无头仿真：`headless.ts` 5 关 100% 配速全 FINISH 全 S；`respawn.ts` 第 2 关 5 个重生点全部 LANDED。
+
+## 11. 阶段 6 实际实现（视觉与音效完善）
+
+### 11.1 目录增量
+
+| 文件 | 说明 |
+| --- | --- |
+| `game-engine/src/fx/Effects.ts`（新） | `SceneFx`：速度线（相机空间 `LineSegments`）+ 三个固定容量粒子池（烟雾 / 火花 / 金色闪光，`THREE.Points` + 自定义 `ShaderMaterial`，按世界尺寸透视缩放、CPU 更新、单次绘制）；按画质缩放容量 |
+| `game-engine/src/vehicle/CarModel.ts`（重写） | 外部（`exterior`，驾驶舱视角隐藏）/ 内饰（`interiorGroup`，驾驶舱视角显示）/ 车轮（`wheelsGroup`）分组；按材质合并为 paint / trim / accent / glass / headlight / taillight / reverse / chrome / rim / caliper 等少量网格；新增尾灯与车头灯光晕平面、排气火焰、倒车灯、刹车灯增亮；`update(state, dt, throttle?)` |
+| `game-engine/src/audio/Sfx.ts`（重写） | 音频图：master → `DynamicsCompressorNode` → 输出；引擎三振荡器 + 5 挡换挡；风噪 / 漂移胎噪循环噪声；`impact()` / `hammer()`；程序化背景音乐调度器（`setInterval` 90ms 预排 16 分音符，`CHORDS`/`MUSIC_BPM`）；`setPaused()` / `setDrift()` / `setMusic()`；保留原 `setEngine / countdown / checkpoint / finish / fail / hit / coin / ui / unlock / setEnabled / status / dispose` 接口 |
+| `game-engine/src/core/ProceduralTextures.ts` | 新增 `createWaterTexture` / `createCloudFloorTexture` / `createLampPoolTexture` / `createChevronTexture` |
+| `game-engine/src/track/Track.ts` | 水面 / 云海贴图 + `updateDynamic` 中 UV 滚动；路灯下合并加色光池；`buildCurveChevrons()` 弯道箭头牌（`|turn| ≥ 35°` 且外侧有护栏的路段，每 18m 一块，左弯镜像） |
+| `game-engine/src/track/Entities.ts` | 金币拾取坐标队列 `pickups` + `drainPickups()`（供特效使用，不改变金币判定与计数） |
+| `game-engine/src/gameplay/RacingScene.ts` | 注入 `SceneFx`（`fxQuality`）、相机加入场景图（速度线挂在相机下）、`resize(width, height, pixelHeight)`、撞墙 / 漂移 / 落地 / 金币 / 障碍 / 追尾处触发粒子与音效；`getSpeedRatio()` / `isDrifting()`；快照新增 `fx`；`restart/resetVehicle/debugTeleport` 清空粒子 |
+| `game-engine/src/core/GameApp.ts`、`src/ui/Hud.ts`、`src/main.ts`、`public/index.html` | 画质传参、暂停时 `sfx.setPaused`、速度表与暗角驱动、提示分类、金币跳动、分段延迟、诊断「特效」行、`music=0` query、版本 `0.6.0` |
+| `pages/*/*.vue` | 主菜单版本行改阶段 6；四页入场 / 按压 / 徽章动画（CSS） |
+
+### 11.2 粒子与速度线（Effects.ts）
+
+- 粒子池：`Float32Array` 存 position / velocity / life / size / color / alpha，`ParticlePool.update(dt)` 逐粒子积分（重力、阻尼、尺寸增长、寿命淡出），`ShaderMaterial` 顶点着色器用 `gl_PointSize = aSize * uHeight * projectionMatrix[1][1] / -mv.z` 做世界尺寸到像素的换算（`uHeight` 由 `GameApp.resize` 传入绘制缓冲高度），片元用径向渐变贴图 × 颜色 × alpha；`AdditiveBlending`（火花 / 金币）/ `NormalBlending`（烟雾）。
+- 容量：烟雾 `180 × k`、火花 `240 × k`、金币 `140 × k`（`k` = 1 / 0.6 / 0.3）。
+- 速度线：`LineSegments` 几何挂在相机上（因此 `RacingScene` 构造时 `scene.add(camera)`），`68 / 46 / 28` 条；`FxFrameInput.speedRatio > 0.55` 时透明度渐入到最多 0.55（漂移 +0.2），线段沿相机 +Z 以 `26 + ratio×70 m/s` 流动并回绕。
+- 触发点：漂移（后轮世界坐标 `wheelWorld(±0.82, 1.3)`，`46/s` 概率发射）、落地（`grounded` 上升沿扬尘）、撞墙（上升沿 16 火花 + 持续 `34/s`）、金币（`drainPickups()` → 每个 9 光点 + 中心亮斑）、巨锤（30 火花 + 7 尘）、挡板（16 火花）、路障桶（14 火花 + 5 尘）、追尾（12 火花）。
+
+### 11.3 赛车模型（CarModel.ts）
+
+- 车身由侧轮廓 `BODY_PROFILE` 挤出（depth 1.7 + bevel 0.1 → 宽 1.9m、z −2.27…2.28、y 0.15…0.96）与座舱轮廓 `CABIN_PROFILE`（depth 1.14 + bevel 0.1 → 宽 1.34m、顶高 1.265）组成；轮眉由环形扇面 `Shape` 挤出（4 个）；玻璃板按「轮廓线 + 法向偏移 0.105m」贴合在座舱罩表面；车灯 / 尾翼 / 排气等按包围盒外表面（z ≈ ±2.30）外移避免被车身遮挡。
+- 合并策略：`addMerged()` 先把几何统一转为非索引（`toNonIndexed()`，避免 ExtrudeGeometry 与 Box/Cylinder 索引不一致导致 `mergeGeometries` 失败），再合并并释放源几何。
+- 视角：`setCockpitView(enabled)` → `exterior.visible = !enabled`、`wheelsGroup.visible = !enabled`、`interiorGroup.visible = enabled`；`cockpitAnchor` 始终在 `shell` 内可见。
+- 状态反馈：`update(state, dt, throttle)` — 刹车 `taillightMat.emissiveIntensity 6.0 / tailGlowMat.opacity 0.85`，否则 `1.8 / 0.3`；倒车 `reverseMat.emissiveIntensity 4.0`；全油门且加速度 > 1.2 m/s² 时点亮并抖动 `flame`（`flameMat.opacity` 正弦闪烁）。
+
+### 11.4 赛道环境（Track.ts）
+
+- 共享贴图：`waterTex`（repeat 40×40，offset 每秒 `(0.004, 0.012)`）、`cloudTex`（16×16，`(0.0022, 0.0016)`），在 `updateDynamic(time)` 中按时间取模滚动；`lampPoolTex` + `MeshBasicMaterial(AdditiveBlending, opacity 0.5)` 合并为 `LampPools` 单网格（每盏路灯下 8.6×5.8m 暖色光斑，y+0.06）；`chevronTex` 合并为 `CurveChevrons` 单网格（1.7×0.85m，`MeshStandardMaterial` + 自发光 0.22，`DoubleSide`，镜像靠 `dummy.scale.x = -1`）。
+- 注意：`PieceSpec.turn` 可选，计算曲率符号前用 `?? 0`。
+
+### 11.5 音频图（Sfx.ts）
+
+```
+引擎三振荡器 ─┐
+风噪(loop noise→LP) ─┼→ 各自 Gain → master(0.9) → DynamicsCompressor(-14dB, ratio 5) → destination
+胎噪(loop noise→BP) ─┤
+事件音效(osc/noise 一次性节点) ─┤
+背景音乐(每步 osc/noise 节点 → musicGain 0.2 基准) ─┘
+```
+- 换挡公式：`gearPos = ratio × 5`，`gear = min(4, floor(gearPos))`，`within = gearPos - gear`，`rpm = gear===0 ? 0.12 + 0.88×within : 0.36 + 0.64×within`；`freq = 44 + rpm×108 + throttle×9`；滤波 `420 + rpm×1500 + throttle×420`；音量 `(throttle ? 0.085 : 0.045) + ratio×0.045`。
+- 音乐调度：`setInterval 90ms`；`nextTime < currentTime + 0.24` 时排音符；暂停 / 切后台恢复时若 `nextTime` 落后超过 0.05s 则重置到当前时间，避免一次性补播；`setPaused(false)` 时 `musicNextTime = currentTime + 0.1`。
+- 兼容性：`status()` 在原有 `enabled/state` 基础上新增 `music: boolean`；`unlock()` 仍只在首次用户手势创建 `AudioContext`；上下文创建失败回退静音运行。
+
+### 11.6 体积与验证
+
+- `game.js` 720,752 字节（gzip 187.24 kB，较阶段 5 684,791 字节增加约 36 kB，全部为新增模型 / 特效 / 音频代码，无新资源文件）；`index.html` 28,041 字节。
+- 自动化：`verify-stage4.mjs` 44/44（新增 F1 漂移速度线+烟雾+高亮+暗角、F2 护栏火花、F3 金币闪光、F4 音频 running/音乐开→暂停关→恢复开 + 诊断「特效」行、F5 画质联动 68 vs 28 条速度线）；`verify-stage3.mjs` 29/29（版本 0.6.0；T06 改为轮询等待诊断刷新）；`verify-h5-stage6.mjs` 12/12。

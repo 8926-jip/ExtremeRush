@@ -124,3 +124,19 @@
 - 验证（全部实跑）：`tsc --noEmit` 0 错误；`npm run build` → `game.js` 684,791 字节 / gzip 177.76 kB、`index.html` 24,496 字节；`verify-stage4.mjs` **39/39 PASS**（新增 A8 无护栏坠落、B1 巨锤击飞、C1 顶车、C1b 变道超车、C3 `notraffic` 护栏、E1–E3 车辆与升级）；`verify-stage3.mjs` **29/29 PASS**（版本断言改 0.5.0，T06 一次抖动后重跑通过）；`verify-h5-stage5.mjs` **12/12 PASS**（闯关解锁、车库升级与购车、结算去重与解锁回路、返回主菜单）；无头仿真 5 关 100% 配速全 FINISH 全 S、`respawn.ts` 第 2 关全部 LANDED；HBuilderX `publish web` 与 `appResource` 导出成功（`game.js` sha1 `702c49e1…` 一致、`vendor/uni.webview.js` 入包、`app-service.js` 含新逻辑）。
 - 文档：README / GAME_DESIGN（含 9 条后续玩法建议）/ TECH_ARCHITECTURE 第 10 节 / TEST_REPORT 阶段 5 / 新增 `docs/ANDROID_TEST_GUIDE_STAGE5.md` / THIRD_PARTY_NOTICES（阶段 5 无新依赖）/ ASSET_LICENSES。
 - NOT TESTED：阶段 5 在 Android 真机上的车库交互与金币入账、无护栏坠落 / 巨锤击飞 / 顶车手感、阶段 4 遗留真机项（返回主菜单、result 回传、倒车）、阶段 5 APK 云打包、中低端机帧率与长稳。
+
+## 2026-12-26 阶段 6 视觉与音效完善（ER-007 / ER-007b）
+
+- 用户指示「继续阶段 6」。按任务书阶段 6 清单实现：高品质赛车模型、赛道环境、车漆和材质、光照和阴影、速度特效、引擎音效、碰撞音效、UI 动画，全部原创 / 程序化素材。
+- 引擎新增 / 重写：
+  - `fx/Effects.ts`（新）：`SceneFx` — 相机空间速度线（`LineSegments`，68/46/28 条）+ 3 个固定容量粒子池（烟雾 180 / 火花 240 / 金币闪光 140 × 画质系数；`Points` + 自写点精灵 shader，世界尺寸按 `uHeight×P11/-z` 转像素）；`emitSmoke / emitSparks / emitCoinBurst / emitDust`。
+  - `vehicle/CarModel.ts`（重写）：下车身 + 快背座舱罩挤出、4 个挤出轮眉、双色拉花、前唇 / 侧裙 / 进气口 / 扩散器 / 尾翼（主翼 + 襟翼 + 端板）/ 后视镜 / 四出排气、LED 头灯 + 日行灯 + 雾灯、贯穿尾灯 + 灯刃 + 倒车灯、轮胎 + 双五辐轮毂 + 刹车盘 + 红卡钳；按材质合并（`toNonIndexed()` 统一索引后 `mergeGeometries`）；`exterior / interiorGroup / wheelsGroup` 分组，驾驶舱视角隐藏外部；尾灯刹车增亮 + 尾灯光晕、倒车灯、全油门排气火焰。
+  - `audio/Sfx.ts`（重写）：master → `DynamicsCompressor` → 输出；引擎三振荡器 + 5 挡换挡；风噪（速度平方）、漂移胎噪（高 Q 带通）；`impact()` / `hammer()`；原创程序化背景音乐（Am–F–C–G、112 BPM、90ms 预排、暂停恢复重对齐）；`setMusic / setPaused / setDrift`；`status()` 增 `music`。
+  - `ProceduralTextures.ts`：`createWaterTexture / createCloudFloorTexture / createLampPoolTexture / createChevronTexture`；`Track.ts`：水面 / 云海 UV 滚动、路灯下合并暖色光池、急弯外侧箭头牌（`|turn|≥35°` 且有外侧护栏）；`Entities.ts`：`drainPickups()` 供金币闪光特效。
+  - `RacingScene.ts`：注入 `fxQuality`、`scene.add(camera)` 挂速度线、`resize(w,h,pixelHeight)`、撞墙 / 漂移 / 落地 / 金币 / 巨锤 / 挡板 / 路障 / 追尾触发粒子与音效、`getSpeedRatio()/isDrifting()`、快照 `fx`、重置清粒子、GO 开音乐 / 结算与暂停停音乐；`GameApp.ts`、`Hud.ts`（速度氛围暗角 / 速度表 fast / 提示分类 / 金币跳动 / 分段延迟 / 诊断「特效」行）、`main.ts`（0.6.0、`?music=0`）、`public/index.html`（阶段 6 CSS 动画 + `#fx-vignette` + 特效诊断行）。
+- 外壳：`pages/index` 版本行「阶段 6 · 视觉与音效完善」；index / levels / garage / settings 四页 CSS 入场 + 按压 + 徽章动画。
+- 过程中修掉：CarModel `mergeGeometries` 因 Extrude（无索引）与 Box（有索引）混用失败 → 统一 `toNonIndexed()`；`PieceSpec.turn` 可选 → `?? 0`；预览发现车灯 / 尾翼 / 排气被挤出倒角外扩（车身包围盒 z ±2.28、顶 1.265）包住 → 按包围盒外移并压低腰线；`Sfx` 暂停恢复后音乐调度器一次性补播 → 恢复时重置 `musicNextTime`；阶段 3 T06 偶发读旧诊断 → 测试改轮询等待。
+- 验证（全部实跑）：`tsc --noEmit` 0 错误；`npm run build` → `game.js` 720,752 字节（gzip 187.24 kB）、`index.html` 28,041 字节；`verify-stage4.mjs` **44/44 PASS**（原 39 项回归 + F1 高速漂移速度线/烟雾/速度表高亮/暗角、F2 护栏火花、F3 金币闪光、F4 音频 running/音乐开→暂停关→恢复开 + 诊断「特效」行、F5 画质联动 68 vs 28 条速度线）；`verify-stage3.mjs` **29/29 PASS**（版本 0.6.0）；`verify-h5-stage6.mjs` **12/12 PASS**；HBuilderX `publish web` 与 `appResource` 成功（`game.js` sha1 `8907d195…` 一致、`uni.webview.js` 入包、`app-service.js` 含阶段 6 页面）。
+- 证据：`docs/evidence/stage6_*.png`（引擎 31 张 + H5 14 张）、`stage6-results.json`、`stage6-h5-results.json`。
+- 文档：README / GAME_DESIGN / TECH_ARCHITECTURE §11 / TEST_REPORT S6 / THIRD_PARTY_NOTICES / ASSET_LICENSES / 新增 `docs/ANDROID_TEST_GUIDE_STAGE6.md`。
+- NOT TESTED：真机新赛车与环境观感、速度特效 / 暗角 / 粒子触发频率、各音效与背景音乐听感音量、真机帧率与发热（高 / 低画质）、阶段 5 车库与难度项、阶段 4 遗留项、APK 云打包、长稳 / 断网 / 返回键 / 切后台音乐恢复。

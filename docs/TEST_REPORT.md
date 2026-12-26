@@ -881,3 +881,93 @@ cli.exe publish web --project "D:/ExtremeRush"
 
 - `ER-006: stage 5 garage progression + harder levels (no guards, hammer knock-off, traffic blocking)`
 - `ER-006b: stage 5 docs, test report and android test guide`
+
+---
+
+# 阶段 6：视觉与音效完善（ER-007 / ER-007b）
+
+## S6-1. 本阶段目标
+
+按阶段 6 清单实现：高品质赛车模型、赛道环境、车漆与材质、光照和阴影、速度特效、引擎音效、碰撞音效、UI 动画；所有素材遵守版权规范（继续零外部素材、零新增依赖）。
+
+## S6-2. 修改的文件
+
+- 引擎：`vehicle/CarModel.ts`（重写为多部件合并 GT 赛车）、`fx/Effects.ts`（新增）、`audio/Sfx.ts`（重写：多挡引擎 / 风噪 / 胎噪 / 撞击 / 巨锤 / 背景音乐 / 压缩器总线）、`core/ProceduralTextures.ts`（+4 张贴图）、`track/Track.ts`（水面 / 云海滚动、路灯光池、弯道箭头牌）、`track/Entities.ts`（`drainPickups`）、`gameplay/RacingScene.ts`（特效 / 音效 / 音乐接入）、`core/GameApp.ts`、`ui/Hud.ts`、`main.ts`（0.6.0）、`public/index.html`（阶段 6 样式 / 暗角 / 特效诊断行）。
+- 外壳：`pages/index/index.vue`（版本行「阶段 6 · 视觉与音效完善」+ 入场动效）、`pages/levels/levels.vue`、`pages/garage/garage.vue`、`pages/settings/settings.vue`（入场 / 按压 / 徽章动效）。
+- 产物：`hybrid/html/game/assets/game.js`、`hybrid/html/game/index.html`。
+
+## S6-3. 新增文件
+
+`game-engine/src/fx/Effects.ts`、`docs/ANDROID_TEST_GUIDE_STAGE6.md`、测试脚本 `.tmp-test/verify-h5-stage6.mjs` 与 `.tmp-test/preview-stage6.mjs`（不提交）；证据 `docs/evidence/stage6_*.png`（引擎 31 张 + H5 14 张）、`stage6-results.json`、`stage6-h5-results.json`。
+
+## S6-4. 构建与检查
+
+| 命令 | 结果 |
+| --- | --- |
+| `npm run typecheck` | PASS（0 错误） |
+| `npm run build` | PASS：`game.js` 720,752 字节（gzip 187.24 kB，较阶段 5 +36 kB）、`index.html` 28,041 字节 |
+| HBuilderX `publish web` | PASS |
+| HBuilderX `publish app-android --type appResource` | PASS：`unpackage/resources/__UNI__1E11F29/www`；`game.js` sha1 `8907d195…` 与仓库产物一致；`vendor/uni.webview.js` 入包；`app-service.js` 含「阶段 6」新页面代码 |
+
+## S6-5. 实际执行的测试与结果
+
+| 测试 | 结果 | 证据 |
+| --- | --- | --- |
+| 引擎桌面自动化 `verify-stage4.mjs`（阶段 6 版，44 项 = 原 39 项回归 + F1–F5） | **44/44 PASS** | `docs/evidence/stage6-results.json`、`stage6_*.png` |
+| 阶段 3 回归 `verify-stage3.mjs`（29 项，版本断言 0.6.0） | **29/29 PASS** | `docs/evidence/stage3-results.json` |
+| uni-app 外壳 H5 自动化 `verify-h5-stage6.mjs`（12 项，沿用阶段 5 全部流程） | **12/12 PASS** | `docs/evidence/stage6-h5-results.json`、`stage6_h5_*.png` |
+
+### 新增 F1–F5 用例摘录
+
+- **F1**（高速漂移）：第 4 关 `teleport(330,0,175)` → 速度表 `fast` 高亮、暗角 `--v = 0.48`；按 `S + A` 620ms → `drifting=true`、`fx.lineOpacity = 0.44`、`fx.particles = 28`、暗角 `drift` 染色 `--v = 0.44`，截图 `stage6_fx_drift.png`，无控制台错误。
+- **F2**（撞护栏火花）：第 1 关 150 km/h 持续左转 → `wallContact=true`、`fx.particles` 峰值 20，截图 `stage6_fx_sparks.png`。
+- **F3**（金币闪光）：第 1 关 `teleport(62,0,60)` 按住 W 驶过 s=70 第 1 枚金币 → `coins=1` 同时 `fx.particles = 10`，截图 `stage6_fx_coin.png`。
+- **F4**（音频与音乐）：`sound=1` 首次按键解锁 → 诊断 `audio = {enabled:true, state:'running', music:true}`；ESC 暂停 → `audio.music=false` 且暂停菜单可见（`stage6_fx_pause.png`）；再按 ESC → `music=true`；诊断面板「特效」行显示「粒子 n · 速度线 xx% · 音景 音乐开」，状态胶囊含 FPS。
+- **F5**（画质联动）：高画质 `fx.lines=68`、低画质 `fx.lines=28`，低画质下初始化无报错。
+
+### 回归用例
+
+- 原阶段 4 的 L1–L5 / A1–A8 / B1–B9 / C1–C5 / D1–D8 / E1–E3 全部继续 PASS（车辆模型重写、粒子与音频节点未改变任何物理判定与金币 / 实体计数）。
+- H5 12 项（主菜单 / 闯关解锁 / 5 关加载 / 设置 / 返回主菜单 / 车库升级与购车 / 结算去重与解锁）在视觉改版后全部 PASS，证明新 CSS 动画未遮挡或破坏交互与文本。
+
+## S6-6. 本阶段发现并修复的问题
+
+| 问题 | 根因 | 修复 |
+| --- | --- | --- |
+| 首次预览时车漆件整块缺失，控制台报 `mergeGeometries() failed ... index attribute exists among all geometries, or in none of them` | 车漆合并组里 `ExtrudeGeometry`（无索引）与 `BoxGeometry`（有索引）混用 | `addMerged()` 合并前把带索引几何 `toNonIndexed()` 统一为非索引，再合并并释放临时几何 |
+| `tsc` 报 `piece.spec.turn` 可能为 `undefined` | `PieceSpec.turn` 是可选字段 | 弯道箭头牌逻辑改用 `const turn = piece.spec.turn ?? 0` |
+| 预览发现车灯 / 尾翼 / 排气被车身包住、玻璃埋进座舱罩 | `ExtrudeGeometry` 的 `bevelSize` 会把轮廓法向外扩 0.1m（实测车身包围盒 z 达 ±2.28、座舱罩顶 1.265m） | 按实测包围盒把外观件外移到表面之外（车灯 z≈±2.30、后包围 z=2.30、排气 z=2.30、玻璃沿法向偏移 0.105m），并压低车身腰线（最终顶高 0.96m）使比例更接近 GT 跑车 |
+| 阶段 3 回归 T06 偶发失败（`heldAfterUp=1`） | 诊断 JSON 每 250ms 刷新一次，测试在 `touchEnd` 后固定 `sleep(250)` 读取，恰逢刷新间隙会读到旧值（非产品缺陷；单独重跑即通过） | 测试改为轮询最多 1.4s 等待诊断刷新到 `held.throttle=0`，复跑 29/29 PASS |
+| 首次写完 `Sfx.setPaused(false)` 时音乐调度器恢复后可能一次性补播 | 暂停期间调度器 `nextTime` 未推进，恢复后 while 循环批量补排过去时间点的音符 | 恢复时重置 `musicNextTime = currentTime + 0.1`，且 `scheduleMusic()` 发现 `nextTime` 落后超过 0.05s 时重置到 `currentTime + 0.05` |
+
+## S6-7. 尚未验证（不宣称通过）
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| Android 真机：新赛车 / 水面 / 云海 / 光池 / 箭头牌观感 | **NOT TESTED** | 桌面 headless 截图已人工检查（见 `stage6_*.png`），真机屏幕亮度 / 材质反射 / 小屏构图需实测 |
+| Android 真机：速度线 / 烟雾 / 火花 / 金币闪光与暗角 | **NOT TESTED** | 逻辑与粒子计数已验证，真机触屏漂移的触发频率与观感需实测 |
+| Android 真机：引擎声、风噪、胎噪、撞击 / 巨锤音效、背景音乐 | **NOT TESTED** | 桌面 Chrome 已验证 AudioContext 状态与音乐开闭；真机 WebView 扬声器音色、音量平衡、与系统音量关系需实测（若音乐太大可按 `?music=0` 反馈，我调低或默认关闭） |
+| Android 真机：帧率 / 发热（尤其 高画质 + 粒子 + 阴影） | **NOT TESTED** | 桌面 headless 960×540 自动化期间约 55–60 FPS 仅供参考，不宣称真机达标 |
+| Android 真机：阶段 5 车库 / 难度项与阶段 4 遗留项 | **NOT TESTED** | 见 `docs/ANDROID_TEST_GUIDE_STAGE6.md` 二、0–1 |
+| Android APK 云打包（阶段 6 代码） | **NOT TESTED** | 仅 `publish web` 与 `appResource`；APK 打包留阶段 7 |
+| 长稳 / 断网 / 返回键 / 切后台音乐恢复 | **NOT TESTED** | 切后台会暂停渲染并静音（`setPaused` / 隐藏暂停 rAF），恢复逻辑已按代码路径处理但真机未跑 |
+
+## S6-8. 已知边界
+
+- 背景音乐为单段四小节循环（低音量氛围层），不是完整配乐；没有独立音乐音量 / 开关设置项，仅 `?music=0`。
+- 光晕为加色平面而非真实 Bloom；相机贴近看会增加透明叠加亮度。
+- 赛车仍为程序化几何（非外部建模软件资产），无车损变形；漂移烟雾 / 火花为点精灵粒子。
+- 水面 / 云海动画为贴图 UV 滚动，不是真实波浪网格位移 / 反射折射。
+- 箭头牌仅放在 `|turn| ≥ 35°` 且外侧有护栏、长度 ≥ 40m 的弯道外侧；无护栏弯道不放置。
+- 速度线在相机空间绘制且 `depthTest=false`，极少数情况下会叠在近景物体上（设计取舍）。
+- 未实现阶段 6 之外的玩法建议（三星目标 / 每日挑战 / 漂移得分等）。
+
+## S6-9. 回滚方法
+
+- 代码回滚：`git revert <ER-007>` / 或 `git checkout <ER-006b> -- .`（阶段 6 之前最后提交为 `ER-006b`）；回滚后需 `npm run build` 并重新 `publish web` / `appResource`。
+- 新特效为纯视觉 / 音频层，回滚不影响存档（`er_progress` / `er_best_*`）。
+
+## S6-10. Git 提交
+
+- `ER-007: stage 6 visual & audio polish (procedural GT car, FX particles, richer SFX + music, UI animations)`
+- `ER-007b: stage 6 docs, test report and android test guide`
