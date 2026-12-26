@@ -1,0 +1,31 @@
+# ===================== 依赖与缓存 =====================
+node_modules/
+game-engine/node_modules/
+game-engine/.vite/
+game-engine/dist/
+
+# ===================== 日志 =====================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===================== HBuilderX / 本机配置 =====================
+.hbuilderx/
+unpackage/
+.hbuilderx_backup/
+*.local
+
+# ===================== 编辑器 / 系统 =====================
+.idea/
+.DS_Store
+Thumbs.db
+
+# ===================== 临时测试脚手架（不进入版本库） =====================
+.tmp-test/
+.tmp-verify/
+
+# 说明：
+# - hybrid/html/game/ 是 game-engine 的构建产物，属于 APK 运行必需资源，故意不忽略，随仓库提交。
+# - game-engine/package.json、package-lock.json、manifest.json、pages.json、docs/ 均需提交。
