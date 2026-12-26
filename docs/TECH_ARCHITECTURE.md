@@ -230,3 +230,106 @@ VehiclePhysics.step(dt, input, track)  ←  Track.supportHeightAt / resolveBarri
 - `#diag-json`（隐藏 `<pre>`）：每 250ms 写入 `{ stage, ok, appVersion, three, protocol, userAgent, webgl, glRenderer, runtime, racing, input }`，供自动化与真机排查读取。
 - 状态胶囊 `#hud-chip`：点击展开 `#diag-panel`（含 WebGL、渲染器、Three.js、帧率、画面、车辆、环境）。
 - `index.html?spawn=final`：从最后检查点出发（自动化验证终点冲线 / 跌落重置用）。
+
+---
+
+## 8. 阶段 3 实际实现（游戏基础系统）
+
+### 8.1 目录增量
+
+```
+game-engine/src/
+├── audio/
+│   └── Sfx.ts                 Web Audio 程序化音效（引擎声 + 5 类提示音，手势解锁）
+├── core/
+│   ├── Settings.ts            设置 / 画质档位 / query 解析 / 最佳成绩 localStorage / formatTime
+│   └── PlatformBridge.ts      引擎 → 宿主消息桥（uni.postMessage → iframe → plus.webview 兜底）
+└── gameplay/
+    ├── Levels.ts              关卡配置（时限 / 跌落上限 / S-A-B-C 评级阈值）
+    └── RacingScene.ts         + 流程状态机（countdown / racing / finished / failed）
+pages/
+├── index/index.vue            主菜单（开始游戏 / 设置 / 最佳纪录）
+├── levels/levels.vue          关卡入口（海景直道 + 四种玩法占位）
+├── settings/settings.vue      设置（音效开关 / 画质档位 → er_settings）
+└── game/game.vue              容器页（query 进 / postMessage 出）
+```
+
+### 8.2 关卡流程状态机（RacingScene）
+
+```
+constructor / restart()
+        │  beginCountdown()：onCountdown(3) + sfx.countdown(3)
+        ▼
+  ┌────────────┐  3s（每跨 1s：onCountdown(2/1)）
+  │ countdown  │  车辆静止、输入无效（physics 不 step、raceTime 不加）
+  └─────┬──────┘
+        │ ≤0：onCountdown(0)「GO!」+ sfx.countdown(0)
+        ▼
+  ┌────────────┐  每帧：raceTime += dt → physics.step → 撞墙音效 → 检查点（分段计时 + 拱门变色）
+  │  racing    │
+  └─┬────┬───┬─┘  z ≤ finishLineZ            → finishRace()：评级 / 最佳 / onFinish(success)
+    │    │   │    hasFallen 且 falls≥maxFalls → failRace('falls')
+    │    │   │    raceTime ≥ timeLimit        → failRace('timeout')
+    │    │   └─▶ finished / failed：isFrozen()=true，GameApp 跳过 update（画面定格），Hud 显示结算
+    │    └───── hasFallen 且未达上限 → resetVehicle(最近检查点)（仅 racing 允许重置）
+    └────────── R / 重置按钮 → resetVehicle（仅 racing 生效）
+```
+
+- 结算后 **ESC 不再叠加暂停菜单**（`togglePause` 见 `isFrozen()` 直接返回）；`restart()` 由暂停菜单「重新开始」与结算「再来一次」共用，清空 checkpointPassed / falls / resets / splits / rank / failReason 并恢复检查点拱门颜色。
+- 最佳成绩：`Settings.loadBest/saveBest`（localStorage `er_best_<levelId>`），同时随 `result` 消息回传宿主写入 uni storage 供主菜单 / 关卡页展示。
+- 调试参数：`?spawn=final`（从最后检查点出发）、`?timeLimit=秒`（覆盖时限，用于自动化验证超时判负）。均在 README 说明。
+
+### 8.3 引擎 ↔ 宿主（uni-app）通信
+
+| 方向 | 通道 | 内容 |
+| --- | --- | --- |
+| 宿主 → 引擎 | `web-view src` 的 query | `level=1|coast-straight`、`sound=0|1`、`quality=high|medium|low`（game.vue 读 `er_settings` 后拼接；H5 iframe 实测保留，App 端待真机确认） |
+| 引擎 → 宿主 | `uni.postMessage({ data })`，失败 / 不存在时 `window.parent.postMessage`，`exit` 再兜底 `plus.webview.currentWebview().close()` | `{ er: true, kind: 'exit' }` → 宿主 `reLaunch` 到首页；`{ er: true, kind: 'result', levelId, levelIndex, success, time, best, rank }` → 宿主仅在 `success && best` 时把最佳成绩写入 `er_best_<levelId>` |
+| 诊断 | `#diag-json.host = { hasUni, hosted }` | 真机确认 App WebView 是否注入 `uni` 通道 |
+
+**为什么不引入 uni.webview.js**：官方 SDK 需要额外文件来源（CDN 禁止）；App 端 4.x WebView 通常已注入 `uni`，未注入时用 iframe / `plus` 兜底，并通过 `host.hasUni` 诊断字段在真机确认。如果真机实测确需 SDK，再评估把官方文件离线入库并登记许可证（不改变本表结构）。
+
+### 8.4 音效（Sfx，Web Audio 程序化合成）
+
+| 事件 | 合成方式 |
+| --- | --- |
+| 引擎声 | sawtooth（46Hz + 速度×150 + 油门 14）+ square 低八度 → lowpass（420 + 速度×1500 + 油门 260）→ gain（怠速 0.04 → 油门 0.075 + 速度×0.05），`setTargetAtTime` 平滑；参数变化阈值过滤，避免堆积 automation 事件 |
+| 撞墙 | 白噪声 0.35s buffer + bandpass(340–500Hz) + 指数衰减 0.2s |
+| 检查点 | triangle 880Hz 0.11s → 1320Hz 0.16s（错开 0.09s） |
+| 冲线 | triangle 琶音 C5-E5-G5-C6（各 0.2s，间隔 0.085s） |
+| 失败 | sawtooth 340 → 130Hz 0.48s 下滑 |
+| 倒计时 / GO | square 660Hz 0.12s / 990Hz 0.38s |
+| UI | square 520Hz 0.05s |
+
+- 自动播放策略：`AudioContext` 只在首次 `pointerdown` / `keydown`（窗口捕获阶段）时创建（`unlock()`）；创建前所有音效调用静默跳过；`suspended` 时再次手势会 `resume()`。
+- 暂停 / 切后台 / 结算：`setEngine(0,false,false)` 静音；`dispose()` 停止振荡器并 `close()`。
+- `sound=0`：`Sfx.enabled=false`，不创建 AudioContext，`diag.audio.state='disabled'`。
+
+### 8.5 画质档位（Settings.QUALITY_PROFILES）
+
+| 档位 | 像素比上限 | 实时阴影 | 阴影贴图 |
+| --- | --- | --- | --- |
+| high | 2 | 开 | 1024² |
+| medium | 1.5 | 开 | 512² |
+| low | 1 | 关（`renderer.shadowMap.enabled=false`） | — |
+
+档位在启动时生效（进入游戏页时由 query 传入）；`resize()` 使用 `Math.min(devicePixelRatio, cap)`。
+
+### 8.6 uni-app 页面与视角
+
+- `pages/index/index.vue` 主菜单：开始游戏（→ levels）、设置（→ settings）、海景直道最佳纪录（`er_best_coast-straight`）。
+- `pages/levels/levels.vue`：海景直道（可玩，带最佳成绩）+ 特技飞车 / 障碍挑战 / 公路竞速 / 物理挑战（A/B/C/D 占位，点击提示阶段 4 开放）。
+- `pages/settings/settings.vue`：音效开 / 关、画质 高 / 中 / 低，立即写 `er_settings`。
+- `pages/game/game.vue`：`<web-view :src="gameUrl">` 动态拼接 query；`@message` 兼容数组 / 对象两种 `detail.data` 形态，处理 `exit` 与 `result`。
+- 页面方向继承 `globalStyle.pageOrientation: "landscape"`；三个新页面均为自定义导航（横屏 + 自绘返回按钮）。
+
+### 8.7 HUD / 覆盖层结构（index.html）
+
+```
+#hud-chip 左上状态胶囊（FPS · 视角 · 检查点/准备发车/已完赛/挑战失败；点击展开诊断）
+#diag-panel 诊断（WebGL/渲染器/Three.js/帧率/画面/车辆/设置/环境）
+#progress 顶部进度条 + #timer 计时器（mm:ss.cc，20Hz 刷新）
+#countdown 倒计时大字（3/2/1 由下一次调用替换；GO! 850ms 自动隐藏）
+#pad-steer / #pad-pedals / #pad-menu 触屏按钮（阶段 2 不变）
+#pause-overlay 暂停菜单：#pause-info + 继续游戏 / 重新开始 / 返回主菜单（z-index 20）
+#result-overlay 结算：#result-badge（S/A/B/C 或 ×）+ #result-record 新纪录 + 四格统计 + 分段 + 再来一次 / 返回主菜单

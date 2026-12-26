@@ -1,6 +1,6 @@
 # 第三方组件与许可证清单（THIRD_PARTY_NOTICES）
 
-- 维护时间：2026-12-26（阶段 2；阶段 2 未新增任何第三方依赖）
+- 维护时间：2026-12-26（阶段 3；阶段 3 未新增任何第三方依赖，仅使用浏览器内置 Web Audio API 合成音效）
 - 维护规则：**每次新增 npm 依赖、原生插件、SDK 或第三方素材，必须同步更新本文件与 `ASSET_LICENSES.md`**。正式发布 APK 前须完整复核。
 - 范围：本文件只记录「第三方」；本项目自研代码与自研素材见 `ASSET_LICENSES.md`。
 
@@ -17,7 +17,7 @@
 
 ## 2. 传递依赖（由上述包自动安装，均为构建期/类型期使用，不进入 APK 产物）
 
-已核实运行时产物 `hybrid/html/game/assets/game.js` 中只包含 three 核心代码及包内工具 `BufferGeometryUtils`（Rapier、meshoptimizer、tween.js、GLTFLoader 等均未被打入，grep 结果为 0）。阶段 2 未修改 `package.json` 依赖。
+已核实运行时产物 `hybrid/html/game/assets/game.js` 中只包含 three 核心代码及包内工具 `BufferGeometryUtils`（Rapier、meshoptimizer、tween.js、GLTFLoader 等均未被打入，grep 结果为 0）。阶段 2 与阶段 3 均未修改 `package.json` 依赖。
 
 | 名称 | 许可证 | 用途 | 备注 |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@
 
 ## 4. MIT 署名保留事项（发布前检查）
 
-three.js 的 MIT 许可证要求分发时保留版权声明与许可声明。正式 APK 发布前需在「关于 / 开源许可」页面（阶段 3 设置页）或随 APK 的 `THIRD_PARTY_NOTICES` 中附上以下内容：
+three.js 的 MIT 许可证要求分发时保留版权声明与许可声明。正式 APK 发布前需在「关于 / 开源许可」页面（阶段 3 设置页仅含音效与画质，尚未加入许可展示，最迟阶段 7 正式打包前补齐）或随 APK 的 `THIRD_PARTY_NOTICES` 中附上以下内容：
 
 ```
 three.js
@@ -50,12 +50,12 @@ Copyright © 2010-2026 three.js authors
 Licensed under the MIT License — https://github.com/mrdoob/three.js/blob/dev/LICENSE
 ```
 
-## 5. 明确未引入的依赖（截至阶段 2）
+## 5. 明确未引入的依赖（截至阶段 3）
 
 - 未引入任何广告 SDK（符合「第一版不接入广告」）
 - 未引入网络请求库 / 后端 SDK / 数据分析 SDK
-- 未引入物理引擎（阶段 1 未使用；后续如引入 Rapier 等须先复核）
+- 未引入物理引擎（阶段 1–3 均未使用；后续如引入 Rapier 等须先复核）
 - 未使用任何 CDN 资源
 - 未使用任何商业游戏素材或来源不明素材
-- 阶段 2 未新增任何 npm 依赖（仅使用已锁定的 three / vite / typescript / @types/three）
-- 未引入字体文件、图标库、图片素材、音乐 / 音效文件（阶段 2 全部贴图为运行时 Canvas 绘制）
+- 阶段 2 与阶段 3 均未新增任何 npm 依赖（仅使用已锁定的 three / vite / typescript / @types/three）
+- 未引入字体文件、图标库、图片素材、音乐 / 音效文件：阶段 2 起全部贴图为运行时 Canvas 绘制；**阶段 3 音效由浏览器内置 Web Audio API 程序化合成（振荡器 + 噪声缓冲 + 滤波器），不含任何音频文件与第三方音频库**

@@ -68,3 +68,15 @@
 - 截图暴露 1 个真实缺陷（已在阶段 3 修复，见 ER-004）：冲线后按「重置」回到最后检查点（进度 80%），顶部仍显示「已冲线」且无法再次触发终点 —— 根因是 resetVehicle 未清理 finished 标记、阶段 2 无正式流程状态机。阶段 3 改为 countdown/racing/finished/failed 状态机：结算后冻结并弹结算面板；重新开始统一清空 finished / 计时 / 检查点 / 拱门颜色（T11 / T19 / T20 验证）。
 - 观感问题：已通过检查点拱门自发光 0x35ff8f @1.5 过亮，近距离像荧光绿巨柱；阶段 3 调为暗绿 0x2fd17a @0.38（待真机复查）。
 - 未验证保留：断网启动、返回键、切后台恢复、长稳；阶段 2 APK 云打包（留阶段 7）。
+
+## 2026-12-26 20:46 阶段 3 游戏基础系统完成（ER-004 / ER-004b）
+- 新增引擎模块：audio/Sfx（Web Audio 程序化音效，手势解锁）、core/Settings（画质档位 / query 解析 / 最佳成绩）、core/PlatformBridge（uni.postMessage → iframe → plus 兜底）、gameplay/Levels（关卡配置与评级）；RacingScene 重写为 countdown/racing/finished/failed 状态机（计时、检查点分段、冲线评级、超时 / 跌落判负、restart）；Hud / GameApp / main / index.html / Track（拱门亮度与 resetCheckpoints）同步改造。
+- uni-app：首页改为主菜单；新增 pages/levels/levels（关卡入口：海景直道 + 四玩法占位）、pages/settings/settings（音效 / 画质）；game.vue 支持 query 传参与 exit/result 消息（最佳成绩写 uni storage）；pages.json 注册新页面。
+- 修复阶段 2 真机暴露的问题：冲线后重置残留「已冲线」→ 状态机后结算冻结 + 重开清零（T19/T20）；检查点拱门荧光绿过亮 → 暗绿 0.38（待真机复查）；倒计时数字提前消失空档 → 数字由下一次调用替换（探针脚本验证时间线连续）。
+- 自动化验证：引擎主流程 29/29 PASS（verify-stage3.mjs，docs/evidence/stage3-results.json）；uni-app 外壳 H5 6/6 PASS（verify-h5-stage3.mjs，stage3-h5-results.json，含设置→游戏 query 生效回路、iframe 传参、最佳成绩 → 只读验证截断后通过）。HBuilderX appResource 导出成功（4 页面 + 新 game.js 638,824 字节入包）；publish web 编译成功。
+- NOT TESTED：阶段 3 Android 真机（触屏手感 / 音效出声 / 结算与暂停外观 / host.hasUni 与 query 在 App web-view 是否生效）、阶段 3 APK 云打包、中低端机帧率、断网 / 返回键 / 长稳。待用户按 docs/ANDROID_TEST_GUIDE_STAGE3.md 实测后再进阶段 4。
+
+## 2026-12-26 20:52 阶段 3 收尾：补「宿主」诊断行并复测
+- 为真机直接确认 `uni.postMessage` 是否被 App 端注入，诊断面板新增「宿主」行（`main.ts` 写入 `uni 通道 ✓` / `iframe 兜底（未见 uni）` / `未见 uni 注入（独立页面或仅 plus 兜底）`；`Hud.ts` 静态键加 `host`；`index.html` 加 `#hud-host` 行），方便用户截图回传。
+- 重新 `tsc --noEmit` + `npm run build`（game.js 638.99 kB / gzip 163.62 kB；index.html 23,234 字节），重跑全部自动化：引擎 29/29 PASS、H5 外壳 6/6 PASS（证据已刷新到 docs/evidence/）；HBuilderX `publish web` 与 `appResource` 重新导出成功。
+- 文档收尾：更新 README（阶段 3 状态 / 新功能 / 目录 / 调试参数）、THIRD_PARTY_NOTICES（阶段 3 无新依赖）、ASSET_LICENSES（音效为 Web Audio 程序化合成，无音频文件）、TEST_REPORT（产物大小与宿主行说明）；新增 docs/ANDROID_TEST_GUIDE_STAGE3.md（23 项真机验证清单 + 回传模板 + 异常排查）。

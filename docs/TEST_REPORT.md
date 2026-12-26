@@ -329,3 +329,185 @@ cli.exe publish app-android --type appResource --project "D:/ExtremeRush"
 3. 关卡流程：倒计时开始 → 检查点计时 → 冲线判定 → 结算；失败条件（跌落次数上限 / 超时）。
 4. Web Audio 程序化合成基础音效：引擎声（随转速 / 速度变调）、碰撞、检查点、冲线（原创合成，无版权风险）。
 5. 设置页雏形（画质档位 / 音效开关 / 控制选项），进度保存（uni.setStorageSync）。
+
+---
+
+# 阶段 3 测试报告：游戏基础系统（ER-004）
+
+- 报告日期：2026-12-26
+- 对应提交：`ER-004: gameplay foundation (menu, pause, result, timer, sfx, settings)`；文档提交 `ER-004b`
+- 状态定义：`PASS` 有实际测试证据；`FAIL` 测试失败；`BLOCKED` 受环境 / 外部条件阻塞；`NOT TESTED` 尚未执行。
+
+## S3-1. 本阶段目标
+
+在阶段 2 的赛车原型之上，补齐一款完整游戏的基础系统层，并修复真机回传截图暴露的流程缺陷：
+
+1. **关卡流程状态机**：`countdown（3-2-1-GO）→ racing → finished | failed`；倒计时期间车辆静止、输入无效；比赛计时、检查点分段计时、冲线判定、评级（S/A/B/C）；失败条件：超过时限（120s）或跌落达到上限（5 次）。
+2. **主菜单 / 关卡入口**：主菜单（开始游戏、设置、最佳纪录）、关卡选择页（海景直道可玩 + A/B/C/D 四种玩法占位卡片）。
+3. **暂停菜单**：继续游戏 / 重新开始 / 返回主菜单，并显示当前用时与检查点进度；冻结物理与计时。
+4. **结算界面**：冲线成功（评级徽章、用时、最佳纪录、新纪录标记、检查点、跌落、各检查点分段用时）与失败（挑战超时 / 跌落过多）共用；按钮：再来一次 / 返回主菜单。
+5. **基础音效**：Web Audio 程序化合成（引擎声随速度变调、撞墙噪声、检查点提示音、冲线琶音、失败滑音、倒计时提示、UI 点击），零音频文件、零版权风险；首次用户手势解锁。
+6. **游戏设置**：音效开关、画质档位（高 / 中 / 低，影响像素比上限、阴影开关与阴影贴图尺寸）；保存在 uni storage，进入游戏页时通过 query 传给引擎。
+7. **uni-app ↔ 引擎消息接口**：进游戏方向 = URL query（level / sound / quality）；出引擎方向 = `uni.postMessage`（`exit` 返回主菜单、`result` 回传成绩），宿主未注入时以 iframe `postMessage` / `plus.webview` 兜底。
+8. **修复阶段 2 遗留缺陷**：冲线后重置导致「已冲线」残留且无法再次冲线（改为状态机后由 T19 / T20 覆盖）；已通过检查点拱门荧光绿过亮（自发光 1.5 → 0.38 并改深绿）。
+
+## S3-2. 修改的文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `game-engine/src/gameplay/RacingScene.ts` | 重写为流程状态机：倒计时 / 计时 / 分段 / 冲线 / 评级 / 超时与跌落判负 / restart / onCountdown / onFinish；`?spawn=final` 与 `?timeLimit=`（仅调试） |
+| `game-engine/src/core/GameApp.ts` | 接入 settings / level / bridge / sfx；暂停菜单、结算、重新开始、退出回调；引擎声每帧更新；画质档位（像素比上限 / 阴影）；首次手势解锁音频；结算后冻结循环更新 |
+| `game-engine/src/ui/Hud.ts` | 新增计时器、倒计时大字、暂停菜单三按钮与进度摘要、结算面板（评级 / 分段 / 新纪录）、设置行；`chip-cp` 按阶段显示「准备发车 / 检查点 x/y / 已完赛 / 挑战失败」 |
+| `game-engine/src/track/Track.ts` | 检查点拱门两种状态常量（待通过 / 已通过，亮度下调）；新增 `resetCheckpoints()` |
+| `game-engine/src/main.ts` | 解析 query 设置与关卡、创建 `Sfx` 与 `PlatformBridge`、写入 `settings / level / host` 诊断、版本 0.3.0；诊断面板「宿主」行显示 uni 通道状态（真机验证用） |
+| `game-engine/public/index.html` | 计时器、倒计时、暂停菜单（3 按钮 + 摘要）、结算面板、诊断面板设置行与「宿主」行及对应样式 |
+| `pages/index/index.vue` | 重写为游戏主菜单（开始游戏 / 设置 / 最佳纪录 / 提示） |
+| `pages/game/game.vue` | 读取设置与关卡拼 query；处理 `exit` / `result` 消息（写入 uni storage 最佳成绩） |
+| `pages.json` | 注册 `pages/levels/levels`、`pages/settings/settings` |
+| `hybrid/html/game/*` | 重新构建产物（`assets/game.js` 638.99 KB / gzip 163.62 KB；`index.html` 23 KB，含诊断面板「宿主」行） |
+
+## S3-3. 新增的文件
+
+| 文件 | 职责 |
+| --- | --- |
+| `game-engine/src/core/Settings.ts` | 设置类型、画质档位参数表、query 解析、最佳成绩 localStorage 读写、`formatTime` 计时格式化 |
+| `game-engine/src/core/PlatformBridge.ts` | 宿主消息桥：`uni.postMessage` → iframe `postMessage` → `plus.webview` 兜底；`hosted` / `hasUni` 标记 |
+| `game-engine/src/audio/Sfx.ts` | Web Audio 程序化音效：引擎声（双振荡器 + 低通 + 随速度变调）、撞墙噪声、检查点、冲线、失败、倒计时、UI；`unlock()` 手势解锁；`status()` 诊断 |
+| `game-engine/src/gameplay/Levels.ts` | 关卡配置（id / 名称 / 时限 / 跌落上限 / S-A-B-C 评级阈值）、`findLevel`、`rankForTime` |
+| `pages/levels/levels.vue` | 关卡入口页：海景直道卡片（带最佳成绩）+ 特技飞车 / 障碍挑战 / 公路竞速 / 物理挑战占位卡片（点击提示阶段 4 开放） |
+| `pages/settings/settings.vue` | 设置页：音效开 / 关、画质 高 / 中 / 低，写入 `er_settings` |
+| `docs/ANDROID_TEST_GUIDE_STAGE3.md` | 阶段 3 真机验证清单与回填模板 |
+| `docs/evidence/stage3_*.png / stage3*-results.json` | 阶段 3 测试证据（13 张截图 + 2 份结果 JSON） |
+
+## S3-4. 删除的文件及原因
+
+无（本阶段未删除文件）。
+
+## S3-5. 构建与编译命令
+
+```bash
+cd /d/ExtremeRush/game-engine
+npx tsc --noEmit       # 0 错误
+npm run build          # vite build + copy-html
+# → ../hybrid/html/game/index.html
+# → ../hybrid/html/game/assets/game.js  (638.99 kB / gzip 163.62 kB；磁盘 624.0 KB IIFE；index.html 23,234 字节)
+
+# HBuilderX：编译 uni-app 并导出 App 资源（验证 4 个页面 + 新引擎产物入包）
+cli.exe publish app-android --type appResource --project "D:/ExtremeRush"
+# → unpackage/resources/__UNI__1E11F29/www/hybrid/html/game/{index.html,assets/game.js}
+# → pages/index/index、pages/levels/levels、pages/settings/settings、pages/game/game 均注册在 app-config-service.js
+
+# HBuilderX：发行 H5，用于外壳页面交互验证
+cli.exe publish web --project "D:/ExtremeRush"
+# → unpackage/dist/build/web/
+```
+
+## S3-6. 实际执行的测试与结果
+
+**测试环境**：Windows 10、Chrome 159 headless（CDP 驱动）、ANGLE D3D11 / GTX 1650、视口 1280×720、触屏仿真开启、`--autoplay-policy=no-user-gesture-required`；测试脚本 `.tmp-test/verify-stage3.mjs`（29 项）与 `.tmp-test/verify-h5-stage3.mjs`（6 项），按 `.gitignore` 不入库，结果归档于 `docs/evidence/stage3-results.json` 与 `stage3-h5-results.json`。
+**输入注入方式**：`Input.dispatchKeyEvent` / `Input.dispatchTouchEvent` / `Input.dispatchMouseEvent` 真实事件；脚本在页面加载前注入模拟宿主 `window.uni.postMessage` 以验证消息回传。
+
+### 引擎主流程（29 项，全部 PASS）
+
+| 编号 | 测试内容 | 结果 | 实测数据 |
+| --- | --- | --- | --- |
+| T01 | 启动：版本 0.3.0、query 设置 / 关卡解析、宿主通道识别 | **PASS** | `settings={sound:true,quality:'high'}`、`level=1 海景直道`、`host.hasUni=true` |
+| T02 | 初始阶段为倒计时，车辆静止，倒计时大字可见 | **PASS** | `phase=countdown`、`countdown=3`、`#countdown` 可见文本「3」 |
+| T03 | 倒计时期间按住 W 无效 | **PASS** | 按住 0.5s 后 `speed=0`，仍为 countdown |
+| T04 | 倒计时结束进入比赛：计时开始、计时器格式、状态胶囊 | **PASS** | `phase=racing`、`raceTime=0.43`、`#timer-value=00:00.51`、`chip=检查点 0/4` |
+| T05 | W 加速 + HUD 计时器与比赛计时一致 | **PASS** | 58 km/h、`z=-10.79`、timer 00:01.96 vs raceTime 1.75（±0.4s 内） |
+| T06 | 触屏油门按住 / 松开 | **PASS** | 按住 1.2s：held=1、103 km/h；松开：held=0 |
+| T07 | 音效经用户手势解锁后 running | **PASS** | `audio={enabled:true,state:'running'}` |
+| T08 | ESC 暂停：菜单显示（含摘要）、计时与车辆冻结 | **PASS** | 摘要「海景直道 · 用时 00:04.01 · 检查点 0/4」；两次采样 t=4.02 / z=-63.58 不变 |
+| T09 | 暂停菜单含继续 / 重新开始 / 返回主菜单三按钮 | **PASS** | 三者均可见 |
+| T10 | 「继续游戏」：遮罩隐藏、计时与物理恢复 | **PASS** | `paused=false`、t 4.02 → 4.39 |
+| T11 | 「重新开始」：回到倒计时，计时 / 检查点 / 位置清零 | **PASS** | `phase=countdown`、`t=0`、`cp=0`、`z=0`、`paused=false` |
+| T12 | 「返回主菜单」：发送 exit 消息 | **PASS** | `posted=[{er:true,kind:'exit'}]` |
+| T13 | 正常行驶通过检查点 1：分段计时、提示、进度 | **PASS** | `cp=1`、`split=6.63s`、toast「检查点 1/4 · 00:06.63」、进度 23% |
+| T14 | 主流程页面无控制台错误 / 未捕获异常 | **PASS** | `[]` |
+| T15 | `spawn=final` 出生在最后检查点，关卡 id 识别 | **PASS** | `level.id=coast-straight`、`z=-780`、countdown |
+| T16 | 发车瞬间通过最后检查点 | **PASS** | `cp=4/4`、`splits=[0.02]`、chip「检查点 4/4」 |
+| T17 | 冲线结算：评级 / 用时 / 最佳 / 检查点 / 分段 / 已完赛 | **PASS** | 徽章 S、`00:04.33`、最佳 00:04.33、4/4、1 条分段、新纪录标记可见、chip「已完赛」 |
+| T18 | 最佳成绩写入 localStorage 并回传宿主 | **PASS** | `er_best_coast-straight=4.33`；`result` 消息 `{success:true,time:4.33,best:4.33,rank:'S'}` |
+| T19 | 结算后冻结：ESC 不叠暂停、R 不重置（阶段 2 缺陷回归） | **PASS** | 0.6s 后 t / z 不变、`resets=0`、`paused=false`、暂停遮罩隐藏 |
+| T20 | 结算「再来一次」：回到起点倒计时并全部清零 | **PASS** | `phase=countdown`、`cp=0`、`z=0`、`t=0`、结算遮罩隐藏 |
+| T21 | 第二次（更慢）冲线：最佳不被覆盖、不显示新纪录 | **PASS** | 首局 4.33s / 次局 20.44s；best 仍 4.33；新纪录标签隐藏；消息 best=4.33 |
+| T22 | 结算「返回主菜单」：发送 exit 消息 | **PASS** | 消息序列 `result, result, exit` |
+| T23 | 冲线流程页面无控制台错误 | **PASS** | `[]` |
+| T24 | 超时判负：failed + 「挑战超时」/ × / 失败样式 + success=false | **PASS** | `race.phase=failed`、`failReason=timeout`、`rank=null`、`time=5.01`、消息 `success:false` |
+| T25 | 失败后「再来一次」：从起点重新倒计时 | **PASS** | `phase=countdown`、`z=0`、结算遮罩隐藏 |
+| T26 | 判负流程页面无控制台错误 | **PASS** | `[]` |
+| T27 | `quality=low&sound=0`：阴影关闭、像素比 1、音效禁用 | **PASS** | `runtime.shadows=false`、`pixelRatio=1`；手势后 `audio.state` 仍为 `disabled`；设置行「音效关 · 画质低 · 关卡 海景直道」 |
+| T28 | `quality=medium`：阴影开、像素比 ≤1.5；音频 locked → running | **PASS** | `shadows=true`、`pr=1`（视口 dpr=1）、手势前 `locked`、按键后 `running` |
+| T29 | `file://` 本地加载（同 Android WebView 场景） | **PASS** | `protocol=file:`、倒计时 → racing、61 km/h、`z=-11.81`、无错误 |
+
+### uni-app 外壳 H5 版（6 项，全部 PASS）
+
+| 编号 | 测试内容 | 结果 | 实测数据 |
+| --- | --- | --- | --- |
+| H01 | 主菜单：标题 / 开始游戏 / 设置 / 最佳纪录 | **PASS** | 文本与按钮均渲染（截图 `stage3_h5_home.png`） |
+| H02 | 关卡入口：海景直道 + A/B/C/D 四种玩法占位 | **PASS** | 5 张卡片，含「阶段 4 开放」（截图 `stage3_h5_levels.png`） |
+| H03 | 游戏页：iframe 加载引擎就绪，query 正确 | **PASS** | `src=.../index.html?level=coast-straight&sound=1&quality=high`，`__ER_BOOT__.ready=true` |
+| H04 | 设置页：切「关」「低」并写入 uni storage | **PASS** | `er_settings={"type":"object","data":{"sound":false,"quality":"low"}}` |
+| H05 | 设置生效回路：再次进入游戏引擎收到新参数 | **PASS** | `src=...?level=coast-straight&sound=0&quality=low`，引擎 `diag.settings={sound:false,quality:'low'}` |
+| H06 | H5 外壳页面无控制台错误 / 异常 | **PASS** | `[]` |
+
+### 本阶段发现并修复的问题
+
+| # | 问题 | 根因 | 修复 |
+| --- | --- | --- | --- |
+| 1 | 倒计时数字提前消失，出现 0.5–0.7s 空白后才出现下一个数字 | 每个数字用独立 1050ms 定时器隐藏；首帧着色器编译卡顿使下一数字晚到，数字先被隐藏 | `Hud.showCountdown` 改为数字由下一次调用替换（与倒计时进度严格同步），只有「GO!」使用 850ms 定时隐藏（探针脚本复测时间线连续） |
+| 2 | （阶段 2 真机缺陷）冲线后重置：回到检查点但顶部仍「已冲线」，且无法再次冲线 | 阶段 2 无流程状态机，`resetVehicle` 未清理 `finished` | 阶段 3 状态机：`finished` 后冻结并弹结算；`restart()` 统一清空 finished / 计时 / 检查点 / 拱门颜色（T11 / T19 / T20） |
+| 3 | （阶段 2 真机关感）已通过检查点拱门荧光绿过亮 | 自发光 0x35ff8f × 1.5 | 深绿 0x2fd17a × 0.38；待通过态 0x2cc8ff × 0.85；`resetCheckpoints()` 支持重开恢复 |
+
+> 另修正测试脚本自身问题 3 处：第二局从起点全程约 20s，等待上限 14s → 27s（T21/T22）；超时判负断言误读 `diag.race.failReason` → `diag.racing.failReason`（T24）；关卡页文本截断长度 240 → 560（H02）。
+>
+> 交付前为真机验证补了诊断面板「宿主」行（`hud-host`：`uni 通道 ✓` / `iframe 兜底（未见 uni）` / `未见 uni 注入（独立页面或仅 plus 兜底）`），方便在手机上直接确认 `uni.postMessage` 是否被 App 端注入；随后重新构建并**重跑全部自动化：引擎 29/29 PASS、H5 外壳 6/6 PASS**，`appResource` 重新导出成功（含新 `index.html` 23,234 字节与 `game.js` 638,995 字节）。
+
+## S3-7. 尚未验证的内容（不宣称通过）
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| 阶段 3 的 Android 真机运行（触屏 / 音效 / 结算 / 暂停 / 设置生效） | **NOT TESTED** | 代码与桌面自动化已通过；需用户按 `docs/ANDROID_TEST_GUIDE_STAGE3.md` 在真机实测 |
+| Android 真机上 `uni.postMessage`（返回主菜单 / 回传成绩） | **NOT TESTED** | 桌面用模拟 `window.uni` 验证了发送逻辑与宿主编排；**App 端 web-view 是否自动注入 `uni` 通道须真机确认**（诊断面板「宿主」行直接显示 `uni 通道 ✓` / `未见 uni 注入`，同时 `#diag-json` 的 `host.hasUni` 可查；未注入时已做 `plus.webview` / iframe 兜底） |
+| Android 真机 web-view 本地页面是否保留 query（`?level=&sound=&quality=`） | **NOT TESTED** | H5 iframe 实测保留；App 端本地页面路径带 query 需真机确认，诊断面板「设置」行会显示引擎实际收到的音效 / 画质 / 关卡（若被剥离则回退默认：音效开 / 高画质 / 第 1 关，不影响游玩） |
+| Android 真机音效实际出声与音量 | **NOT TESTED** | 桌面 headless 验证了 AudioContext 经手势解锁进入 running；听感与音量需真机确认 |
+| 真机 `quality=low/medium` 帧率收益 | **NOT TESTED** | 未采集任何机型帧率数据，不宣称达标 |
+| 跌落达到上限判负（`falls >= 5`） | **NOT TESTED（本关不可达）** | 当前赛道终点线（-860）在桥尾（-900）之前，冲线即结束，正常游玩无法累计 5 次跌落；逻辑已实现，待阶段 4 带缺口 / 无护栏的关卡验证 |
+| 阶段 3 的 APK 云打包与实际安装 | **NOT TESTED** | 阶段 1 已打通云打包链路；本阶段仅验证 `appResource` 导出包含 4 页面 + 新引擎产物；正式打包留阶段 7 |
+| 真机返回键 / 断网启动 / 切后台恢复 / 长时间稳定性 | **NOT TESTED** | 阶段 1/2 遗留项，随阶段 3 真机回归一并确认 |
+| 中低端机性能 | **NOT TESTED** | 桌面 draw calls ≈ 47（+ 结算 / 菜单 DOM 无 3D 开销）；**不宣称任何机型帧率** |
+
+## S3-8. 已知问题与阶段 3 边界
+
+1. 赛车仍为程序化占位模型（阶段 6 替换）；赛道仍只有直线高架一关（阶段 4 扩展四种玩法）。
+2. 评级阈值（S ≤ 28s / A ≤ 36s / B ≤ 48s）、时限 120s、跌落上限 5 为初版估计，未针对手感调优；可用 `?timeLimit=秒` 在调试时覆盖（仅用于自动化验证超时判负）。
+3. 音频为 1 个引擎声 + 5 类提示音，无背景音乐（阶段 6 评估）；引擎声在倒计时期间以低怠速存在。
+4. 结算后不可「自由驾驶」——只能再来一次或返回主菜单。
+5. 设置（音效 / 画质）在进入游戏页时生效，游玩中途修改需退出重进；暂停菜单内不含设置项。
+6. 首页 / 关卡页 / 设置页为 H5 验证通过的 uni-app 页面，**App 端真机外观尚未截图确认**。
+7. 顶部系统状态栏、手势条仍可见（阶段 1 遗留，沉浸式全屏留阶段 7）；无人声 / 引擎转速表 UI。
+8. 题目书阶段 3 列表中的「检查点」为检查点计时 + 视觉拱门变色（阶段 2 已有），未新增检查点类型。
+
+## S3-9. 回滚方法
+
+- 阶段 3 代码与产物在 `ER-004`，文档在 `ER-004b`；阶段 2 真机证据在 `ER-003b`。
+- 回到阶段 2：`git revert <ER-004 提交> <ER-004b 提交>`，或 `git reset --hard 8ba6186`（ER-003b 哈希，仅本地仓库；之后在 `game-engine` 重新 `npm run build` 恢复产物）。
+- 仅回滚引擎产物：`git checkout 8ba6186 -- hybrid/html/game`。
+- 仅回滚 uni-app 页面：`git checkout 8ba6186 -- pages pages.json`（会同时移除 levels / settings 两页的注册与目录，需手动删除这两个新目录）。
+
+## S3-10. Git commit
+
+- `ER-004: gameplay foundation (menu, pause, result, timer, sfx, settings)`
+- `ER-004b: stage 3 test report, docs and android test guide`
+
+## S3-11. 下一阶段任务（阶段 4：四种玩法）
+
+按任务书阶段 4，在**共用**的统一车辆控制、摄像机、输入、关卡流程之上，逐一接入四种玩法的独立关卡配置与赛道结构：
+
+- **A 特技飞车**：高空悬浮赛道、巨型跳台（腾空与落地判定）、环形 / 斜坡 / 空中弯道、空中金币、特技落地检查点。
+- **B 障碍挑战**：旋转巨锤、移动挡板、伸缩障碍、断裂道路、移动平台、限时通过（与时限 / 检查点复用）。
+- **C 公路竞速**：城市高速、山路、沿海道路（弯道与高度变化，`Track.supportHeightAt` 已预留非零高度）、多车道、交通车辆、漂移与超车、计时挑战。
+- **D 物理挑战**：陡坡、平衡桥、狭窄道路、跳跃、坡道冲刺、碰撞与惯性（先评估街机物理是否足够，再决定是否引入物理引擎并核查许可证）。
+
+**开阶段 4 前需要用户完成**：按 `docs/ANDROID_TEST_GUIDE_STAGE3.md` 在真机走一遍阶段 3 的菜单 / 倒计时 / 暂停 / 结算 / 音效 / 设置，并回传 3–4 张截图与诊断面板文字（重点确认 `host.hasUni` 与 query 是否生效）。
