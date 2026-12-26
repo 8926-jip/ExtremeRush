@@ -26,6 +26,9 @@ Thumbs.db
 .tmp-test/
 .tmp-verify/
 
+# ===================== 本地 AI 协作/工作日志（不进入版本库） =====================
+.workbuddy/
+
 # 说明：
 # - hybrid/html/game/ 是 game-engine 的构建产物，属于 APK 运行必需资源，故意不忽略，随仓库提交。
 # - game-engine/package.json、package-lock.json、manifest.json、pages.json、docs/ 均需提交。
