@@ -79,3 +79,17 @@ Licensed under the Apache License, Version 2.0 — 许可证全文见 docs/licen
 - 全部新增视觉内容（影棚、海岸示范赛道、涂装/碳纤/颗粒粗糙度贴图、品牌 SVG、实景预览图）均为项目自有代码与引擎渲染产出，无外部素材文件。
 - 外部候选 CC0 模型（Mint.gg）仅下载用于质量与授权审计，渲染截图留存 `docs/evidence/er008_car/`；**模型本体未进入仓库、未打包入 APK**，页面标注 CC0 1.0 Universal、creditText "Mint"。
 - 仍无 CDN、无网络请求、无商业游戏素材、无广告 SDK。
+
+## 7. ER-008 第二轮（2026-12-27）：新增第三方 3D 资产（非软件依赖）
+
+- **新增 npm 依赖：无**（仍为 three 0.188.0 / vite 8.4.6 / typescript 5.9.3，`package.json` 仅新增内嵌脚本 `scripts/embed-car.mjs`，无新包）。
+- **新增第三方资产（CC-BY 4.0）**：
+  - 名称：Car Concept（Khronos glTF-Sample-Assets，`Models/CarConcept`）
+  - 作者 / 版权方：Eric Chadwick / Darmstadt Graphics Group GmbH（源自 Unity Fan 的 CC0 概念车）
+  - 来源：https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+  - 许可证：Creative Commons Attribution 4.0 International（CC-BY 4.0）— https://creativecommons.org/licenses/by/4.0/legalcode
+  - 随 APK 分发：是（`assets/carconcept-data.js`，base64 内嵌 GLB）
+  - 修改：已修改（材质、车牌贴图、缩放与车轮枢轴；详见 `docs/ASSET_LICENSES.md` 第 7 节）
+  - 署名：见 `docs/ASSET_LICENSES.md` 7.1；上游 `LICENSE.md` / `metadata.json` 存档在 `game-engine/assets/car/`
+  - 商标：上游许可排除 Khronos 商标/Logo；模型自带车牌贴图为 Khronos Logo，运行时不渲染（已替换为原创车牌）
+- **仍未引入**：物理引擎、后处理库、音频库、字体、CDN、网络请求、广告 SDK。

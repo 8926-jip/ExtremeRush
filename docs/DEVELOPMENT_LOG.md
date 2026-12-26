@@ -152,3 +152,14 @@
 - 测试：`verify-h5-er008.mjs` 12/12（T01 3D 主菜单渲染/拖动旋转、T03 进 3D 车库、T04 买车换车画面像素变化、T05 升级与余额不足拒绝、T06 返回主菜单刷新、T07 切车、T08–T09 实景赛事页/锁定拦截/进入游戏、T10 设置、T11 通关解锁/评级/最佳、T12 无控制台错误）；引擎 `verify-stage4` 44/44（版本 0.8.0）；`verify-stage3` 29/29；每次 typecheck 0 错、三次 vite build 成功、`publish web` 与 `appResource` 重新导出。
 - 踩坑修复：修尾翼翼型挤出位置偏移（少减/多加 span/2）；`coast` 地形/远山索引绕序反向导致背面剔除与「天空黑洞」→ 翻转绕序并把天空/太阳改为跟随相机、远景收进相机 far=1300；海面着色器接入相机坐标；`showroom` 主菜单→车库使用 `redirectTo`、车库返回 `reLaunch` 规避 uni-app H5 同时保留两个 web-view 页面的 `$pageInstance` 报错；赛事页按钮由 `<button>` 改 `<view>` 规避同一报错；测试 iframe 选择器按 src 定位；车库换车漏调 `sync3D` 修复；carviewer `.hidden` 样式补齐。
 - NOT TESTED：Android 真机（3D 展厅/示范赛道/赛事页/车辆审核页/帧率发热/显示与安全区）；候选车外观审核（用户）；外部模型接入（BLOCKED）；其他 4 关场景升级（未批量）。
+
+
+## 2026-12-27 ER-008 第二轮：真实超跑模型替换（ER-008d / ER-008e）
+
+- 用户真机复测判上一轮 FAIL（核心赛车仍是低模拼装），要求真正替换 3D 资产、记录来源与授权、禁止只改 UI / 灯光。
+- 审计：仓库无任何 GLB/贴图加载代码，赛车全部来自 `CarModel.ts` 程序化几何（13,916 面、18 材质、无贴图）。外部搜寻：Poly Haven 无车、Kenney 低模、Sketchfab 需账号、Mint.gg 上轮候选质量 FAIL、付费市场未付费；最终采用 **Khronos glTF-Sample-Assets `CarConcept`**（CC-BY 4.0，Eric Chadwick / Darmstadt Graphics Group，源自 Unity Fan CC0 概念车）：11,778,688 B GLB、213,347 面、109 部件、23 材质、14 张贴图（最大 2048²）、独立车轮（Rim/BrakeDisc/BrakePad/轮胎）、门/盖/灯组/后视镜/完整内饰、KHR_materials_variants 三套配色。
+- 实现：`src/vehicle/CarGltf.ts`（GLTFLoader.parseAsync 解析 base64 内嵌 GLB；模板单例 + 每车克隆；Y 轴翻转车头 -Z、缩放到 4.55m、贴地居中；车漆/副漆/内饰按车辆重着色；玻璃 transmission→透明清漆玻璃；Khronos 商标车牌→原创 Canvas 车牌；4 轮 `ER_STEER_*`/`ER_SPIN_*` 枢轴；`ER_TILT` 侧倾/俯仰；驾驶舱视角隐藏外观只留 Interior*；阴影仅外观）；`scripts/embed-car.mjs` 生成 `assets/carconcept-data.js`（15.7 MB base64，三页共用，适配 WebView file://）；`Showroom`/`RacingScene`/`CameraSystem`/`main`/`Hud`/`showroom main`/`carviewer main` 接入；展示时车头转 π 面向镜头。
+- 踩坑：vite 清空 outDir 导致 embed 产物被删 → build 顺序改为 build → embed → copy-html；内饰材质是 MeshStandard 而非 Physical；移动 BodyUnderside.children 到独立 group 丢失其 matrix 导致整车倒伏 → ER_PARTS 挂为 BodyUnderside 子节点；依据 accessor 误判轴向 → 模型实为 Y-up/+Z；车牌 UV 镜像需反画；A1 采样间隔 30→15ms。
+- 验证（最终构建后实跑）：tsc 0；game.js 838,524 B / showroom.js 713,276 B / carviewer.js 704,887 B / carconcept-data.js 15.7 MB；verify-stage4 44/44 PASS；verify-h5-er008 12/12 PASS；verify-stage3 29/29 PASS；carviewer 19 张实拍（213,347 面 / 23 材质 / 197 draw calls / 60 FPS 桌面）；海岸关 247 draw calls / 599k 三角形 / 60 FPS 桌面；重新生成 5 张关卡预览；publish web + appResource 成功（game.js sha1 decc89f0…，carconcept-data.js 入包）。
+- 文档：新增 `docs/ER008_ROUND2_CAR_REPLACEMENT.md`、`game-engine/assets/car/{LICENSE.md,metadata.json,SOURCE.md}`；更新 ASSET_LICENSES §7、THIRD_PARTY_NOTICES §7、TEST_REPORT、README、本日志、ANDROID_TEST_GUIDE_ER008。
+- NOT TESTED：Android 真机全部（加载耗时 / FPS / 发热 / 内存 / 长稳 / 断网 / 触屏 / 横竖屏与系统栏）、其余 4 关场景升级、中低端机性能。

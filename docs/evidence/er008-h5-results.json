@@ -3,19 +3,19 @@
     "id": "T01",
     "name": "主菜单 = 真实 3D 展厅：iframe 加载 showroom.html?mode=menu，WebGL 画布渲染赛车（drawCalls>20、triangles>5000、fps>0），品牌标题 / 开始游戏 / 车库改装 / 设置 / 金币 380 / 当前赛车可见",
     "pass": true,
-    "detail": "{\"showroom\":{\"mode\":\"menu\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":380,\"cars\":[\"starter\"],\"upg\":{\"starter\":[0,0,0,0]},\"stats\":{\"fps\":60,\"drawCalls\":58,\"triangles\":29520,\"carId\":\"starter\",\"yaw\":-0.409,\"viewMode\":\"menu\"}},\"ui\":{\"start\":true,\"garage\":true,\"settings\":true,\"canvas\":true,\"coins\":\"380\",\"plate\":\"疾风 GT\",\"brand\":true}}"
+    "detail": "{\"showroom\":{\"mode\":\"menu\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":380,\"cars\":[\"starter\"],\"upg\":{\"starter\":[0,0,0,0]},\"stats\":{\"fps\":60,\"drawCalls\":199,\"triangles\":399129,\"carId\":\"starter\",\"yaw\":-0.415,\"viewMode\":\"menu\"}},\"ui\":{\"start\":true,\"garage\":true,\"settings\":true,\"canvas\":true,\"coins\":\"380\",\"plate\":\"疾风 GT\",\"brand\":true}}"
   },
   {
     "id": "T02",
     "name": "主菜单拖拽旋转：在 3D 画布上拖动 → 车辆偏航角实际变化（yaw 前后差 > 0.8rad），页面无报错",
     "pass": true,
-    "detail": "{\"yawBefore\":-0.409,\"yawAfter\":-2.061}"
+    "detail": "{\"yawBefore\":-0.415,\"yawAfter\":-2.061}"
   },
   {
     "id": "T03",
     "name": "主菜单点「车库改装」→ 宿主 navigateTo 车库页 → 新的 3D 车库（mode=garage）加载：3 张车卡 / 4 项升级 / 金币 380，赛车真实渲染",
     "pass": true,
-    "detail": "{\"showroom\":{\"mode\":\"garage\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":380,\"cars\":[\"starter\"],\"upg\":{\"starter\":[0,0,0,0]},\"stats\":{\"fps\":42,\"drawCalls\":58,\"triangles\":29520,\"carId\":\"starter\",\"yaw\":-0.535,\"viewMode\":\"garage\"}},\"ui\":{\"carCards\":3,\"upgRows\":4,\"coins\":\"380\",\"tip\":\"当前出战车辆 · 改装下一次进入关卡生效\",\"buyHidden\":true}}"
+    "detail": "{\"showroom\":{\"mode\":\"garage\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":380,\"cars\":[\"starter\"],\"upg\":{\"starter\":[0,0,0,0]},\"stats\":{\"fps\":60,\"drawCalls\":199,\"triangles\":399129,\"carId\":\"starter\",\"yaw\":-0.62,\"viewMode\":\"garage\"}},\"ui\":{\"carCards\":3,\"upgRows\":4,\"coins\":\"380\",\"tip\":\"当前出战车辆 · 改装下一次进入关卡生效\",\"buyHidden\":true}}"
   },
   {
     "id": "T04",
@@ -33,13 +33,13 @@
     "id": "T06",
     "name": "车库点返回 → 回主菜单并自动用最新进度重载 3D 展厅：金币 20 / 当前赛车「赤焰 SR」/ 车辆序号 2 / 2",
     "pass": true,
-    "detail": "{\"showroom\":{\"mode\":\"menu\",\"previewId\":\"speedster\",\"equipped\":\"speedster\",\"coins\":20,\"cars\":[\"starter\",\"speedster\"],\"upg\":{\"starter\":[0,0,0,0],\"speedster\":[1,0,0,0]},\"stats\":{\"fps\":60,\"drawCalls\":58,\"triangles\":29520,\"carId\":\"speedster\",\"yaw\":-0.412,\"viewMode\":\"menu\"}},\"ui\":{\"coins\":\"20\",\"plate\":\"赤焰 SR\",\"idx\":\"2 / 2\"}}"
+    "detail": "{\"showroom\":{\"mode\":\"menu\",\"previewId\":\"speedster\",\"equipped\":\"speedster\",\"coins\":20,\"cars\":[\"starter\",\"speedster\"],\"upg\":{\"starter\":[0,0,0,0],\"speedster\":[1,0,0,0]},\"stats\":{\"fps\":60,\"drawCalls\":199,\"triangles\":399129,\"carId\":\"speedster\",\"yaw\":-0.412,\"viewMode\":\"menu\"}},\"ui\":{\"coins\":\"20\",\"plate\":\"赤焰 SR\",\"idx\":\"2 / 2\"}}"
   },
   {
     "id": "T07",
     "name": "主菜单车辆切换：点「‹」切到上一辆已拥有车辆 → 进度 car=starter，3D 车辆 carId=starter，展示铭牌更新为疾风 GT",
     "pass": true,
-    "detail": "{\"progressCar\":\"starter\",\"showroom\":{\"mode\":\"menu\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":20,\"cars\":[\"starter\",\"speedster\"],\"upg\":{\"starter\":[0,0,0,0],\"speedster\":[1,0,0,0]},\"stats\":{\"fps\":50,\"drawCalls\":58,\"triangles\":29520,\"carId\":\"starter\",\"yaw\":-0.247,\"viewMode\":\"menu\"}}}"
+    "detail": "{\"progressCar\":\"starter\",\"showroom\":{\"mode\":\"menu\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":20,\"cars\":[\"starter\",\"speedster\"],\"upg\":{\"starter\":[0,0,0,0],\"speedster\":[1,0,0,0]},\"stats\":{\"fps\":60,\"drawCalls\":199,\"triangles\":399129,\"carId\":\"starter\",\"yaw\":-0.241,\"viewMode\":\"menu\"}}}"
   },
   {
     "id": "T08",

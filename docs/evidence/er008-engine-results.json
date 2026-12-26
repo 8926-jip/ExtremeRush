@@ -1,0 +1,266 @@
+[
+  {
+    "id": "L1",
+    "name": "关卡 1「海景直道」加载：kind=coast 长度/终点/检查点/实体计数正确，无控制台错误",
+    "pass": true,
+    "detail": "{\"kind\":\"coast\",\"track\":{\"kind\":\"coast\",\"totalLength\":940,\"spawnS\":40,\"startLineS\":50,\"finishS\":900,\"checkpointsS\":[240,440,640,820],\"fallY\":-18,\"pieces\":3},\"ent\":{\"coins\":{\"collected\":0,\"total\":12},\"hammers\":0,\"sliders\":0,\"barrels\":0,\"traffic\":[]},\"vS\":40,\"errors\":[]}"
+  },
+  {
+    "id": "L2",
+    "name": "关卡 2「云端回环」加载：kind=stunt 长度/终点/检查点/实体计数正确，无控制台错误",
+    "pass": true,
+    "detail": "{\"kind\":\"stunt\",\"track\":{\"kind\":\"stunt\",\"totalLength\":1542,\"spawnS\":24,\"startLineS\":34,\"finishS\":1516,\"checkpointsS\":[294,570,766,1234,1470],\"fallY\":40,\"pieces\":14},\"ent\":{\"coins\":{\"collected\":0,\"total\":28},\"hammers\":0,\"sliders\":0,\"barrels\":0,\"traffic\":[]},\"vS\":24,\"errors\":[]}"
+  },
+  {
+    "id": "L3",
+    "name": "关卡 3「钢构回廊」加载：kind=obstacle 长度/终点/检查点/实体计数正确，无控制台错误",
+    "pass": true,
+    "detail": "{\"kind\":\"obstacle\",\"track\":{\"kind\":\"obstacle\",\"totalLength\":728,\"spawnS\":24,\"startLineS\":34,\"finishS\":706,\"checkpointsS\":[180,384,518,628],\"fallY\":-4.5,\"pieces\":9},\"ent\":{\"coins\":{\"collected\":0,\"total\":18},\"hammers\":5,\"sliders\":8,\"barrels\":0,\"traffic\":[]},\"vS\":24,\"errors\":[]}"
+  },
+  {
+    "id": "L4",
+    "name": "关卡 4「山海长路」加载：kind=highway 长度/终点/检查点/实体计数正确，无控制台错误",
+    "pass": true,
+    "detail": "{\"kind\":\"highway\",\"track\":{\"kind\":\"highway\",\"totalLength\":1800,\"spawnS\":24,\"startLineS\":34,\"finishS\":1770,\"checkpointsS\":[330,600,1210,1530],\"fallY\":-2,\"pieces\":14},\"ent\":{\"coins\":{\"collected\":0,\"total\":18},\"hammers\":0,\"sliders\":0,\"barrels\":0,\"traffic\":[{\"s\":178,\"lane\":-5.2,\"speed\":26.134932646993548},{\"s\":311.1,\"lane\":-1.75,\"speed\":26.26981459138915},{\"s\":391.5,\"lane\":1.75,\"speed\":25.557835568208247},{\"s\":519.1,\"lane\":5.2,\"speed\":17.531063412781805},{\"s\":617.2,\"lane\":-5.2,\"speed\":26.83937001088634},{\"s\":778.9,\"lane\":-1.75,\"speed\":22.31250786734745},{\"s\":861.8,\"lane\":1.75,\"speed\":22.4783939500"
+  },
+  {
+    "id": "L5",
+    "name": "关卡 5「峡谷试炼」加载：kind=physics 长度/终点/检查点/实体计数正确，无控制台错误",
+    "pass": true,
+    "detail": "{\"kind\":\"physics\",\"track\":{\"kind\":\"physics\",\"totalLength\":1096,\"spawnS\":24,\"startLineS\":34,\"finishS\":1058,\"checkpointsS\":[200,350,540,762,994],\"fallY\":-7,\"pieces\":18},\"ent\":{\"coins\":{\"collected\":0,\"total\":15},\"hammers\":0,\"sliders\":0,\"barrels\":5,\"traffic\":[]},\"vS\":24,\"errors\":[]}"
+  },
+  {
+    "id": "A1",
+    "name": "A 特技：高速冲上跳台腾空飞越 32m 缺口，落到落地平台（未坠落），并收集空中金币",
+    "pass": true,
+    "detail": "{\"sawAir\":true,\"airY\":86.94,\"landedS\":539.04,\"y\":84.5,\"falls\":0,\"coins\":2}"
+  },
+  {
+    "id": "A2",
+    "name": "A 特技：HUD 金币计数显示（#coin-hud 可见，数值 n/28 与快照一致）",
+    "pass": true,
+    "detail": "{\"coinHudVis\":true,\"coinHudTxt\":\"2/28\",\"coins\":2}"
+  },
+  {
+    "id": "A3",
+    "name": "A 特技：通过检查点 1 后车速不足冲不过缺口 → 坠落计数 +1 并回到检查点 1（s=294）重新起步",
+    "pass": true,
+    "detail": "{\"cpBeforeA3\":1,\"falls\":1,\"s\":294.01,\"phase\":\"racing\",\"cp\":1}"
+  },
+  {
+    "id": "A7",
+    "name": "A 特技：跌落重生在检查点 1（s=294，静止）后仅按油门即可加速到 ≥145 km/h 飞越第一座跳台并落地（失误后不会卡死）",
+    "pass": true,
+    "detail": "{\"respawnS\":294.01,\"speedAtRamp\":160,\"s\":529.73,\"falls\":1,\"fallsBeforeA7\":1}"
+  },
+  {
+    "id": "A8",
+    "name": "A 特技：第 2 关路段两侧无护栏——冲出边缘（s=120, d=7.3）立即失去支撑坠落，计数 +1 并回到检查点",
+    "pass": true,
+    "detail": "{\"fallsBeforeA8\":1,\"falls\":2,\"s\":294,\"d\":0}"
+  },
+  {
+    "id": "A4",
+    "name": "A 特技：螺旋环塔（半径约 73m、上升 22m）全程按住左转+油门可通过：s 前进 > 78m、撞内侧护栏被导向沿塔上行不坠落",
+    "pass": true,
+    "detail": "{\"s\":850.82,\"y\":96.65,\"falls\":2,\"fallsBeforeA4\":2,\"d\":-2.86,\"spiralWalls\":0}"
+  },
+  {
+    "id": "A5",
+    "name": "A 特技：冲线结算界面显示「金币 n/28」行，回传宿主 success=true",
+    "pass": true,
+    "detail": "{\"title\":\"冲线完成\",\"resCoins\":\"11/28\",\"resCoinsVis\":true,\"posted\":[{\"er\":true,\"kind\":\"result\",\"resultId\":\"stunt-skyway-1798304072833-223324\",\"levelId\":\"stunt-skyway\",\"levelIndex\":2,\"success\":true,\"time\":23.03,\"best\":23.03,\"rank\":\"S\",\"newRecord\":true,\"coins\":11,\"coinTotal\":28,\"falls\":2,\"reason\":null}]}"
+  },
+  {
+    "id": "A6",
+    "name": "A 特技流程页面无控制台错误 / 未捕获异常",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "id": "B1",
+    "name": "B 障碍：被旋转巨锤扫中 → 击飞甩出无护栏路面边缘（坠落 falls +1 回到起点），提示「击飞」",
+    "pass": true,
+    "detail": "{\"toast\":\"被旋转巨锤击飞！\",\"falls\":1,\"s\":24,\"phase\":\"racing\"}"
+  },
+  {
+    "id": "B2",
+    "name": "B 障碍：撞上移动挡板 → 被顶回约 2m 且速度 ×0.35，并提示",
+    "pass": true,
+    "detail": "{\"slInfo\":{\"t\":4.15,\"dc\":-2.1397075584610064},\"speed\":21,\"s\":311.68,\"d\":-2.14,\"toast\":\"撞上移动挡板，被顶回！\"}"
+  },
+  {
+    "id": "B3",
+    "name": "B 障碍：移动平台横向往复时带动静止车辆（车辆 d 跟随平台位置，未坠落）",
+    "pass": true,
+    "detail": "{\"off0\":-2.130176090271636,\"off1\":0.8183167541353538,\"d\":0.86,\"grounded\":true,\"falls\":0,\"s\":420}"
+  },
+  {
+    "id": "B4",
+    "name": "B 障碍：站到移动平台可通行带之外（平台缺口）→ 坠落计数 +1 并重置到检查点",
+    "pass": true,
+    "detail": "{\"missInfo\":{\"off0\":1.4574597142197538,\"dOut\":-3.342540285780246},\"falls\":1,\"s\":384}"
+  },
+  {
+    "id": "B5",
+    "name": "B 障碍：断裂道路（右半缺失）—— 驶入缺失侧坠落 +1，留在左侧半幅路面稳定不坠落",
+    "pass": true,
+    "detail": "{\"fallsAfterHole\":2,\"now\":{\"falls\":2,\"s\":190,\"d\":-3,\"grounded\":true}}"
+  },
+  {
+    "id": "B6",
+    "name": "B 障碍：累计 3 次坠落（maxFalls=3）→ 判负 failed「跌落」，结算面板失败样式并回传 success=false",
+    "pass": true,
+    "detail": "{\"phase\":\"failed\",\"reason\":\"falls\",\"failTitle\":\"跌落过多\",\"failSub\":\"钢构回廊 · 跌落达到上限\",\"failMsg\":{\"er\":true,\"kind\":\"result\",\"resultId\":\"obstacle-foundry-1798304088110-184767\",\"levelId\":\"obstacle-foundry\",\"levelIndex\":3,\"success\":false,\"time\":5.48,\"best\":null,\"rank\":null,\"newRecord\":false,\"coins\":0,\"coinTotal\":18,\"falls\":3,\"reason\":\"falls\"}}"
+  },
+  {
+    "id": "B7",
+    "name": "B 障碍：判负后「再来一次」→ 回到起点倒计时，跌落/计时/位置清零",
+    "pass": true,
+    "detail": "{\"phase\":\"countdown\",\"falls\":0,\"s\":24}"
+  },
+  {
+    "id": "B8",
+    "name": "B 障碍：终点冲线 → finished，结算显示评级/用时与金币行（钢构回廊 18 枚金币）",
+    "pass": true,
+    "detail": "{\"phase\":\"finished\",\"rank\":\"S\",\"coins\":0,\"resCoinsB\":\"0/18\",\"resCoinsVisB\":true}"
+  },
+  {
+    "id": "B9",
+    "name": "B 障碍流程页面无控制台错误 / 未捕获异常",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "id": "C1",
+    "name": "C 公路：追尾车流 → 被前车顶住（压在前车后约 4.35m、速度被限制为前车速度、不横移不弹开），提示「顶住前车」",
+    "pass": true,
+    "detail": "{\"hitInfo\":{\"s\":569.9,\"lane\":5.2,\"speed\":17.531063412781805},\"toast\":\"顶住前车！变道超车\",\"gap\":4.279999999999973,\"playerSpeed\":64,\"carSpeed\":63.1118282860145,\"d\":4.78,\"lane\":5.2}"
+  },
+  {
+    "id": "C1b",
+    "name": "C 公路：变道（左转）离开前车车道后脱离阻挡——横向离开前车车道、相对前车前进并重新加速",
+    "pass": true,
+    "detail": "{\"d\":-4.4,\"lane\":5.2,\"relGain\":3.8099999999999454,\"speedBefore\":64,\"speedAfter\":91}"
+  },
+  {
+    "id": "C2",
+    "name": "C 公路：高速「刹车 + 转向」进入漂移（drifting=true，减速温和）；松开方向继续刹车转为全力制动（减速显著更快）",
+    "pass": true,
+    "detail": "{\"drift\":{\"drifting\":true,\"speed\":109,\"yaw\":0.884,\"d\":-1.36},\"brake\":{\"drifting\":false,\"speed\":56,\"d\":-4.37}}"
+  },
+  {
+    "id": "C3",
+    "name": "C 公路：弯道外侧护栏有效——不转向直行时被护栏钳制（wallContact 出现、d 不超过护栏内限 6.55m），沿护栏滑行不坠落",
+    "pass": true,
+    "detail": "{\"s\":244.94,\"maxD\":6.55,\"wallHits\":2,\"falls\":0,\"minY\":0}"
+  },
+  {
+    "id": "C4",
+    "name": "C 公路：终点冲线 → finished，结算面板正常（评级/用时/最佳/金币行）",
+    "pass": true,
+    "detail": "{\"rank\":\"S\",\"time\":2.58,\"splits\":[1.85,1.87,1.88,1.9]}"
+  },
+  {
+    "id": "C5",
+    "name": "C 公路流程页面无控制台错误 / 未捕获异常",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "id": "D1",
+    "name": "D 物理：坡度 0.30 的 80m 陡坡——全油门 190 km/h 冲坡 71m 后速度明显下降（坡道重力分量生效）",
+    "pass": true,
+    "detail": "{\"start\":190,\"speed\":170,\"grade\":0.3,\"s\":196.82}"
+  },
+  {
+    "id": "D2",
+    "name": "D 物理：下坡松油门（坡度 -0.343）比平地松油门同距离后速度快得多（下坡重力加速、惯性明显）",
+    "pass": true,
+    "detail": "{\"downSpeed\":126,\"flatSpeed\":78,\"downGrade\":-0.343,\"flatGrade\":0}"
+  },
+  {
+    "id": "D3",
+    "name": "D 物理：平衡桥（半宽 2.4m、无护栏）——居中静止稳定不坠落；高速偏出桥面立即坠落并回到检查点",
+    "pass": true,
+    "detail": "{\"stable\":{\"y\":0,\"grounded\":true,\"falls\":0},\"after\":{\"falls\":1,\"s\":350}}"
+  },
+  {
+    "id": "D4",
+    "name": "D 物理：冲上跳台腾空飞越 26m 缺口并落到落地平台（y 回到 7m 平台高度，未坠落）",
+    "pass": true,
+    "detail": "{\"sawAirD\":true,\"airYD\":9.33,\"s\":775.05,\"y\":7,\"falls\":1}"
+  },
+  {
+    "id": "D5",
+    "name": "D 物理：撞到路障桶 → 速度 ×0.55 并提示",
+    "pass": true,
+    "detail": "{\"speed\":40,\"toast\":\"撞到路障桶，减速！\",\"s\":845.82}"
+  },
+  {
+    "id": "D8",
+    "name": "倒车功能：静止后按住刹车 1.3s → 倒车（reversing=true、s 后退约 4m、速度表显示车速大小）；改按油门 → 恢复前进（reversing=false、s 重新增大）",
+    "pass": true,
+    "detail": "{\"rev\":{\"s\":94.44,\"speed\":30,\"reversing\":true},\"fwd\":{\"s\":101.38,\"speed\":51,\"reversing\":false}}"
+  },
+  {
+    "id": "D6",
+    "name": "D 物理：坡道冲刺（34m 爬升 9m）飞越 24m 缺口后冲线 → finished，结算评级正常",
+    "pass": true,
+    "detail": "{\"sawAir2\":true,\"falls\":1,\"rank\":\"S\",\"time\":16.18,\"s\":1058.42}"
+  },
+  {
+    "id": "D7",
+    "name": "D 物理流程页面无控制台错误 / 未捕获异常",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "id": "E1",
+    "name": "阶段 5 车辆 query：car=speedster&upg=2,3,1,4 → 诊断 vehicle 与快照极速按公式生效（极速约 240 km/h）",
+    "pass": true,
+    "detail": "{\"v\":{\"carId\":\"speedster\",\"name\":\"赤焰 SR\",\"upgrades\":[2,3,1,4],\"maxSpeedKmh\":239.9,\"accel\":15.73,\"grip\":16.43,\"brake\":37.12},\"expect\":{\"speed\":239.93999999999997,\"accel\":15.732000000000003,\"grip\":16.43,\"brake\":37.12},\"snapSpeed\":240}"
+  },
+  {
+    "id": "E2",
+    "name": "诊断面板「赛车」行显示车辆名 / 四项升级等级 / 极速",
+    "pass": true,
+    "detail": "{\"carHud\":\"赤焰 SR · 升级 引擎2 极速3 操控1 制动4 · 极速 240 km/h\"}"
+  },
+  {
+    "id": "E3",
+    "name": "非法 car / upg 参数回退与钳制：未知车辆回退 starter，upg 超界钳制 0–5、非数字归 0（得 [5,0,0,0]），无控制台错误",
+    "pass": true,
+    "detail": "{\"v\":{\"carId\":\"starter\",\"name\":\"疾风 GT\",\"upgrades\":[5,0,0,0],\"maxSpeedKmh\":201.6,\"accel\":20.93,\"grip\":18,\"brake\":32},\"errors\":[]}"
+  },
+  {
+    "id": "F1",
+    "name": "阶段 6 速度特效：高速时速度表 fast 高亮 + 暗角出现；漂移时速度线可见（fx.lineOpacity>0）、烟雾粒子>0、暗角带 drift 橙色染色，无控制台错误",
+    "pass": true,
+    "detail": "{\"fastInfo\":{\"fast\":true,\"v\":0.48,\"drift\":false},\"drift\":{\"drifting\":true,\"speed\":152,\"fx\":{\"particles\":27,\"lines\":68,\"lineOpacity\":0.44},\"driftInfo\":{\"v\":0.44,\"drift\":true}},\"errors\":[]}"
+  },
+  {
+    "id": "F2",
+    "name": "阶段 6 碰撞火花：高速撞上护栏（wallContact=true）时迸发火花粒子（fx.particles > 2），无控制台错误",
+    "pass": true,
+    "detail": "{\"sawWall\":true,\"maxParticles\":20,\"errors\":[]}"
+  },
+  {
+    "id": "F3",
+    "name": "阶段 6 金币闪光：驶过第 1 枚金币（s=70）拾取后触发金色粒子（fx.particles > 0），金币计数 +1，无控制台错误",
+    "pass": true,
+    "detail": "{\"coins\":1,\"burstParticles\":10,\"errors\":[]}"
+  },
+  {
+    "id": "F4",
+    "name": "阶段 6 音频与诊断：开赛时音频状态 running 且音乐开启（audio.music=true）；暂停时音乐关闭（false）且暂停菜单可见；恢复后音乐重新开启；诊断「特效」行显示粒子数与速度线",
+    "pass": true,
+    "detail": "{\"a1\":{\"enabled\":true,\"state\":\"running\",\"music\":true},\"a2\":{\"enabled\":true,\"state\":\"running\",\"music\":false},\"a3\":{\"enabled\":true,\"state\":\"running\",\"music\":true},\"pauseVis\":true,\"fxRow\":\"粒子 0 · 速度线 0% · 音景 音乐开\",\"chipTxt\":\"60 FPS\\n    ·\\n    追尾\\n    ·\\n    检查点 0/4\"}"
+  },
+  {
+    "id": "F5",
+    "name": "阶段 6 画质联动：低画质速度线 28 条（高画质 68 条），低画质下场景与特效正常初始化，无控制台错误",
+    "pass": true,
+    "detail": "{\"fxHighLines\":68,\"lowLines\":28,\"errors\":[]}"
+  }
+]

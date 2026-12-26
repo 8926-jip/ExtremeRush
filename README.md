@@ -4,7 +4,7 @@
 
 - 项目目录：`D:\ExtremeRush`
 - DCloud AppID：`__UNI__1E11F29`
-- 当前阶段：**ER-008 视觉重大整改（进行中）**（完成：3D 展厅主菜单/车库、海景示范赛道 `CoastShowcase`、实景赛事选择页、统一设计语言、候选原创超跑 V2 与独立车辆审核页 `carviewer.html`；**赛车外观审核待用户拍板**；详见 `docs/ER008_VISUAL_AUDIT.md`、`docs/ER008_CAR_REVIEW.md`）
+- 当前阶段：**ER-008 第二轮整改（真实超跑模型已接入）**：赛车由代码几何拼接改为真实 GLB 超跑 **Khronos CarConcept（CC-BY 4.0，213,347 三角面、109 部件、23 材质、14 张 PBR 贴图、独立车轮/灯组/车门/内饰）**，主菜单 3D 展厅 / 车库 / 车辆审核页 / 5 关实际比赛统一使用同一模型；`CarGltf.ts` 负责 GLB 解析、换色、车轮转向/滚动枢轴、驾驶舱视角与车牌替换。测试：引擎 **44/44 PASS**、H5 外壳 **12/12 PASS**、阶段 3 **29/29 PASS**；**Android 真机全部 NOT TESTED**（清单 `docs/ANDROID_TEST_GUIDE_ER008.md`）；报告 `docs/ER008_ROUND2_CAR_REPLACEMENT.md`
 - 上一阶段：阶段 6 视觉与音效完善（已归档）（高品质程序化赛车、水面/云海/灯光/弯道箭头环境、速度线 + 漂移烟雾 + 碰撞火花 + 金币闪光、多挡位引擎声 + 漂移胎噪 + 风噪 + 撞击/巨锤音效 + 程序化背景音乐、HUD 速度暗角与结算/提示动效；引擎自动化 **44/44 PASS**、阶段 3 回归 **29/29 PASS**、uni-app 外壳 H5 **12/12 PASS**；**阶段 6 以及阶段 3/4/5 遗留的 Android 真机验证待用户实测**，清单 `docs/ANDROID_TEST_GUIDE_STAGE6.md`）
 - 引擎版本锁定：`three@0.188.0`（r188）、`vite@8.4.6`、`typescript@5.9.3`
 

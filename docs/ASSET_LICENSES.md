@@ -1,6 +1,6 @@
 # 素材版权登记清单（ASSET_LICENSES）
 
-- 维护时间：2026-12-26（阶段 6）
+- 维护时间：2026-12-27（ER-008 第二轮：引入 CC-BY 4.0 真实超跑模型 CarConcept）
 - 原则：**项目内每一个美术 / 音频 / 字体素材都必须在此登记**；来源不明、仅限学习、禁止商用的素材一律不得进入正式版本。
 
 ## 1. 当前已入库素材（阶段 6）
@@ -80,3 +80,28 @@
 | 外部 CC0 候选评估截图（只作审计证据，**不进入代码与 APK**） | `docs/evidence/er008_car/external_mint_*.jpg` | Mint.gg（页面标注 CC0 1.0 Universal，creditText "Mint"），仅渲染评估后弃用 | CC0 1.0（评估用，未分发模型） | 否 |
 
 > ER-008 未新增任何 npm 依赖或第三方代码/音频/模型文件；`package.json` 依赖仍为 three 0.188.0 / vite 8.4.6 / typescript 5.9.3。
+
+## 7. ER-008 第二轮新增（第三方 CC-BY 4.0 模型）
+
+### 7.1 Car Concept（Khronos glTF-Sample-Assets）— 已入库并进入 APK
+
+| 字段 | 内容 |
+| --- | --- |
+| 资产名称 | Car Concept（glTF-Sample-Assets 示例资产 `CarConcept`） |
+| 文件 | `game-engine/assets/car/CarConcept.glb`（11,778,688 B，sha1 `e2fec36c5b3353614f720b17fbaa0248cde51368`）→ 构建产物 `hybrid/html/game/assets/carconcept-data.js`（base64，15,704,953 B） |
+| 原始下载地址 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept （`glTF-Binary/CarConcept.glb`）；上游说明 `README.md`；上游 `LICENSE.md`、`metadata.json`、`SOURCE.md` 原样存档于 `game-engine/assets/car/` |
+| 作者 / 版权方 | Eric Chadwick（艺术与整理）；Darmstadt Graphics Group GmbH（所有者）。源自 Unity Fan 发布于 Sketchfab 的公有领域（CC0）概念车 "Free Concept Car 004" |
+| 许可证 | Creative Commons Attribution 4.0 International（**CC-BY 4.0**）https://creativecommons.org/licenses/by/4.0/legalcode |
+| 商业使用权限 | 允许商用、修改、再分发、随 APK 分发；需署名并注明是否修改；无 ShareAlike |
+| 署名要求 / 署名文本 | "Car Concept" by Eric Chadwick / Darmstadt Graphics Group GmbH, from Khronos glTF-Sample-Assets, licensed under CC-BY 4.0; modified by ExtremeRush (materials, plate, scale, wheel pivots). |
+| 修改权限 / 已做修改 | 允许修改；本项目修改：玻璃材质替换（transmission → 透明清漆玻璃）、车牌贴图替换为原创车牌（去除 Khronos 商标）、车漆/内饰色按车辆重着色、缩放贴地/车头朝向归一、车轮转向与滚动枢轴、阴影标记 |
+| 商标 / Logo 说明 | 上游 LICENSE.md 注明 "This license excludes logos and associated trademarks"；原 GLB 内 `License` 材质使用 Khronos 商标 Logo 贴图（仅作上游原样存档，**运行时已被替换，游戏内不渲染**） |
+| 使用位置 | 主菜单 3D 展厅、车库、车辆审核页 `carviewer.html`、5 关实际比赛（`RacingScene`）、赛事选择预览图 `static/previews/*.jpg` |
+| 实测数据 | 213,347 三角面 / 109 网格部件 / 23 材质（运行期）/ 14 张内嵌 PBR 贴图（最大 2048²） |
+
+### 7.2 本项目仍保留的程序化内容
+
+| 资产 | 位置 | 说明 |
+| --- | --- | --- |
+| 旧程序化赛车 V2（现仅作 GLB 解析失败兜底） | `game-engine/src/vehicle/CarModel.ts` | 项目自有；正常游戏路径不再使用 |
+| 原创车牌贴图 "EXTREME RUSH · ER·008" | `CarGltf.ts → createPlateTexture()` 运行时 Canvas | 项目自有 |

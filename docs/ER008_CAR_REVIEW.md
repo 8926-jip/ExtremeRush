@@ -1,5 +1,7 @@
 # ER-008-CAR 赛车模型重制专项 · 审计 / 资源缺口 / 展示审核报告
 
+> **【第二轮更新 2026-12-27】** 本报告记录第一轮（程序化候选 V2）的审计与资源缺口结论，保留作历史。第二轮已找到并接入真实超跑模型 **Khronos CarConcept（CC-BY 4.0，213,347 三角面）**，主菜单 / 车库 / 比赛 / 车辆审核页全部切换；最新实拍与结论见 `docs/ER008_ROUND2_CAR_REPLACEMENT.md` 与 `docs/evidence/er008_car/*.jpg`。
+>
 > 任务编号：ER-008-CAR-REDESIGN。范围：只聚焦「一辆漂亮、比例真实、细节完整、材质优秀的原创超跑」。本报告所有结论以真实文件检查与 Three.js 实际运行截图为准，状态严格使用 PASS / FAIL / BLOCKED / NOT TESTED。
 
 ## 一、旧车（整改前阶段 6 版 `CarModel.ts`）审计

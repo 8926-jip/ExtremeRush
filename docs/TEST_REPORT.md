@@ -1029,3 +1029,57 @@ cli.exe publish web --project "D:/ExtremeRush"
 
 - `fcefc7a ER-008a: visual overhaul base (3D showroom menu/garage, coast showcase, event select with real previews, candidate supercar)`
 - `ER-008b: car redesign audit, CC0 resource gap report, independent car review showcase, docs and tests`（本次提交）
+
+
+---
+
+# ER-008 第二轮：真实超跑模型替换（ER-008d / ER-008e）
+
+## R2-1. 目标
+
+用户真机复测判定上一轮视觉整改 FAIL（核心赛车仍为代码几何拼装）。本轮按要求：审计实际模型 → 寻找可商用高质量模型 → 用真实 GLB 替换主菜单 / 车库 / 比赛 / 车辆审核页的赛车 → 重新生成赛事预览图 → 回归测试与证据。
+
+## R2-2. 修改 / 新增文件
+
+- 新增：`game-engine/assets/car/CarConcept.glb`（11.8 MB，CC-BY 4.0）、`assets/car/{LICENSE.md,metadata.json,SOURCE.md}`、`scripts/embed-car.mjs`、`src/vehicle/CarGltf.ts`、`docs/ER008_ROUND2_CAR_REPLACEMENT.md`。
+- 修改：`src/vehicle/CarGltf.ts`→接入 `RacingScene.ts`（`createCarModel`）、`Showroom.ts`（换车/朝向/机位）、`camera/CameraSystem.ts`（类型改 `CarModelApi`）、`main.ts`（等待模板 + 诊断 `carModel` + 版本行）、`ui/Hud.ts`（`carModel` 行）、`public/index.html`（车型行 + 脚本引用）、`public/showroom.html`、`public/carviewer.html`（脚本引用）、`src/showroom/main.ts`、`src/carviewer/main.ts`、`src/carviewer/main.ts` 机位、`package.json`（build 顺序）、`scripts/copy-html.mjs`、`static/previews/*.jpg`（5 张重渲染）、`hybrid/html/game/*`（重建产物）。
+- 未改：物理 `VehiclePhysics.ts`、赛道判定 `TrackModel.ts`、关卡数据、进度存储与结算逻辑。
+
+## R2-3. 测试结果（最终一次构建后实跑）
+
+| 测试 | 结果 | 证据 |
+| --- | --- | --- |
+| `npm run typecheck` | **PASS**（0 错误） | — |
+| `npm run build` | **PASS**：`game.js` 838,524 B / `showroom.js` 713,276 B / `carviewer.js` 704,887 B / `carconcept-data.js` 15,704,953 B / `index.html` 28,294 B | 产物 |
+| 引擎自动化 `verify-stage4.mjs`（44 项） | **PASS 44/44** | `docs/evidence/er008-engine-results.json`、`docs/evidence/er008_*.png`（重拍，含新车） |
+| uni-app 外壳 H5 端到端 `verify-h5-er008.mjs`（12 项） | **PASS 12/12** | `docs/evidence/er008-h5-results.json`、`er008_*.png` |
+| 阶段 3 回归 `verify-stage3.mjs`（29 项） | **PASS 29/29** | `docs/evidence/stage3-results.json` |
+| 车辆审核页多机位 / 多车漆截图 | **PASS（桌面）**：19 张重拍（11 机位 + 4 车漆 + 手机横屏）；213,347 三角面 / 23 材质；studio 196–197 draw calls / 399k 三角形 / 60 FPS；无控制台错误 | `docs/evidence/er008_car/*.jpg` |
+| 主菜单 / 车库 / 海岸关驾驶 / 驾驶舱视角截图 | **PASS（桌面）**：无控制台错误；驾驶舱可见真实内饰；前轮随转向偏转 | `docs/evidence/er008_menu.png`、`er008_garage.png`、`er008_drive_*.png` |
+| 赛事预览图重生成 | **PASS**：5 张 1024×576 JPEG | `static/previews/1-coast.jpg … 5-physics.jpg` |
+| `publish web` / `publish app-android --type appResource` | **PASS**：`game.js` sha1 `decc89f0…` 一致；`carconcept-data.js` 与三页 HTML 入包 | `unpackage/...` |
+
+### 本轮修复过程中的问题记录
+
+| 问题 | 根因 | 修复 |
+| --- | --- | --- |
+| 首次构建后 `carconcept-data.js` 消失 | 主 `vite build` 清空 `hybrid/html/game` 后再生成才有效，原顺序把 embed 放在 build 之前 | `package.json` build 顺序：三次 vite build → `embed-car.mjs` → `copy-html.mjs` |
+| 模板加载报「车漆 / 内饰材质缺失」 | 误以为三种漆面都是 `MeshPhysicalMaterial`；glTF 中 `Interior 3 Carmine` 无 clearcoat 等扩展，是 `MeshStandardMaterial` | 放宽为 `MeshStandardMaterial` 并容错 `envMapIntensity` |
+| 首次渲染部件散落 / 整车倒伏 | 把 `BodyUnderside.children` 移到独立 `ER_PARTS` 并挂到 `gltf.scene`，丢掉了 `BodyUnderside` 自带 matrix（局部 Z-up → 世界 Y-up 的换算） | `ER_PARTS` 挂为 `BodyUnderside` 子节点继承变换；且 `BodyUnderside` 在驾驶舱视角改用不可见材质而非 `visible=false` |
+| 模型实际已是 Y-up/+Z 车头 | 依据未套节点矩阵的 accessor 包围盒误判为 Z-up | 按运行时世界包围盒改为只绕 Y 转 180° |
+| 审核页「正面」看到车尾 | 游戏内车头 -Z，而展厅机位在 +Z | `Showroom.setCar` 展示时把车整体转 π，审核页轮毂/尾翼机位目标同步重设 |
+| 车牌出现 Khronos 商标 | 模型 `License` 材质贴图为 Khronos Logo（CC-BY 排除商标） | 运行时替换为原创 Canvas 车牌，并镜像画布修正车尾 UV 反向 |
+| A1 偶发失败（airY 86.08 < 86.5） | 30ms 轮询错过腾空最高点（物理未改） | 把 A1 轮询间隔 30ms→15ms；复跑 44/44 |
+
+## R2-4. 尚未验证（NOT TESTED）
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| Android 真机：模型 / 纹理加载、WebGL2、实际 FPS、发热、内存、长时运行、页面切换资源释放、断网、触屏、横屏与系统栏 | **NOT TESTED** | 本机无 adb 设备；只有桌面 headless Chrome 与 H5 外壳结果，**不代表 Android 通过** |
+| 15.3 MB base64 模型脚本真机冷启动解析耗时 | **NOT TESTED** | 桌面 < 1s；超时可换上游 KTX2+Draco 变体 |
+| 其余 4 关场景视觉升级 | **NOT TESTED** | 按要求仅先处理海景直道 |
+| 真机 205k 面 + 阴影在中低端机的帧率 | **NOT TESTED** | 桌面 60 FPS |
+
+## R2-5. 回滚
+
+- `git reset --hard e7da1dc`（回到本轮之前 ER-008c），随后 `cd game-engine && npm run build` 并重新 `publish web` / `publish app-android --type appResource`。存档结构未变。
