@@ -1,0 +1,48 @@
+# 开发日志（DEVELOPMENT_LOG）
+
+## 2026-12-26 阶段 0：环境和项目审计（commit ER-000）
+
+- 审计本机环境：Windows 10 19045 / 16GB / GTX 1650；HBuilderX 4.87 已安装（E 盘）且已登录；Node 22.23.4、npm 10.9.9（npmmirror）、Git 2.55；C 盘余 9.3GB，项目放在 D 盘。
+- 发现：`adb devices` 为空（无 Android 真机）；未安装 Android SDK/Android Studio；MuMu 模拟器未运行。
+- `D:\ExtremeRush` 为空目录，无历史代码；初始化 Git，建立 `.gitignore`（忽略 node_modules、unpackage、.tmp-test 等，保留 hybrid 构建产物与 lock 文件）。
+- 核对 uni-app 官方 web-view 文档：App 端本地网页必须放 `hybrid/html` 或 `static`，`src="/hybrid/html/xxx.html"`。
+- 设计技术路径与风险清单（R1–R10）写入 `docs/STAGE0_AUDIT.md`。
+
+## 2026-12-26 阶段 1：最小 3D 技术验证（commit ER-001）
+
+### 完成内容
+
+1. uni-app Vue3 外壳：首页（横屏风格入口）+ `pages/game/game.vue`（web-view 加载 `/hybrid/html/game/index.html`），AppID `__UNI__1E11F29` 写入 manifest，`globalStyle.pageOrientation = landscape`。
+2. `game-engine/` 子工程：TypeScript + Vite 8.4.6 + three 0.188.0（精确版本 + package-lock.json）。
+3. 构建方案：Vite lib 模式输出 **IIFE 经典脚本** `assets/game.js`（规避 `file://` 下 ES Module 的 CORS 拦截），`scripts/copy-html.mjs` 复制 `index.html` 与静态资源到 `hybrid/html/game/`。
+4. 引擎模块：`Diagnostics`（WebGL2 检测/FPS）、`GameApp`（渲染器生命周期、rAF 循环、resize、可见性暂停、上下文丢失提示、完整 dispose）、`ValidationScene`（旋转立方体 + 贴图地面 + 灯光阴影 + 装饰环）、`ResourceChecker`（内联贴图/相对路径贴图/fetch JSON 三项检测）、`Hud`（HUD 与诊断输出）。
+5. 页面兜底：脚本加载失败 / 运行时异常 / 8 秒超时均显示中文错误面板；WebGL2 不可用显示升级 WebView 提示。
+6. 测试贴图 `grid.png` 由自研脚本 `scripts/gen-test-texture.mjs` 程序化生成（原创，无版权风险）。
+
+### 验证结果（详见 TEST_REPORT.md）
+
+- `tsc --noEmit` 通过；`npm run build` 成功（game.js 554.6KB，gzip 146.85KB）。
+- 桌面 Chrome 159（GTX 1650 / ANGLE D3D11 / headless）：
+  - `http://` 加载：WebGL2 ✓、Three r188、60 FPS、4 draw calls、资源 3/3 ✓，无控制台错误。
+  - `file://` 加载：WebGL2 ✓、60 FPS、内联贴图 ✓；**相对路径贴图与 fetch JSON 被 CORS 拦截**（证实本地页面资源必须内联的策略）。
+  - 负向：脚本缺失 → 显示「脚本资源加载失败」；禁用 WebGL → 显示「未检测到 WebGL 2」。
+- HBuilderX CLI：项目被识别为 `UniApp_VUE`；`publish app-android --type appResource` 编译成功，hybrid 资源 4 个文件完整进入 `unpackage/resources/__UNI__1E11F29/www/hybrid/html/game/`，`app-service.js` 含 web-view src 与 `pageOrientation:"landscape"`。
+- `publish web` 成功；H5 桌面验证：首页渲染 → 点击按钮跳转 `#/pages/game/game` → iframe 加载本地游戏页成功（60 FPS、资源 3/3）。
+- 云打包：公共测试证书（type 1）被云端拒绝；改用**云端证书（type 3）**成功，APK 14,643,716 字节，包名 `com.extremerush.game`，APK 内含完整 hybrid 游戏页（仅 arm64-v8a）。
+- Android 真机 / 模拟器：`adb devices` 为空；MuMu 模拟器 `MuMuManager launch` 返回 errcode 0 但进程未能启动（沙箱安全策略拦截其内部 wmic.exe 调用）。**真机 WebView/WebGL2/触屏/横屏/断网等均未实测（BLOCKED / NOT TESTED）**。
+
+### 问题与修复记录
+
+| 问题 | 原因 | 修复 |
+| --- | --- | --- |
+| Vite 8 构建报错 `transformWithEsbuild` 缺失 | Vite 8（Rolldown）不再内置 esbuild，`minify:'esbuild'` 触发 | 改为 `minify: true`（使用 oxc） |
+| 控制台警告 `PCFSoftShadowMap has been removed` | Three.js r188 已移除该类 | 改用 `THREE.PCFShadowMap` |
+| favicon 404 | 浏览器自动请求 `/favicon.ico` | `index.html` 加 `<link rel="icon" href="data:,">` |
+| HBuilderX 首次导入显示 `ExtremeRush(Web)`，导出本地 App 资源报“不支持” | 导入时空目录被缓存为 Web 项目类型 | `cli project close` 后重新 `project open`，类型变为 `UniApp_VUE` |
+| 云打包 type 1 报“公共测试证书不再支持” | DCloud 政策 | 改用 `--android.androidpacktype 3` 云端证书成功 |
+| H5 验证脚本端口冲突 | 调试端口与 HTTP 服务端口相同 | 拆分端口后重跑通过 |
+
+### 未决事项
+
+- 需要用户连接 Android 真机并在 HBuilderX 中运行到 Android 基座 / 安装 APK，完成真机 WebView 与 WebGL 2 验证（操作步骤见 `docs/ANDROID_TEST_GUIDE.md`）。
+- 真机验证通过后再开始阶段 2（基础赛车原型）。

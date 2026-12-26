@@ -1,0 +1,59 @@
+# 第三方组件与许可证清单（THIRD_PARTY_NOTICES）
+
+- 维护时间：2026-12-26（阶段 1）
+- 维护规则：**每次新增 npm 依赖、原生插件、SDK 或第三方素材，必须同步更新本文件与 `ASSET_LICENSES.md`**。正式发布 APK 前须完整复核。
+- 范围：本文件只记录「第三方」；本项目自研代码与自研素材见 `ASSET_LICENSES.md`。
+
+## 1. 游戏引擎（game-engine）直接依赖
+
+| 名称 | 版本（锁定） | 用途 | 来源 | 许可证 | 允许商用 | 需署名 | 允许修改 | 其他限制 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| three | 0.188.0 | Three.js 3D 渲染库（**会被打包进 APK 产物**） | https://threejs.org / https://github.com/mrdoob/three.js | MIT（© 2010-2026 three.js authors） | 是 | 是（MIT 要求保留版权与许可声明） | 是 | 产物内须保留版权与许可声明（见第 4 节） |
+| vite | 8.4.6 | 构建工具（仅开发机使用，不进入产物） | https://vite.dev | MIT | 是 | 是 | 是 | 无 |
+| typescript | 5.9.3 | 类型检查（仅开发机使用，不进入产物） | https://www.typescriptlang.org | Apache-2.0 | 是 | 是（含 NOTICE 要求） | 是 | 无 |
+| @types/three | 0.188.0 | three 的 TypeScript 类型声明（仅开发机使用，不进入产物） | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | 是 | 是 | 是 | 无 |
+
+> 版本通过 `game-engine/package.json` 精确锁定（无 `^`/`~`），并由 `game-engine/package-lock.json` 固化依赖树。
+
+## 2. 传递依赖（由上述包自动安装，均为构建期/类型期使用，不进入 APK 产物）
+
+已核实运行时产物 `hybrid/html/game/assets/game.js` 中只包含 three 核心代码（Rapier、meshoptimizer、tween.js 等均未被打入，grep 结果为 0）。
+
+| 名称 | 许可证 | 用途 | 备注 |
+| --- | --- | --- | --- |
+| rolldown、@rolldown/binding-win32-x64-msvc、@rolldown/pluginutils、@oxc-project/types | MIT | Vite 8 打包内核 | 仅构建期 |
+| lightningcss、lightningcss-win32-x64-msvc | MPL-2.0 | CSS 处理 | 仅构建期；MPL 只约束其自身源文件修改，未随产物分发 |
+| postcss、nanoid、picomatch、tinyglobby、fdir、napi-windows-process-start-time | MIT | 构建期工具依赖 | 仅构建期 |
+| picocolors | ISC | 终端着色 | 仅构建期 |
+| detect-libc | Apache-2.0 | 平台探测 | 仅构建期 |
+| source-map-js | BSD-3-Clause | Source map | 仅构建期 |
+| @dimforge/rapier3d-compat（Apache-2.0）、@tweenjs/tween.js（MIT）、meshoptimizer（MIT）、fflate（MIT）、@types/stats.js（MIT）、@types/webxr（MIT） | 见左 | @types/three 的类型引用依赖 | **仅类型检查期**，不进入产物；未来若实际引入 Rapier 物理引擎需单独重新评估性能/体积/许可 |
+
+完整依赖树以 `game-engine/package-lock.json` 为准。
+
+## 3. 开发工具与平台（非 npm 依赖）
+
+| 名称 | 来源 / 发布方 | 说明 |
+| --- | --- | --- |
+| HBuilderX 4.87（2025121004） | DCloud（https://www.dcloud.io） | 开发工具，闭源免费；本阶段用于 uni-app 编译、本地 App 资源导出、H5 发行与云打包 |
+| uni-app（Vue 3 编译器 / App 运行时） | DCloud（https://uniapp.dcloud.net.cn） | 按 DCloud 官方协议使用；本阶段仅使用免费功能（云打包在 100MB 以内免费） |
+| Node.js 22.23.4 / npm 10.9.9 | OpenJS Foundation | 开发机构建环境，不进入产物 |
+| Google Chrome 159 | Google | 阶段 1 桌面自动化验证用浏览器，不进入产物 |
+
+## 4. MIT 署名保留事项（发布前检查）
+
+three.js 的 MIT 许可证要求分发时保留版权声明与许可声明。正式 APK 发布前需在「关于 / 开源许可」页面（阶段 3 设置页）或随 APK 的 `THIRD_PARTY_NOTICES` 中附上以下内容：
+
+```
+three.js
+Copyright © 2010-2026 three.js authors
+Licensed under the MIT License — https://github.com/mrdoob/three.js/blob/dev/LICENSE
+```
+
+## 5. 明确未引入的依赖（截至阶段 1）
+
+- 未引入任何广告 SDK（符合「第一版不接入广告」）
+- 未引入网络请求库 / 后端 SDK / 数据分析 SDK
+- 未引入物理引擎（阶段 1 未使用；后续如引入 Rapier 等须先复核）
+- 未使用任何 CDN 资源
+- 未使用任何商业游戏素材或来源不明素材

@@ -1,0 +1,21 @@
+{
+  "name": "extreme-rush-game-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ExtremeRush《极速狂飙：极限赛道》3D 游戏引擎（Three.js），构建产物输出到 ../hybrid/html/game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/copy-html.mjs",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  }
+}
