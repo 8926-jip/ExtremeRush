@@ -1,9 +1,8 @@
-// 阶段 1 入口：检测 WebGL 2 → 初始化 Three.js 渲染器 → 启动验证场景 → 检测本地资源
+// 阶段 2 入口：检测 WebGL 2 → 初始化 Three.js 渲染器与基础赛车场景 → 写入诊断数据
 // 任何失败路径都会通过页面兜底脚本显示可读的中文错误面板。
 import * as THREE from 'three'
 import { detectWebGLSupport } from './core/Diagnostics'
 import { GameApp } from './core/GameApp'
-import { checkLocalResources } from './core/ResourceChecker'
 import { Hud } from './ui/Hud'
 
 function envLabel(): string {
@@ -16,27 +15,24 @@ function envLabel(): string {
   return `${protocol} · 桌面浏览器`
 }
 
-async function bootstrap(): Promise<void> {
+function bootstrap(): void {
   const hud = new Hud()
 
   // ---------- 1. WebGL 能力检测 ----------
   const support = detectWebGLSupport()
-  hud.set(
+  hud.setStatic(
     'webgl',
     support.webgl2 ? 'WebGL 2 可用' : support.webgl1 ? '仅 WebGL 1（不满足要求）' : '不可用',
     support.webgl2 ? 'ok' : 'fail'
   )
-  hud.set('three', 'r' + THREE.REVISION)
-  hud.set(
-    'env',
-    `${envLabel()} · dpr ${(window.devicePixelRatio || 1).toFixed(2)}`
-  )
-  hud.set('renderer', support.renderer, 'ok')
+  hud.setStatic('three', 'r' + THREE.REVISION)
+  hud.setStatic('env', `${envLabel()} · dpr ${(window.devicePixelRatio || 1).toFixed(2)}`)
+  hud.setStatic('renderer', support.renderer, 'ok')
 
   // 诊断基础数据：随运行快照一起写入 #diag-json
   const diagBase: Record<string, unknown> = {
     stage: 'bootstrap',
-    appVersion: '0.1.0',
+    appVersion: '0.2.0',
     three: THREE.REVISION,
     protocol: location.protocol,
     href: location.href,
@@ -53,7 +49,7 @@ async function bootstrap(): Promise<void> {
     return
   }
 
-  // ---------- 2. 初始化渲染器与验证场景 ----------
+  // ---------- 2. 初始化渲染器与赛车场景 ----------
   let app: GameApp
   try {
     const container = document.getElementById('game-root')
@@ -71,24 +67,15 @@ async function bootstrap(): Promise<void> {
   diagBase.ok = true
   diagBase.stage = 'running'
   hud.writeDiag(diagBase)
-
-  // ---------- 3. 本地资源读取检测（异步，不阻塞渲染） ----------
-  try {
-    const resources = await checkLocalResources(app.getRenderer())
-    diagBase.resources = resources
-    hud.set(
-      'assets',
-      resources.map((r) => `${r.label} ${r.ok ? '✓' : '✗'}`).join('  '),
-      resources.every((r) => r.ok) ? 'ok' : 'warn'
-    )
-    // 资源明细输出到控制台，并把包含明细的诊断写入隐藏节点供自动化读取
-    console.log('[diag] 本地资源检测结果', resources)
-    diagBase.ok = true
-    diagBase.stage = 'resources-checked'
-    hud.writeDiag(diagBase)
-  } catch (err) {
-    console.warn('[diag] 资源检测流程异常', err)
-  }
+  console.log('[engine] ExtremeRush 阶段 2 基础赛车原型已启动')
 }
 
-void bootstrap()
+try {
+  bootstrap()
+} catch (err) {
+  // 兜底：任何未预料的同步异常也要让用户看到原因
+  const message = err instanceof Error ? err.message : String(err)
+  const win = window as Window & { __erBootFail?: (m: string) => void }
+  if (win.__erBootFail) win.__erBootFail('运行错误：' + message)
+  console.error('[engine] 启动异常', err)
+}

@@ -10,7 +10,7 @@
     {
       "path": "pages/game/game",
       "style": {
-        "navigationBarTitleText": "3D 技术验证",
+        "navigationBarTitleText": "极速狂飙：极限赛道",
         "navigationStyle": "custom",
         "app-plus": {
           "bounce": "none",

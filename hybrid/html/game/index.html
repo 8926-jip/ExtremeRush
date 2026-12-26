@@ -6,12 +6,14 @@
   <meta name="format-detection" content="telephone=no" />
   <!-- 内联空图标，避免 WebView 请求不存在的 favicon.ico -->
   <link rel="icon" href="data:," />
-  <title>ExtremeRush · 阶段1 3D 技术验证</title>
+  <title>ExtremeRush · 极速狂飙：极限赛道</title>
   <!--
-    阶段 1 最小 3D 技术验证页面（由 game-engine 构建产物 + 本文件组成，位于 hybrid/html/game）。
-    注意：本页只加载本地相对路径资源（./assets/game.js），不依赖任何 CDN 或网络请求。
+    阶段 2 基础赛车原型页面（由 game-engine 构建产物 + 本文件组成，位于 hybrid/html/game）。
+    只加载本地相对路径脚本 ./assets/game.js，不依赖任何 CDN、网络请求或外部贴图。
+    所有 UI 按钮均为 DOM 元素，与 Three.js 画布分层：画布负责 3D，DOM 负责 HUD 与触屏输入。
   -->
   <style>
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
@@ -24,54 +26,312 @@
       -webkit-user-select: none;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
       touch-action: none;
+      overscroll-behavior: none;
     }
     #game-root { position: fixed; inset: 0; }
     #game-root canvas { display: block; width: 100%; height: 100%; }
 
-    /* 左上角诊断 HUD：所有内容不拦截触摸 */
-    #hud {
+    /* ============ 左上角状态胶囊（点击展开诊断，唯一可点击的 HUD 元素） ============ */
+    #hud-chip {
       position: fixed;
-      top: 0;
-      left: 0;
-      margin: calc(10px + env(safe-area-inset-top, 0px)) 0 0 calc(10px + env(safe-area-inset-left, 0px));
-      padding: 10px 12px;
-      max-width: 360px;
-      background: rgba(8, 14, 26, 0.62);
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(8, 14, 26, 0.58);
       border: 1px solid rgba(111, 211, 255, 0.28);
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      color: #cfe2ff;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 5;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    #hud-chip .sep { color: #56637d; }
+    #hud-chip #chip-fps { font-weight: 700; }
+    #hud-chip #chip-fps.ok { color: #58e08a; }
+    #hud-chip #chip-fps.warn { color: #ffd166; }
+    #hud-chip #chip-view { color: #ffb27a; }
+    #hud-chip #chip-cp { color: #9fd9ff; }
+
+    /* ============ 展开的诊断面板（不拦截触摸） ============ */
+    #diag-panel {
+      position: fixed;
+      top: calc(46px + env(safe-area-inset-top, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      padding: 10px 12px;
+      width: 372px;
+      max-width: 70vw;
+      background: rgba(8, 14, 26, 0.72);
+      border: 1px solid rgba(111, 211, 255, 0.26);
       border-radius: 8px;
       font-size: 12px;
       line-height: 1.55;
       pointer-events: none;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      z-index: 5;
     }
-    #hud .hud-title {
-      font-size: 13px;
+    #diag-panel.hidden { display: none; }
+    #diag-panel .hud-title {
+      font-size: 12px;
       font-weight: 700;
       color: #ff8a4c;
       letter-spacing: 0.5px;
       margin-bottom: 4px;
     }
-    #hud .hud-row { display: flex; gap: 8px; }
-    #hud .k { color: #7d8aa8; flex: 0 0 58px; }
-    #hud .v { color: #cfe2ff; flex: 1; word-break: break-all; }
-    #hud .v.ok { color: #58e08a; }
-    #hud .v.warn { color: #ffd166; }
-    #hud .v.fail { color: #ff6b6b; }
+    #diag-panel .hud-row { display: flex; gap: 8px; }
+    #diag-panel .k { color: #7d8aa8; flex: 0 0 56px; }
+    #diag-panel .v { color: #cfe2ff; flex: 1; word-break: break-all; }
+    #diag-panel .v.ok { color: #58e08a; }
+    #diag-panel .v.warn { color: #ffd166; }
+    #diag-panel .v.fail { color: #ff6b6b; }
 
-    #scene-note {
+    /* ============ 顶部进度条 ============ */
+    #progress {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-      text-align: center;
-      font-size: 11px;
-      color: rgba(160, 178, 210, 0.72);
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34%;
+      min-width: 180px;
+      height: 5px;
+      background: rgba(8, 14, 26, 0.55);
+      border-radius: 3px;
       pointer-events: none;
+      z-index: 4;
+    }
+    #progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #3ad7ff, #ff7a2f);
+      transition: width 0.2s linear;
+    }
+    #progress-text {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: rgba(220, 234, 255, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
     }
 
-    /* 启动 / 失败状态面板 */
+    /* ============ 速度表（底部居中） ============ */
+    #speedo {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 4;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+    #speed-value {
+      font-size: 62px;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 0.95;
+      letter-spacing: 1px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      min-width: 120px;
+      text-align: center;
+    }
+    .speed-unit {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: #ffb27a;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+    .speed-bar {
+      margin-top: 6px;
+      width: 210px;
+      height: 6px;
+      background: rgba(8, 14, 26, 0.55);
+      border: 1px solid rgba(140, 200, 255, 0.22);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    #speed-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3ad7ff 0%, #ffd166 62%, #ff5a2a 100%);
+    }
+
+    /* ============ 触屏按钮 ============ */
+    .pad {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      z-index: 6;
+    }
+    #pad-steer { left: calc(18px + env(safe-area-inset-left, 0px)); }
+    #pad-pedals { right: calc(18px + env(safe-area-inset-right, 0px)); }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 2px solid rgba(140, 200, 255, 0.34);
+      background: rgba(10, 18, 32, 0.42);
+      color: #e6f1ff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 26px;
+      line-height: 1;
+      padding: 0;
+      margin: 0;
+      outline: none;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: transform 0.06s ease, background 0.06s ease, border-color 0.06s ease;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+    }
+    .btn-steer { width: 94px; height: 94px; font-size: 30px; }
+    .btn-brake {
+      width: 82px;
+      height: 82px;
+      font-size: 17px;
+      border-color: rgba(255, 110, 110, 0.45);
+      background: rgba(60, 14, 16, 0.42);
+      color: #ffd2d2;
+    }
+    .btn-throttle {
+      width: 104px;
+      height: 104px;
+      font-size: 19px;
+      border-color: rgba(255, 138, 76, 0.55);
+      background: rgba(70, 30, 10, 0.42);
+      color: #ffe0cc;
+    }
+    .btn.active {
+      transform: scale(0.94);
+      background: rgba(255, 122, 47, 0.55);
+      border-color: #ffc08f;
+      color: #ffffff;
+    }
+    .btn-brake.active {
+      background: rgba(255, 70, 70, 0.62);
+      border-color: #ffb3b3;
+    }
+    .btn-throttle.active {
+      background: rgba(255, 150, 60, 0.68);
+      border-color: #ffe1c2;
+    }
+
+    /* 右上角单次动作按钮 */
+    #pad-menu {
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      right: calc(10px + env(safe-area-inset-right, 0px));
+      display: flex;
+      gap: 8px;
+      z-index: 6;
+    }
+    .btn-sm {
+      min-width: 62px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 18px;
+      border: 1px solid rgba(140, 200, 255, 0.34);
+      background: rgba(10, 18, 32, 0.55);
+      color: #dceaff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: transform 0.06s ease, background 0.06s ease;
+    }
+    .btn-sm.active {
+      transform: scale(0.94);
+      background: rgba(58, 215, 255, 0.4);
+      border-color: #9fe8ff;
+    }
+
+    /* ============ 顶部提示 ============ */
+    #toast {
+      position: fixed;
+      top: calc(44px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(8, 14, 26, 0.78);
+      border: 1px solid rgba(111, 211, 255, 0.35);
+      color: #e8f4ff;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 8;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ============ 暂停遮罩 ============ */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 8, 16, 0.68);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      z-index: 20;
+    }
+    .overlay.hidden { display: none; }
+    .overlay-card {
+      min-width: 280px;
+      padding: 22px 28px;
+      text-align: center;
+      background: rgba(12, 20, 36, 0.94);
+      border: 1px solid rgba(111, 211, 255, 0.4);
+      border-radius: 14px;
+    }
+    .overlay-card strong { display: block; font-size: 22px; color: #ff9a5a; letter-spacing: 2px; }
+    .overlay-card p { margin: 8px 0 16px; font-size: 13px; color: #9fb2cf; }
+    .btn-resume {
+      min-width: 160px;
+      height: 46px;
+      border-radius: 23px;
+      border: none;
+      background: linear-gradient(90deg, #ff7a2f, #ff9a4a);
+      color: #1a0d04;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      outline: none;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .btn-resume:active { transform: scale(0.96); }
+
+    /* ============ 启动 / 错误面板 ============ */
     .boot-status {
       position: fixed;
       left: 50%;
@@ -86,7 +346,7 @@
       font-size: 14px;
       line-height: 1.6;
       color: #cfe2ff;
-      z-index: 10;
+      z-index: 30;
     }
     .boot-status.hidden { display: none; }
     .boot-status.error {
@@ -96,23 +356,83 @@
     }
     .boot-status.error strong { color: #ff6b6b; font-size: 16px; }
     .boot-status.error .boot-detail { display: block; margin-top: 6px; color: #ffb3b3; word-break: break-all; }
+
+    /* 窄屏（竖屏误入）时缩小按钮，避免按钮互相重叠 */
+    @media (max-width: 720px) {
+      .btn-steer { width: 74px; height: 74px; }
+      .btn-brake { width: 66px; height: 66px; }
+      .btn-throttle { width: 84px; height: 84px; }
+      #speed-value { font-size: 44px; }
+      .speed-bar { width: 140px; }
+      .btn-sm { min-width: 52px; height: 32px; font-size: 12px; padding: 0 8px; }
+    }
   </style>
 </head>
 <body>
   <div id="game-root"></div>
 
-  <div id="hud" aria-live="polite">
-    <div class="hud-title">ExtremeRush · 阶段 1 技术验证</div>
+  <!-- 顶部状态胶囊：点击展开 / 收起诊断面板 -->
+  <div id="hud-chip" role="button" aria-label="诊断信息">
+    <span id="chip-fps">-- FPS</span>
+    <span class="sep">·</span>
+    <span id="chip-view">追尾</span>
+    <span class="sep">·</span>
+    <span id="chip-cp">检查点 0/4</span>
+  </div>
+
+  <div id="diag-panel" class="hidden">
+    <div class="hud-title">ExtremeRush · 阶段 2 基础赛车原型</div>
     <div class="hud-row"><span class="k">WebGL</span><span class="v" id="hud-webgl">检测中…</span></div>
     <div class="hud-row"><span class="k">渲染器</span><span class="v" id="hud-renderer">-</span></div>
     <div class="hud-row"><span class="k">Three.js</span><span class="v" id="hud-three">-</span></div>
-    <div class="hud-row"><span class="k">FPS</span><span class="v" id="hud-fps">-</span></div>
-    <div class="hud-row"><span class="k">资源</span><span class="v" id="hud-assets">检测中…</span></div>
+    <div class="hud-row"><span class="k">帧率</span><span class="v" id="hud-fps">-</span></div>
     <div class="hud-row"><span class="k">画面</span><span class="v" id="hud-size">-</span></div>
+    <div class="hud-row"><span class="k">车辆</span><span class="v" id="hud-vehicle">-</span></div>
     <div class="hud-row"><span class="k">环境</span><span class="v" id="hud-env">-</span></div>
   </div>
 
-  <div id="scene-note">技术验证场景：旋转测试立方体仅用于验证 Three.js 渲染管线，不是最终游戏内容</div>
+  <!-- 顶部进度条 -->
+  <div id="progress">
+    <div id="progress-fill"></div>
+    <span id="progress-text">0%</span>
+  </div>
+
+  <!-- 速度表 -->
+  <div id="speedo">
+    <div id="speed-value">0</div>
+    <div class="speed-unit">KM/H</div>
+    <div class="speed-bar"><div id="speed-fill"></div></div>
+  </div>
+
+  <!-- 触屏按钮：左下转向 -->
+  <div id="pad-steer" class="pad">
+    <button type="button" class="btn btn-steer" data-hold="left" aria-label="左转">◀</button>
+    <button type="button" class="btn btn-steer" data-hold="right" aria-label="右转">▶</button>
+  </div>
+
+  <!-- 触屏按钮：右下刹车 / 油门 -->
+  <div id="pad-pedals" class="pad">
+    <button type="button" class="btn btn-brake" data-hold="brake" aria-label="刹车">刹车</button>
+    <button type="button" class="btn btn-throttle" data-hold="throttle" aria-label="油门">油门</button>
+  </div>
+
+  <!-- 触屏按钮：右上单次动作 -->
+  <div id="pad-menu">
+    <button type="button" class="btn-sm" data-edge="camera">视角</button>
+    <button type="button" class="btn-sm" data-edge="reset">重置</button>
+    <button type="button" class="btn-sm" data-edge="pause">暂停</button>
+  </div>
+
+  <div id="toast" aria-live="polite"></div>
+
+  <!-- 暂停遮罩 -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="overlay-card">
+      <strong>已暂停</strong>
+      <p>点击「继续游戏」或按 ESC 返回赛道</p>
+      <button type="button" id="btn-resume" class="btn-resume">继续游戏</button>
+    </div>
+  </div>
 
   <div id="boot-status" class="boot-status">正在加载 3D 引擎…</div>
   <pre id="diag-json" hidden></pre>

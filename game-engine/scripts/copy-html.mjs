@@ -1,5 +1,6 @@
-// 构建收尾脚本：把 public 下的静态页面与本地测试资源复制到 hybrid/html/game
-// （lib 模式 + publicDir:false 时 Vite 不会自动处理 HTML 与静态资源）
+// 构建收尾脚本：把 public/index.html 复制到 hybrid/html/game
+// （lib 模式 + publicDir:false 时 Vite 不会自动处理 HTML 与静态资源；
+//   阶段 2 起所有贴图由 Canvas 运行时生成，不再需要复制 textures/ 与 data/ 目录）
 import { cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,17 +15,11 @@ if (!existsSync(resolve(outDir, 'assets/game.js'))) {
 }
 
 mkdirSync(outDir, { recursive: true })
-
-// 1) 复制 index.html
 cpSync(resolve(publicDir, 'index.html'), resolve(outDir, 'index.html'))
 
-// 2) 复制其余静态资源（data/、textures/ 等），保持相对目录结构
-for (const entry of ['data', 'textures']) {
-  const src = resolve(publicDir, entry)
-  if (!existsSync(src)) continue
-  const dest = resolve(outDir, entry)
-  rmSync(dest, { recursive: true, force: true })
-  cpSync(src, dest, { recursive: true })
+// 清理阶段 1 遗留的验证资源目录（如果存在）
+for (const legacy of ['data', 'textures']) {
+  rmSync(resolve(outDir, legacy), { recursive: true, force: true })
 }
 
 const size = statSync(resolve(outDir, 'assets/game.js')).size

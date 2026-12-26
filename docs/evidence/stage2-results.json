@@ -1,0 +1,194 @@
+[
+  {
+    "id": "T01",
+    "name": "页面启动 + 引擎初始化",
+    "pass": true,
+    "detail": "ready=true stage=running webgl2=true renderer=ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  {
+    "id": "T02",
+    "name": "首帧渲染：FPS / draw calls / 三角形",
+    "pass": true,
+    "detail": "fps=46 worst=16.7ms calls=47 tris=10354 canvas=1262x624"
+  },
+  {
+    "id": "T03",
+    "name": "初始状态：追尾视角 / 起点 / 静止",
+    "pass": true,
+    "detail": "{\"x\":0,\"y\":0,\"z\":0,\"heading\":0,\"speedKmh\":0,\"steerAngle\":0,\"yawRate\":0,\"grounded\":true,\"wallContact\":false,\"braking\":false}"
+  },
+  {
+    "id": "T04",
+    "name": "键盘 W 加速（持续按住）",
+    "pass": true,
+    "detail": "speed=77km/h z=-20.26 x=0 heading=0 input={\"throttle\":1,\"brake\":0,\"left\":0,\"right\":0}"
+  },
+  {
+    "id": "T05",
+    "name": "松开油门后滑行减速 + 输入已释放",
+    "pass": true,
+    "detail": "speed 77 -> 61km/h held={\"throttle\":0,\"brake\":0,\"left\":0,\"right\":0}"
+  },
+  {
+    "id": "T06",
+    "name": "W + A 左转（车头左偏、位置向左）",
+    "pass": true,
+    "detail": "heading=1.049 x=-5.63 z=-7.57 speed=56"
+  },
+  {
+    "id": "T07",
+    "name": "键盘 S 刹车至停止（刹车灯标志 + 速度归零）",
+    "pass": true,
+    "detail": "brakingFlag=true speed 87->0km/h"
+  },
+  {
+    "id": "T08",
+    "name": "C 切换第一人称驾驶舱（车辆未重置）",
+    "pass": true,
+    "detail": "camera chase->cockpit, z -9.13->-18.42 (Δ9.3m), speed=74"
+  },
+  {
+    "id": "T09",
+    "name": "C 切回第三人称追尾",
+    "pass": true,
+    "detail": "camera=chase z=-38.27"
+  },
+  {
+    "id": "T10",
+    "name": "触屏按钮布局（横屏 1280×720 可见且不重叠）",
+    "pass": true,
+    "detail": "throttle={\"x\":1192,\"y\":556,\"w\":104,\"h\":104} left={\"x\":65,\"y\":561,\"w\":94,\"h\":94} brake={\"x\":1085,\"y\":567,\"w\":82,\"h\":82}"
+  },
+  {
+    "id": "T11",
+    "name": "触屏按住油门（持续加速 + 按下态）",
+    "pass": true,
+    "detail": "speed=65 held={\"throttle\":1,\"brake\":0,\"left\":0,\"right\":0} active=true"
+  },
+  {
+    "id": "T12",
+    "name": "触屏松开油门立即停止输入",
+    "pass": true,
+    "detail": "held={\"throttle\":0,\"brake\":0,\"left\":0,\"right\":0} active=false speed 65->63"
+  },
+  {
+    "id": "T13",
+    "name": "多点触控：同时按住油门 + 左转",
+    "pass": true,
+    "detail": "speed=59 heading=1.063 x=-6.26 held={\"throttle\":1,\"brake\":0,\"left\":1,\"right\":0}"
+  },
+  {
+    "id": "T14",
+    "name": "多点触控全部松开后无残留输入/无按钮卡住",
+    "pass": true,
+    "detail": "held={\"throttle\":0,\"brake\":0,\"left\":0,\"right\":0} activeBtns=0"
+  },
+  {
+    "id": "T15",
+    "name": "页面失焦：持续输入立即清空并按滑行减速",
+    "pass": true,
+    "detail": "before=40 afterBlur=42 later=29 held={\"throttle\":0,\"brake\":0,\"left\":0,\"right\":0} active=0"
+  },
+  {
+    "id": "T16",
+    "name": "键盘按住时失焦：同样清空油门输入",
+    "pass": true,
+    "detail": "held={\"throttle\":0,\"brake\":0,\"left\":0,\"right\":0} speed=29"
+  },
+  {
+    "id": "T17",
+    "name": "ESC 暂停：遮罩显示且物理/时间冻结",
+    "pass": true,
+    "detail": "overlay=true snapshot1={\"t\":23.6,\"z\":-3.65,\"s\":36,\"paused\":true} snapshot2={\"t\":23.6,\"z\":-3.65,\"s\":36}"
+  },
+  {
+    "id": "T18",
+    "name": "点击「继续游戏」恢复（物理继续推进）",
+    "pass": true,
+    "detail": "overlayHidden=true paused=false speed 36->27"
+  },
+  {
+    "id": "T19",
+    "name": "触屏「暂停」按钮生效",
+    "pass": true,
+    "detail": "paused=true overlay=true"
+  },
+  {
+    "id": "T20",
+    "name": "触屏「继续游戏」按钮恢复",
+    "pass": true,
+    "detail": "paused=false"
+  },
+  {
+    "id": "T21",
+    "name": "触屏「重置」按钮：回到检查点、速度清零",
+    "pass": true,
+    "detail": "before z=-6.32 after z=0 speed=0 resets=10"
+  },
+  {
+    "id": "T22",
+    "name": "触屏「视角」按钮切换驾驶舱",
+    "pass": true,
+    "detail": "camera=cockpit"
+  },
+  {
+    "id": "T23",
+    "name": "HUD 速度数字与物理速度一致",
+    "pass": true,
+    "detail": "hud=57 diag=57 paused=true"
+  },
+  {
+    "id": "T24",
+    "name": "诊断面板点击展开/收起",
+    "pass": true,
+    "detail": "opened=true closed=true"
+  },
+  {
+    "id": "T25",
+    "name": "护栏碰撞：车辆被限制在赛道内（不穿墙）",
+    "pass": true,
+    "detail": "x=6.55 y=0 z=-8.42 wallContact=true"
+  },
+  {
+    "id": "T26",
+    "name": "主页面无控制台错误 / 未捕获异常",
+    "pass": true,
+    "detail": "none"
+  },
+  {
+    "id": "T27",
+    "name": "?spawn=final：从最后检查点出发",
+    "pass": true,
+    "detail": "z=-780 cp=4"
+  },
+  {
+    "id": "T28",
+    "name": "冲过终点线（finished=true）",
+    "pass": true,
+    "detail": "finishSeenAt4.2s=true finished=true z=-802.06 progress=85.5%"
+  },
+  {
+    "id": "T29",
+    "name": "冲出赛道尽头 → 跌落检测 → 重置到检查点（falls+1）",
+    "pass": true,
+    "detail": "falls=1 z=-802.06 speed=2 resets=1"
+  },
+  {
+    "id": "T30",
+    "name": "终点/跌落页面无控制台错误",
+    "pass": true,
+    "detail": "none"
+  },
+  {
+    "id": "T31",
+    "name": "file:// 本地加载：启动 + 渲染 + 键盘可驾驶",
+    "pass": true,
+    "detail": "ready=true fps=56 protocol=file: speed=35"
+  },
+  {
+    "id": "T32",
+    "name": "file:// 页面无控制台错误",
+    "pass": true,
+    "detail": "none"
+  }
+]

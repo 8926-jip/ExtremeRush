@@ -1,25 +1,25 @@
 <template>
   <view class="page">
     <view class="hero">
-      <view class="badge">阶段 1 · 最小 3D 技术验证</view>
+      <view class="badge">阶段 2 · 基础赛车原型</view>
       <text class="title">极速狂飙：极限赛道</text>
       <text class="subtitle">EXTREME RUSH · 3D RACING</text>
 
       <view class="actions">
         <button class="btn primary" hover-class="btn-hover" @click="openGame">
-          进入 3D 技术验证
+          开始驾驶
         </button>
       </view>
 
       <text class="hint">
-        验证项：本地 WebView 加载 / Three.js 初始化 / WebGL 2 / FPS / 本地资源读取
+        原型内容：高架直道 / 加速·刹车·转向 / 第三人称与驾驶舱视角 / 触屏操控（横屏游玩）
       </text>
     </view>
   </view>
 </template>
 
 <script>
-// 首页：当前仅作为技术验证入口；阶段 3 会替换为完整的游戏主菜单与关卡入口
+// 首页：当前作为阶段 2 赛车原型入口；阶段 3 会替换为完整的游戏主菜单与关卡入口
 export default {
   methods: {
     openGame() {
