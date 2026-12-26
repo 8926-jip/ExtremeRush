@@ -4,7 +4,7 @@
       <view class="brand">
         <text class="kicker">EXTREME RUSH · 3D 闯关赛车</text>
         <text class="title">极速狂飙：极限赛道</text>
-        <text class="ver">阶段 5 · 车库成长与闯关</text>
+        <text class="ver">阶段 6 · 视觉与音效完善</text>
       </view>
 
       <view class="wallet">
@@ -35,7 +35,7 @@
 </template>
 
 <script>
-// 主菜单（阶段 5）：入口为关卡选择、车库改装与设置；金币 / 当前赛车 / 最佳成绩在 onShow 时从本地进度刷新
+// 主菜单（阶段 6）：入口为关卡选择、车库改装与设置；金币 / 当前赛车 / 最佳成绩在 onShow 时从本地进度刷新
 import { loadProgress, carById } from '../../common/progress.js'
 const BEST_KEY = 'er_best_coast-straight'
 
@@ -255,4 +255,21 @@ export default {
   color: #6b7894;
   line-height: 1.6;
 }
+
+/* 阶段 6：主菜单入场与按钮动效 */
+@keyframes er-fade-down { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes er-rise { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes er-glow { 0%, 100% { box-shadow: 0 8px 24px rgba(255, 45, 85, 0.3); } 50% { box-shadow: 0 10px 34px rgba(255, 110, 60, 0.55); } }
+.brand { animation: er-fade-down 0.45s ease-out both; }
+.wallet { animation: er-rise 0.45s 0.08s ease-out both; }
+.menu .btn { animation: er-rise 0.42s ease-out both; transition: transform 0.08s ease, filter 0.12s ease; }
+.menu .btn:nth-child(1) { animation-delay: 0.14s; }
+.menu .btn:nth-child(2) { animation-delay: 0.2s; }
+.menu .btn:nth-child(3) { animation-delay: 0.26s; }
+.record { animation: er-rise 0.45s 0.3s ease-out both; }
+.hint { animation: er-rise 0.45s 0.36s ease-out both; }
+.btn.primary { animation: er-rise 0.42s 0.14s ease-out both, er-glow 2.4s 0.7s ease-in-out infinite; }
+.btn-hover { opacity: 0.86; transform: scale(0.97); }
+.title { background: linear-gradient(90deg, #f4f8ff 0%, #ffe2c8 45%, #9fe0ff 100%); -webkit-background-clip: text; background-clip: text; }
+
 </style>

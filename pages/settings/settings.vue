@@ -232,4 +232,13 @@ export default {
   font-size: 12px;
   color: #6b7894;
 }
+
+/* 阶段 6：设置项入场与分段按钮过渡 */
+@keyframes er-set-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.panel { animation: er-set-in 0.36s ease-out both; }
+.row { transition: background 0.15s ease; }
+.seg-item { transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease; }
+.seg-hover { transform: scale(0.95); }
+.tip { animation: er-set-in 0.36s 0.12s ease-out both; }
+
 </style>

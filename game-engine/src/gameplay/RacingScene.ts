@@ -18,6 +18,7 @@ import { getTrackSpec } from '../track/levelSpecs'
 import { Track } from '../track/Track'
 import type { LevelKind, TrackSpec } from '../track/TrackModel'
 import { CarModel } from '../vehicle/CarModel'
+import { SceneFx, type FxQuality } from '../fx/Effects'
 import { DEFAULT_SPEC, VehiclePhysics, type VehicleSpec } from '../vehicle/VehiclePhysics'
 import { rankForTime, type LevelConfig, type Rank } from './Levels'
 
@@ -176,6 +177,8 @@ export interface RacingSnapshot {
   finishS: number
   /** 本局车辆极速（km/h，随车辆 / 升级变化） */
   maxSpeedKmh: number
+  /** 阶段 6：特效统计（活跃粒子数 / 速度线段数 / 速度线透明度） */
+  fx: { particles: number; lines: number; lineOpacity: number }
 }
 
 export interface RacingSceneOptions {
@@ -188,6 +191,8 @@ export interface RacingSceneOptions {
   onEvent?: (message: string) => void
   /** 倒计时回调：3/2/1 为准备，0 表示「GO!」进入比赛 */
   onCountdown?: (n: number) => void
+  /** 阶段 6：特效粒子密度档位（与画质设置一致） */
+  fxQuality?: FxQuality
   /** 结算回调：冲线成功或判负时触发一次 */
   onFinish?: (result: RaceResult) => void
   /** 本局车辆参数（阶段 5：按车库所选车辆与升级计算；缺省为 DEFAULT_SPEC） */
@@ -212,6 +217,7 @@ export class RacingScene {
   private readonly car: CarModel
   private readonly physics: VehiclePhysics
   private readonly camSystem: CameraSystem
+  private readonly fx: SceneFx
   private readonly skyTexture: THREE.Texture
   private readonly envRT: THREE.WebGLRenderTarget
   private readonly sun: THREE.DirectionalLight
@@ -232,6 +238,9 @@ export class RacingScene {
   private coins = 0
   private hazardCooldown = 0
   private wallTouchPrev = false
+  private prevGrounded = true
+  private smokeAcc = 0
+  private sparkAcc = 0
   /** 是否正顶住前车（车流阻挡的接触沿：仅用于首次接触提示 / 音效） */
   private trafficTouch = false
 
@@ -323,6 +332,12 @@ export class RacingScene {
     this.camera = this.camSystem.camera
     this.camSystem.snapChase(this.physics.state)
 
+    // ---------- 阶段 6：速度线 + 粒子特效（漂移烟雾 / 碰撞火花 / 金币闪光） ----------
+    // 速度线挂在相机下，需要把相机加入场景图才会被渲染
+    scene.add(this.camera)
+    this.fx = new SceneFx(this.camera, options.fxQuality ?? 'high')
+    for (const g of this.fx.groups) scene.add(g)
+
     // ---------- 输入动作 ----------
     this.unsubscribe.push(
       this.input.onEdge('camera', () => {
@@ -343,8 +358,9 @@ export class RacingScene {
   // ---------------- 对外接口 ----------------
 
   /** 容器尺寸变化时更新相机投影 */
-  resize(width: number, height: number): void {
+  resize(width: number, height: number, pixelHeight?: number): void {
     this.camSystem.resize(width, height)
+    if (pixelHeight && pixelHeight > 0) this.fx.setPixelHeight(pixelHeight)
   }
 
   getPhase(): RacePhase {
@@ -377,6 +393,11 @@ export class RacingScene {
     this.failReason = null
     this.wallTouchPrev = false
     this.trafficTouch = false
+    this.prevGrounded = true
+    this.smokeAcc = 0
+    this.sparkAcc = 0
+    this.fx.reset()
+    this.sfx?.setDrift(false)
     this.simTime = 0
     this.track.resetCheckpoints()
     this.track.entities.reset()
@@ -396,6 +417,9 @@ export class RacingScene {
     const s = this.checkpointPassed > 0 ? cps[this.checkpointPassed - 1] : this.spec.spawnS
     this.placeVehicleAt(s)
     this.trafficTouch = false
+    this.prevGrounded = true
+    this.fx.reset()
+    this.sfx?.setDrift(false)
     this.resets++
     // 追尾视角需要立即对齐到新位置，避免从远端缓慢飞回
     if (this.camSystem.getMode() === 'chase') this.camSystem.snapChase(this.physics.state)
@@ -408,6 +432,7 @@ export class RacingScene {
     this.placeVehicleAt(clampedS, d)
     this.physics.state.speed = Math.max(0, Math.min(this.physics.spec.maxSpeed, speedKmh / 3.6))
     this.camSystem.snapChase(this.physics.state)
+    this.fx.reset()
   }
 
   /** 调试 / 测试：按当前状态直接结算（用于快速验证结算面板） */
@@ -454,6 +479,7 @@ export class RacingScene {
         this.splits = []
         this.onCountdown(0)
         this.sfx?.countdown(0)
+        this.sfx?.setMusic(true)
       } else {
         const shown = Math.ceil(this.countdownRemaining)
         if (shown !== this.countdownShown) {
@@ -463,7 +489,8 @@ export class RacingScene {
         }
       }
       this.track.updateDynamic(this.simTime)
-      this.car.update(state, dt)
+      this.car.update(state, dt, false)
+      this.fx.update(dt, { speedRatio: 0, drifting: false, racing: false })
       this.camSystem.update(dt, state, this.car, 0, elapsed)
       this.updateSun(state)
       return
@@ -471,7 +498,8 @@ export class RacingScene {
 
     // ---------- 阶段 2：已结算 / 已判负（兜底：不推进物理与动态实体） ----------
     if (this.phase !== 'racing') {
-      this.car.update(state, dt)
+      this.car.update(state, dt, false)
+      this.fx.update(dt, { speedRatio: 0, drifting: false, racing: false })
       this.camSystem.update(dt, state, this.car, 0, elapsed)
       this.updateSun(state)
       return
@@ -487,8 +515,25 @@ export class RacingScene {
     // 车流阻挡（顶住前车 / 被前车顶住）：接触期间把车辆压在前车保险杠后，速度被限制为前车速度，不能穿过
     this.resolveTraffic(prevS)
 
-    // 撞墙音效：墙接触上升沿触发一次
-    if (state.wallContact && !this.wallTouchPrev) this.sfx?.hit()
+    // 撞墙音效 + 火花：墙接触上升沿触发一次撞击与火花，持续擦墙期间按频率迸发小火花
+    if (state.wallContact) {
+      const side = state.d >= 0 ? 1 : -1
+      const rx = Math.cos(state.heading)
+      const rz = -Math.sin(state.heading)
+      const wx = state.x + rx * 0.96 * side
+      const wz = state.z + rz * 0.96 * side
+      if (!this.wallTouchPrev) {
+        this.sfx?.hit()
+        this.fx.emitSparks(wx, state.y + 0.42, wz, 16, [1, 0.76, 0.36])
+      }
+      this.sparkAcc += dt * 34
+      while (this.sparkAcc >= 1) {
+        this.sparkAcc -= 1
+        this.fx.emitSparks(wx, state.y + 0.38, wz, 1, [1, 0.7, 0.3])
+      }
+    } else {
+      this.sparkAcc = 0
+    }
     this.wallTouchPrev = state.wallContact
 
     // 检查点推进 + 分段计时（需着地：跳跃中的检查点落地后才算通过，即「落地检查点」）
@@ -507,6 +552,9 @@ export class RacingScene {
     if (got > 0) {
       this.coins += got
       this.sfx?.coin()
+      for (const p of this.track.entities.drainPickups()) {
+        this.fx.emitCoinBurst(p.x, p.y + 0.1, p.z)
+      }
     }
 
     // 障碍 / 车流碰撞（统一冷却，避免同一瞬间被连续多次判定）
@@ -529,8 +577,31 @@ export class RacingScene {
 
     // 动态实体视觉与车辆外观、摄像机
     this.track.updateDynamic(this.simTime)
-    this.car.update(state, dt)
-    const speedRatio = Math.min(1, state.speed / this.physics.spec.maxSpeed)
+    const holdThrottle = hold.throttle
+    this.car.update(state, dt, holdThrottle)
+    const speedRatio = Math.min(1, Math.max(0, state.speed) / this.physics.spec.maxSpeed)
+    const drifting = state.drifting && state.grounded
+
+    // ---------- 阶段 6：漂移烟雾 / 胎噪、落地扬尘、速度线 ----------
+    this.sfx?.setDrift(drifting, speedRatio)
+    if (drifting && state.speed > 6) {
+      this.smokeAcc += dt * 46
+      while (this.smokeAcc >= 1) {
+        this.smokeAcc -= 1
+        const left = Math.random() < 0.5
+        const w = this.wheelWorld(left ? -0.82 : 0.82, 1.3)
+        this.fx.emitSmoke(w.x, w.y + 0.1, w.z, 1)
+      }
+    } else {
+      this.smokeAcc = 0
+    }
+    if (state.grounded && !this.prevGrounded) {
+      // 落地扬尘（含跳台落地）
+      this.fx.emitDust(state.x, state.y, state.z, 8)
+    }
+    this.prevGrounded = state.grounded
+    this.fx.update(dt, { speedRatio, drifting, racing: true })
+
     this.camSystem.update(dt, state, this.car, speedRatio, elapsed)
     this.updateSun(state)
   }
@@ -622,8 +693,26 @@ export class RacingScene {
       kind: this.spec.kind,
       trackLength: Math.round(this.track.model.totalLength),
       finishS: this.spec.finishS,
-      maxSpeedKmh: Math.round(this.physics.spec.maxSpeed * 3.6)
+      maxSpeedKmh: Math.round(this.physics.spec.maxSpeed * 3.6),
+      fx: this.fx.getCounts()
     }
+  }
+
+  /** 阶段 6：HUD 速度氛围（速度比 0..1 与是否漂移），每帧轻量读取 */
+  getSpeedRatio(): number {
+    return Math.min(1, Math.max(0, Math.abs(this.physics.state.speed) / this.physics.spec.maxSpeed))
+  }
+
+  isDrifting(): boolean {
+    return this.phase === 'racing' && this.physics.state.drifting && this.physics.state.grounded
+  }
+
+  /** 车体局部坐标 → 世界坐标（用于在车轮位置生成烟雾） */
+  private wheelWorld(lx: number, lz: number): { x: number; y: number; z: number } {
+    const s = this.physics.state
+    const c = Math.cos(s.heading)
+    const sn = Math.sin(s.heading)
+    return { x: s.x + lx * c + lz * sn, y: s.y, z: s.z - lx * sn + lz * c }
   }
 
   dispose(): void {
@@ -631,6 +720,8 @@ export class RacingScene {
     this.disposed = true
     for (const off of this.unsubscribe) off()
     this.unsubscribe.length = 0
+    this.fx.dispose()
+    this.scene.remove(this.camera)
     this.car.dispose()
     this.track.dispose()
     this.skyTexture.dispose()
@@ -651,6 +742,8 @@ export class RacingScene {
   }
 
   private beginCountdown(): void {
+    this.sfx?.setMusic(false)
+    this.sfx?.setDrift(false)
     this.phase = 'countdown'
     this.countdownRemaining = COUNTDOWN_SECONDS
     this.countdownShown = COUNTDOWN_SECONDS
@@ -684,6 +777,8 @@ export class RacingScene {
       coins: this.coins,
       coinTotal: this.track.entities.coinTotal
     }
+    this.sfx?.setMusic(false)
+    this.sfx?.setDrift(false)
     this.sfx?.finish()
     this.onFinish(result)
   }
@@ -703,6 +798,8 @@ export class RacingScene {
       coins: this.coins,
       coinTotal: this.track.entities.coinTotal
     }
+    this.sfx?.setMusic(false)
+    this.sfx?.setDrift(false)
     this.sfx?.fail()
     this.onFinish(result)
   }
@@ -746,7 +843,14 @@ export class RacingScene {
     }
     if (!this.trafficTouch) {
       this.trafficTouch = true
-      this.sfx?.hit()
+      this.sfx?.impact(0.55)
+      const rx = Math.cos(state.heading)
+      const rz = -Math.sin(state.heading)
+      const fx2 = -Math.sin(state.heading)
+      const fz2 = -Math.cos(state.heading)
+      this.fx.emitSparks(state.x + fx2 * 1.5, state.y + 0.5, state.z + fz2 * 1.5, 12, [1, 0.78, 0.4], -fx2, -fz2)
+      void rx
+      void rz
       this.onEvent('顶住前车！变道超车')
     }
   }
@@ -770,7 +874,9 @@ export class RacingScene {
           (fz * hit.pushS + rz * hit.pushD) * KNOCK
         )
         state.speed *= 0.85
-        this.sfx?.hit()
+        this.sfx?.hammer()
+        this.fx.emitSparks(state.x, state.y + 0.55, state.z, 30, [1, 0.68, 0.26], rx * Math.sign(hit.pushD || 1), rz * Math.sign(hit.pushD || 1))
+        this.fx.emitDust(state.x, state.y, state.z, 7)
         this.onEvent('被旋转巨锤击飞！')
         this.hazardCooldown = 1.1
         return
@@ -782,8 +888,9 @@ export class RacingScene {
       const hit = entities.sliderHit(state, this.simTime)
       if (hit) {
         const backS = Math.max(this.spec.spawnS, state.s - 2.0)
+        this.fx.emitSparks(state.x, state.y + 0.5, state.z, 16, [1, 0.74, 0.32])
         this.repositionAt(backS, state.d, 0.35)
-        this.sfx?.hit()
+        this.sfx?.impact(0.85)
         this.onEvent('撞上移动挡板，被顶回！')
         this.hazardCooldown = 0.9
         return
@@ -795,7 +902,9 @@ export class RacingScene {
       const hit = entities.barrelHit(state)
       if (hit >= 0) {
         state.speed *= 0.55
-        this.sfx?.hit()
+        this.sfx?.impact(0.7)
+        this.fx.emitSparks(state.x, state.y + 0.45, state.z, 14, [1, 0.6, 0.25])
+        this.fx.emitDust(state.x, state.y, state.z, 5)
         this.onEvent('撞到路障桶，减速！')
         this.hazardCooldown = 0.6
         return

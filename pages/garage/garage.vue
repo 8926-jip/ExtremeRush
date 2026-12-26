@@ -91,7 +91,7 @@
 </template>
 
 <script>
-// 车库页（阶段 5）：车辆购买 / 选择出战 + 四项升级（引擎 / 极速 / 操控 / 制动），全部读写 uni storage 的 er_progress
+// 车库页（阶段 6 视觉）：车辆购买 / 选择出战 + 四项升级（引擎 / 极速 / 操控 / 制动），全部读写 uni storage 的 er_progress；卡片与按钮入场动效
 import {
   CARS,
   UPGRADES,
@@ -507,4 +507,17 @@ export default {
   line-height: 1.6;
   color: #6b7894;
 }
+
+/* 阶段 6：车库卡片入场 / 按压 / 色块高光 */
+@keyframes er-garage-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.car-card { animation: er-garage-in 0.4s ease-out both; transition: transform 0.1s ease; }
+.car-card:nth-child(2) { animation-delay: 0.07s; }
+.car-card:nth-child(3) { animation-delay: 0.14s; }
+.car-card.current { box-shadow: 0 0 0 1px rgba(255, 154, 74, 0.55), 0 8px 26px rgba(255, 110, 40, 0.18); }
+.upg-row { animation: er-garage-in 0.4s 0.18s ease-out both; }
+.swatch { position: relative; overflow: hidden; }
+.swatch::after { content: ''; position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 42%); }
+.btn-small { transition: transform 0.08s ease, filter 0.12s ease; }
+.btn-small:active { transform: scale(0.95); }
+
 </style>

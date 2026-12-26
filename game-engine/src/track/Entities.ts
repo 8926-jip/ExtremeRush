@@ -86,6 +86,8 @@ export class TrackEntities {
   private readonly traffic: TrafficRuntime[] = []
   private trafficMesh: THREE.InstancedMesh | null = null
   private readonly trafficSpan: number
+  /** 阶段 6：本帧拾取的金币世界坐标队列（供特效生成金币闪光，不影响任何判定） */
+  private readonly pickups: Array<{ x: number; y: number; z: number }> = []
 
   private readonly dummy = new THREE.Object3D()
 
@@ -129,7 +131,16 @@ export class TrackEntities {
   reset(): void {
     for (const c of this.coins) c.collected = false
     this.collected = 0
+    this.pickups.length = 0
     this.updateDynamic(0)
+  }
+
+  /** 取走并清空自上次调用以来拾取的金币坐标（特效 / 音效使用；不影响金币计数） */
+  drainPickups(): Array<{ x: number; y: number; z: number }> {
+    if (this.pickups.length === 0) return []
+    const out = this.pickups.slice()
+    this.pickups.length = 0
+    return out
   }
 
   // ---------------- 视觉动画（时间驱动） ----------------
@@ -214,6 +225,7 @@ export class TrackEntities {
         c.collected = true
         this.collected++
         got++
+        this.pickups.push({ x: c.x, y: c.y, z: c.z })
       }
     }
     return got

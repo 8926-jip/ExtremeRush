@@ -6,7 +6,7 @@ import type { RacePhase } from '../gameplay/RacingScene'
 
 export type HudState = 'ok' | 'warn' | 'fail' | undefined
 export type StaticHudKey = 'webgl' | 'renderer' | 'three' | 'env' | 'settings' | 'car' | 'host'
-export type RunHudKey = 'fps' | 'size' | 'vehicle'
+export type RunHudKey = 'fps' | 'size' | 'vehicle' | 'fx'
 
 export interface RunHudData {
   fps: number
@@ -24,6 +24,8 @@ export interface RunHudData {
   progressPercent: number
   phase: RacePhase
   vehicleText: string
+  /** 阶段 6：特效与音景摘要（诊断面板「特效」行） */
+  fxText: string
 }
 
 /** 结算界面展示数据（由 GameApp 在 onFinish 时组装） */
@@ -71,8 +73,14 @@ export class Hud {
   private readonly pauseEl: HTMLElement | null
   private readonly pauseInfoEl: HTMLElement | null
   private readonly resultEl: HTMLElement | null
+  private readonly vignetteEl: HTMLElement | null
+  private readonly speedoEl: HTMLElement | null
 
   private lastSpeedShown = -1
+  private lastVignette = -1
+  private lastDriftVisual = false
+  private lastCoinCollected = -1
+  private coinBumpTimer = 0
   private lastTimerBucket = -1
   private lastCoinText = ''
   private toastTimer = 0
@@ -85,7 +93,7 @@ export class Hud {
       const el = byId('hud-' + key)
       if (el) this.staticNodes.set(key, el)
     }
-    for (const key of ['fps', 'size', 'vehicle'] as RunHudKey[]) {
+    for (const key of ['fps', 'size', 'vehicle', 'fx'] as RunHudKey[]) {
       const el = byId('hud-' + key)
       if (el) this.runNodes.set(key, el)
     }
@@ -108,6 +116,8 @@ export class Hud {
     this.pauseEl = byId('pause-overlay')
     this.pauseInfoEl = byId('pause-info')
     this.resultEl = byId('result-overlay')
+    this.vignetteEl = byId('fx-vignette')
+    this.speedoEl = byId('speedo')
 
     // 点击左上角状态胶囊：展开/收起诊断面板（仅此元素拦截触摸，其余 HUD 不拦截）
     this.chipEl?.addEventListener('click', (e) => {
@@ -156,21 +166,41 @@ export class Hud {
     }
     const vehEl = this.runNodes.get('vehicle')
     if (vehEl) vehEl.textContent = data.vehicleText
+    const fxEl = this.runNodes.get('fx')
+    if (fxEl) fxEl.textContent = data.fxText
 
     if (this.progressFillEl) this.progressFillEl.style.width = data.progressPercent + '%'
     if (this.progressTextEl) this.progressTextEl.textContent = Math.round(data.progressPercent) + '%'
   }
 
-  /** 实时速度表：仅当整数 km/h 变化时才写 DOM，避免每帧无谓重排 */
-  updateSpeed(speedKmh: number, maxSpeedKmh: number): void {
+  /** 实时速度表：仅当整数 km/h 变化时才写 DOM，避免每帧无谓重排；
+   *  同时驱动速度氛围（高速暗角随速度加深、漂移时橙色染色），每帧只改一次 CSS 变量。 */
+  updateSpeed(speedKmh: number, maxSpeedKmh: number, speedRatio?: number, drifting = false): void {
     const shown = Math.round(speedKmh)
     if (shown !== this.lastSpeedShown) {
       this.lastSpeedShown = shown
       if (this.speedValueEl) this.speedValueEl.textContent = String(shown)
     }
+    const ratio = speedRatio !== undefined ? Math.max(0, Math.min(1, speedRatio)) : Math.max(0, Math.min(1, speedKmh / Math.max(1, maxSpeedKmh)))
     if (this.speedFillEl) {
-      const ratio = Math.max(0, Math.min(1, speedKmh / Math.max(1, maxSpeedKmh)))
       this.speedFillEl.style.width = (ratio * 100).toFixed(1) + '%'
+    }
+    if (this.speedoEl) {
+      const fast = ratio > 0.8
+      if (fast !== this.speedoEl.classList.contains('fast')) this.speedoEl.classList.toggle('fast', fast)
+    }
+    if (this.vignetteEl) {
+      // 55% 极速以下无暗角，之后随速度加深；漂移时额外 0.12
+      const v = Math.max(0, (ratio - 0.55) / 0.45) * 0.72 + (drifting ? 0.12 : 0)
+      const rounded = Math.round(Math.min(1, v) * 100) / 100
+      if (rounded !== this.lastVignette) {
+        this.lastVignette = rounded
+        this.vignetteEl.style.setProperty('--v', String(rounded))
+      }
+      if (drifting !== this.lastDriftVisual) {
+        this.lastDriftVisual = drifting
+        this.vignetteEl.classList.toggle('drift', drifting)
+      }
     }
   }
 
@@ -196,6 +226,15 @@ export class Hud {
     const text = `${collected}/${total}`
     if (text === this.lastCoinText) return
     if (this.lastCoinText === 'hidden' || this.lastCoinText === '') this.coinHudEl.classList.remove('hidden')
+    // 拾取时数字跳动一下（重置关卡时收集数变小不触发）
+    if (collected > this.lastCoinCollected && this.lastCoinCollected >= 0) {
+      this.coinHudEl.classList.remove('bump')
+      void this.coinHudEl.offsetWidth
+      this.coinHudEl.classList.add('bump')
+      window.clearTimeout(this.coinBumpTimer)
+      this.coinBumpTimer = window.setTimeout(() => this.coinHudEl?.classList.remove('bump'), 260)
+    }
+    this.lastCoinCollected = collected
     this.lastCoinText = text
     this.coinValueEl.textContent = text
   }
@@ -222,6 +261,10 @@ export class Hud {
   showToast(message: string): void {
     if (!this.toastEl) return
     this.toastEl.textContent = message
+    // 阶段 6：按内容区分提示色（检查点绿色 / 碰撞与危险橙色 / 其余默认青色）
+    this.toastEl.classList.remove('cp', 'warn')
+    if (message.startsWith('检查点')) this.toastEl.classList.add('cp')
+    else if (/击飞|顶住|撞|坠落|重置/.test(message)) this.toastEl.classList.add('warn')
     this.toastEl.classList.add('show')
     window.clearTimeout(this.toastTimer)
     this.toastTimer = window.setTimeout(() => {
@@ -300,6 +343,8 @@ export class Hud {
           const item = document.createElement('span')
           item.className = 'split-item'
           item.textContent = `CP${i + 1} ${formatTime(t, 2)}`
+          // 分段成绩依次弹入（CSS 动画 split-in，延迟逐条递增）
+          item.style.animationDelay = `${Math.min(400, 60 + i * 55)}ms`
           splitsEl.appendChild(item)
         })
       } else {

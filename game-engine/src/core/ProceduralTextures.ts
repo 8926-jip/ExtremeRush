@@ -315,3 +315,121 @@ export function createHazardStripeTexture(): THREE.CanvasTexture {
   tex.wrapT = THREE.RepeatWrapping
   return tex
 }
+
+/**
+ * 海面贴图（阶段 6）：深蓝底色 + 随机波浪高光短划，配合重复平铺与 UV 滚动模拟水面流动。
+ * 程序化绘制，无外部图片。
+ */
+export function createWaterTexture(): THREE.CanvasTexture {
+  const S = 256
+  const { canvas, ctx } = createCanvas(S, S)
+  const rnd = createRandom(20261226)
+  const g = ctx.createLinearGradient(0, 0, 0, S)
+  g.addColorStop(0, '#0e3554')
+  g.addColorStop(0.5, '#14466c')
+  g.addColorStop(1, '#0d3150')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, S, S)
+  // 大块明暗起伏
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * S
+    const y = rnd() * S
+    const r = 26 + rnd() * 46
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r)
+    const dark = rnd() > 0.5
+    rg.addColorStop(0, dark ? 'rgba(6,26,44,0.32)' : 'rgba(90,160,200,0.18)')
+    rg.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = rg
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  // 波浪高光短划（横向拉长）
+  ctx.lineCap = 'round'
+  for (let i = 0; i < 190; i++) {
+    const x = rnd() * S
+    const y = rnd() * S
+    const w = 6 + rnd() * 26
+    const a = 0.06 + rnd() * 0.22
+    ctx.strokeStyle = `rgba(170,220,245,${a.toFixed(3)})`
+    ctx.lineWidth = 0.8 + rnd() * 1.8
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.quadraticCurveTo(x + w * 0.5, y - 1.5 - rnd() * 2, x + w, y)
+    ctx.stroke()
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  return tex
+}
+
+/** 云海贴图（阶段 6）：淡蓝白底 + 柔和云团斑块，用于高空赛道的云层地面与漂移 */
+export function createCloudFloorTexture(): THREE.CanvasTexture {
+  const S = 256
+  const { canvas, ctx } = createCanvas(S, S)
+  const rnd = createRandom(660066)
+  ctx.fillStyle = '#bcd2e8'
+  ctx.fillRect(0, 0, S, S)
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * S
+    const y = rnd() * S
+    const r = 16 + rnd() * 52
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r)
+    const bright = rnd() > 0.42
+    rg.addColorStop(0, bright ? 'rgba(255,255,255,0.55)' : 'rgba(120,150,185,0.28)')
+    rg.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = rg
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  return tex
+}
+
+/** 路灯地面光池（阶段 6）：径向暖白光斑，加色混合铺在路面上 */
+export function createLampPoolTexture(): THREE.CanvasTexture {
+  const S = 128
+  const { canvas, ctx } = createCanvas(S, S)
+  const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+  g.addColorStop(0, 'rgba(255,238,200,0.95)')
+  g.addColorStop(0.35, 'rgba(255,225,170,0.45)')
+  g.addColorStop(0.7, 'rgba(255,210,150,0.12)')
+  g.addColorStop(1, 'rgba(255,200,140,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, S, S)
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+/**
+ * 弯道导向箭头牌（阶段 6）：深色底板 + 三个黄色人字箭头（默认指向右，左弯时镜像使用）。
+ */
+export function createChevronTexture(): THREE.CanvasTexture {
+  const W = 192
+  const H = 96
+  const { canvas, ctx } = createCanvas(W, H)
+  ctx.fillStyle = '#10141c'
+  ctx.fillRect(0, 0, W, H)
+  ctx.strokeStyle = '#2a3140'
+  ctx.lineWidth = 6
+  ctx.strokeRect(3, 3, W - 6, H - 6)
+  // 三个向右的人字箭头
+  for (let i = 0; i < 3; i++) {
+    const cx = 34 + i * 52
+    ctx.strokeStyle = '#ffc22e'
+    ctx.lineWidth = 12
+    ctx.lineJoin = 'round'
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(cx, 16)
+    ctx.lineTo(cx + 28, H / 2)
+    ctx.lineTo(cx, H - 16)
+    ctx.stroke()
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}

@@ -1,4 +1,4 @@
-// 阶段 4 入口：解析设置与关卡 → 检测 WebGL 2 → 初始化渲染器、赛车场景与流程系统 → 写入诊断数据
+// 阶段 6 入口：解析设置与关卡 → 检测 WebGL 2 → 初始化渲染器、赛车场景与流程系统 → 写入诊断数据
 // 任何失败路径都会通过页面兜底脚本显示可读的中文错误面板。
 import * as THREE from 'three'
 import { Sfx } from './audio/Sfx'
@@ -29,7 +29,8 @@ function bootstrap(): void {
   const level = findLevel(params.get('level'))
   const vehicle = parseVehicleQuery(location.search)
   const bridge = createPlatformBridge()
-  const sfx = new Sfx(settings.sound)
+  // 背景音乐默认开启；可用 ?music=0 单独关闭（设置页仍只有音效总开关）
+  const sfx = new Sfx(settings.sound, params.get('music') !== '0')
 
   // ---------- 1. WebGL 能力检测 ----------
   const support = detectWebGLSupport()
@@ -68,7 +69,7 @@ function bootstrap(): void {
   // 诊断基础数据：随运行快照一起写入 #diag-json
   const diagBase: Record<string, unknown> = {
     stage: 'bootstrap',
-    appVersion: '0.5.0',
+    appVersion: '0.6.0',
     three: THREE.REVISION,
     protocol: location.protocol,
     href: location.href,
@@ -132,7 +133,7 @@ function bootstrap(): void {
     }
     ;(window as unknown as { __ER_DEBUG__?: typeof debugApi }).__ER_DEBUG__ = debugApi
   }
-  console.log('[engine] ExtremeRush 阶段 5 车库成长与闯关已启动')
+  console.log('[engine] ExtremeRush 阶段 6 视觉与音效完善已启动')
 }
 
 try {

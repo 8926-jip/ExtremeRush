@@ -7,10 +7,14 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   createBannerTexture,
   createCheckerTexture,
+  createChevronTexture,
+  createCloudFloorTexture,
   createGuardrailTexture,
   createHazardStripeTexture,
+  createLampPoolTexture,
   createPlankTexture,
-  createRoadTexture
+  createRoadTexture,
+  createWaterTexture
 } from '../core/ProceduralTextures'
 import { TrackEntities } from './Entities'
 import { TrackModel, type TrackSample, type TrackSpec } from './TrackModel'
@@ -45,6 +49,12 @@ export class Track {
   private readonly skirtMat: THREE.MeshStandardMaterial
   private readonly neonMat: THREE.MeshStandardMaterial
   private readonly hazardEdgeMat: THREE.MeshStandardMaterial
+  // 阶段 6：程序化环境贴图与滚动动画（水面 / 云海）
+  private readonly waterTex: THREE.CanvasTexture
+  private readonly cloudTex: THREE.CanvasTexture
+  private readonly lampPoolTex: THREE.CanvasTexture
+  private readonly chevronTex: THREE.CanvasTexture
+  private readonly animatedTextures: Array<{ tex: THREE.Texture; sx: number; sy: number }> = []
 
   constructor(spec: TrackSpec, maxAnisotropy: number) {
     this.spec = spec
@@ -59,6 +69,17 @@ export class Track {
     this.hazardTex.repeat.set(1, 1)
     const plankTex = createPlankTexture()
     this.disposables.push(this.roadTex, this.hazardTex, plankTex)
+
+    // ---------- 阶段 6：环境贴图（水面流动 / 云海漂移 / 路灯地面光池 / 弯道箭头牌） ----------
+    this.waterTex = createWaterTexture()
+    this.waterTex.repeat.set(40, 40)
+    this.cloudTex = createCloudFloorTexture()
+    this.cloudTex.repeat.set(16, 16)
+    this.lampPoolTex = createLampPoolTexture()
+    this.chevronTex = createChevronTexture()
+    this.disposables.push(this.waterTex, this.cloudTex, this.lampPoolTex, this.chevronTex)
+    this.animatedTextures.push({ tex: this.waterTex, sx: 0.004, sy: 0.012 })
+    this.animatedTextures.push({ tex: this.cloudTex, sx: 0.0022, sy: 0.0016 })
 
     this.roadMatAsphalt = new THREE.MeshStandardMaterial({ map: this.roadTex, roughness: 0.88, metalness: 0.06, color: 0xffffff })
     this.roadMatCanyon = new THREE.MeshStandardMaterial({ map: this.roadTex, roughness: 0.92, metalness: 0.04, color: 0xd7b396 })
@@ -87,6 +108,7 @@ export class Track {
     this.buildGantries()
     this.buildCheckpoints()
     this.buildDecor()
+    this.buildCurveChevrons()
 
     // ---------- 交互实体 ----------
     this.entities = new TrackEntities(this.model)
@@ -96,6 +118,11 @@ export class Track {
 
   /** 每帧更新动态视觉：移动平台、金币、巨锤、挡板、车流（纯时间函数，便于复现） */
   updateDynamic(time: number): void {
+    // 阶段 6：水面 / 云海贴图 UV 缓慢滚动（纯视觉动画，与判定无关）
+    for (const a of this.animatedTextures) {
+      a.tex.offset.x = (time * a.sx) % 1
+      a.tex.offset.y = (time * a.sy) % 1
+    }
     for (const p of this.platforms) {
       const off = p.amp * Math.sin(p.omega * time + p.phase)
       p.mesh.position.set(p.rightX * off, 0, p.rightZ * off)
@@ -670,7 +697,7 @@ export class Track {
 
   private buildCoastDecor(): void {
     const seaGeo = new THREE.PlaneGeometry(5200, 5200)
-    const seaMat = new THREE.MeshStandardMaterial({ color: 0x123654, roughness: 0.24, metalness: 0.6 })
+    const seaMat = new THREE.MeshStandardMaterial({ map: this.waterTex, color: 0xffffff, roughness: 0.3, metalness: 0.3 })
     const sea = new THREE.Mesh(seaGeo, seaMat)
     sea.rotation.x = -Math.PI / 2
     sea.position.set(0, -32, -420)
@@ -716,6 +743,7 @@ export class Track {
     const poles: THREE.Matrix4[] = []
     const arms: THREE.Matrix4[] = []
     const lamps: THREE.Matrix4[] = []
+    const pools: THREE.Matrix4[] = []
     const dummy = new THREE.Object3D()
     for (let s = fromS; s <= toS; s += spacing) {
       const sp = this.model.sampleAt(s)
@@ -745,6 +773,10 @@ export class Track {
         dummy.translateX(-side * 1.9)
         dummy.updateMatrix()
         lamps.push(dummy.matrix.clone())
+        // 阶段 6：灯头下方的路面暖色光池（加色平面）
+        const poolX = cx + Math.cos(sp.heading) * (-side * 1.9)
+        const poolZ = cz - Math.sin(sp.heading) * (-side * 1.9)
+        pools.push(this.matrixAt(poolX, sp.y + 0.06, poolZ, sp.heading))
       }
     }
     if (poles.length === 0) return
@@ -769,6 +801,70 @@ export class Track {
     lampMesh.instanceMatrix.needsUpdate = true
     this.group.add(poleMesh, armMesh, lampMesh)
     this.disposables.push(poleGeo, armGeo, lampGeo, poleMat, lampMat)
+
+    // 路面暖色光池：单次绘制（合并所有路灯下的光斑）
+    const poolGeo = new THREE.PlaneGeometry(8.6, 5.8)
+    poolGeo.rotateX(-Math.PI / 2)
+    const poolMat = new THREE.MeshBasicMaterial({
+      map: this.lampPoolTex,
+      color: 0xffd9a8,
+      transparent: true,
+      opacity: 0.5,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+    const poolMesh = this.addMerged([poolGeo], poolMat, pools, 'LampPools')
+    if (poolMesh) poolMesh.renderOrder = 2
+    poolGeo.dispose()
+    this.disposables.push(poolMat)
+  }
+
+  /** 弯道导向箭头牌（阶段 6）：在急弯外侧护栏旁放置黄色人字箭头，提示弯向并增强速度感 */
+  private buildCurveChevrons(): void {
+    const boards: THREE.Matrix4[] = []
+    const dummy = new THREE.Object3D()
+    for (const piece of this.model.pieces) {
+      const turn = piece.spec.turn ?? 0
+      if (Math.abs(turn) < 35) continue
+      if (piece.length < 40) continue
+      // 左转（turn>0）外侧在右侧（d 为正），右转外侧在左侧
+      const outside = turn > 0 ? 1 : -1
+      const guard = piece.spec.guard ?? 'both'
+      const guarded = guard === 'both' || (guard === 'left' && outside < 0) || (guard === 'right' && outside > 0)
+      if (!guarded) continue
+      const start = piece.startS + 10
+      const end = piece.startS + piece.length - 10
+      for (let s = start; s <= end; s += 18) {
+        const sp = this.model.sampleAt(s)
+        if (!sp.hasSurface) continue
+        const d = outside * (piece.halfWidth + 0.85)
+        dummy.position.set(
+          sp.x + Math.cos(sp.heading) * d,
+          sp.y + 0.62,
+          sp.z - Math.sin(sp.heading) * d
+        )
+        dummy.rotation.set(0, sp.heading, 0)
+        // 左弯（outside>0）箭头朝左：水平镜像箭头贴图
+        dummy.scale.set(outside > 0 ? -1 : 1, 1, 1)
+        dummy.updateMatrix()
+        boards.push(dummy.matrix.clone())
+      }
+    }
+    if (boards.length === 0) return
+    const boardGeo = new THREE.PlaneGeometry(1.7, 0.85)
+    const boardMat = new THREE.MeshStandardMaterial({
+      map: this.chevronTex,
+      emissive: 0xffb400,
+      emissiveIntensity: 0.22,
+      emissiveMap: this.chevronTex,
+      roughness: 0.55,
+      metalness: 0.15,
+      side: THREE.DoubleSide
+    })
+    const mesh = this.addMerged([boardGeo], boardMat, boards, 'CurveChevrons')
+    if (mesh) mesh.castShadow = false
+    boardGeo.dispose()
+    this.disposables.push(boardMat)
   }
 
   // ---------- 2. A 特技飞车：高空云海 + 浮空岩岛 ----------
@@ -777,7 +873,7 @@ export class Track {
     const b = this.bounds()
     // 云海平面
     const cloudGeo = new THREE.PlaneGeometry(3600, 3600)
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xd6e6f6, roughness: 1, metalness: 0 })
+    const cloudMat = new THREE.MeshStandardMaterial({ map: this.cloudTex, color: 0xffffff, roughness: 1, metalness: 0, emissive: 0x3d5a80, emissiveIntensity: 0.18 })
     const cloudSea = new THREE.Mesh(cloudGeo, cloudMat)
     cloudSea.rotation.x = -Math.PI / 2
     cloudSea.position.set(b.cx, 26, b.cz)
@@ -983,7 +1079,7 @@ export class Track {
       sx /= seaSamples.length
       sz /= seaSamples.length
       const seaGeo = new THREE.PlaneGeometry(3200, 3200)
-      const seaMat = new THREE.MeshStandardMaterial({ color: 0x155078, roughness: 0.22, metalness: 0.55 })
+      const seaMat = new THREE.MeshStandardMaterial({ map: this.waterTex, color: 0xffffff, roughness: 0.28, metalness: 0.32 })
       const sea = new THREE.Mesh(seaGeo, seaMat)
       sea.rotation.x = -Math.PI / 2
       sea.position.set(sx, -6, sz)

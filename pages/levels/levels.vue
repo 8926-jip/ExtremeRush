@@ -45,7 +45,7 @@
 </template>
 
 <script>
-// 关卡入口（阶段 5）：闯关解锁（通关上一关才开放下一关），展示最佳用时与最高评级
+// 关卡入口（阶段 6 视觉）：闯关解锁（通关上一关才开放下一关），展示最佳用时与最高评级；卡片入场与按压动效
 import { loadProgress, levelUnlocked, LEVEL_IDS } from '../../common/progress.js'
 const BEST_KEY_PREFIX = 'er_best_'
 
@@ -361,4 +361,16 @@ export default {
   font-size: 11px;
   color: #7d8aa8;
 }
+
+/* 阶段 6：卡片依次滑入 + 按压反馈 */
+@keyframes er-card-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.card { animation: er-card-in 0.42s ease-out both; transition: transform 0.1s ease; }
+.card:nth-child(2) { animation-delay: 0.06s; }
+.card:nth-child(3) { animation-delay: 0.12s; }
+.card:nth-child(4) { animation-delay: 0.18s; }
+.card:nth-child(5) { animation-delay: 0.24s; }
+.card-hover { transform: translateY(-3px) scale(0.99); }
+.rank { animation: er-rank-pop 0.45s cubic-bezier(0.2, 1.1, 0.3, 1.25) both; }
+@keyframes er-rank-pop { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+
 </style>

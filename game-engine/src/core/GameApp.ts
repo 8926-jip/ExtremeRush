@@ -94,6 +94,7 @@ export class GameApp {
       sfx: this.deps.sfx,
       vehicleSpec: this.deps.vehicle?.spec,
       carColor: this.deps.vehicle?.def.color,
+      fxQuality: this.deps.settings.quality,
       onEvent: (message) => this.hud.showToast(message),
       onCountdown: (n) => this.hud.showCountdown(n),
       onFinish: (result) => this.handleFinish(result)
@@ -133,8 +134,11 @@ export class GameApp {
       this.input?.clearAll()
       this.touch?.resetVisual()
       this.deps.sfx.setEngine(0, false, false)
+      this.deps.sfx.setDrift(false)
+      this.deps.sfx.setPaused(true)
       this.hud.setPaused(true, this.describePauseInfo())
     } else {
+      this.deps.sfx.setPaused(false)
       this.hud.setPaused(false)
     }
     // 立即同步一次 HUD / 诊断数据，保证暂停瞬间的读数与画面一致（暂停期间循环不更新 UI）
@@ -289,8 +293,8 @@ export class GameApp {
     }
     this.renderer!.render(this.scene as THREE.Scene, racing.camera)
 
-    // 速度表逐帧刷新（内部只在整数变化时写 DOM）
-    this.hud.updateSpeed(racing.getSpeedKmh(), racing.getMaxSpeedKmh())
+    // 速度表逐帧刷新（内部只在整数变化时写 DOM）；同时驱动速度氛围（暗角 / 漂移染色）
+    this.hud.updateSpeed(racing.getSpeedKmh(), racing.getMaxSpeedKmh(), racing.getSpeedRatio(), racing.isDrifting())
     this.hud.updateCoins(racing.getCoins(), racing.getCoinTotal())
     if (racing.getPhase() === 'countdown') {
       this.hud.updateTimer(0)
@@ -309,7 +313,12 @@ export class GameApp {
   /** 立即把速度、计时与诊断数据刷新到 DOM（暂停 / 恢复 / 结算时调用） */
   private syncUiNow(): void {
     if (!this.racing) return
-    this.hud.updateSpeed(this.racing.getSpeedKmh(), this.racing.getMaxSpeedKmh())
+    this.hud.updateSpeed(
+      this.racing.getSpeedKmh(),
+      this.racing.getMaxSpeedKmh(),
+      this.racing.getSpeedRatio(),
+      this.racing.isDrifting()
+    )
     this.hud.updateCoins(this.racing.getCoins(), this.racing.getCoinTotal())
     if (this.racing.getPhase() === 'countdown') {
       this.hud.updateTimer(0)
@@ -338,7 +347,8 @@ export class GameApp {
       checkpointTotal: racing.checkpointTotal,
       progressPercent: racing.progressPercent,
       phase: racing.phase,
-      vehicleText: this.describeVehicle(racing)
+      vehicleText: this.describeVehicle(racing),
+      fxText: `粒子 ${racing.fx.particles} · 速度线 ${Math.round(racing.fx.lineOpacity * 100)}% · 音景 ${this.deps.sfx.status().music ? '音乐开' : '音乐关'}`
     })
     this.hud.writeDiag({
       ...this.diagBase,
@@ -400,6 +410,8 @@ export class GameApp {
     this.input?.clearAll()
     this.touch?.resetVisual()
     this.deps.sfx.setEngine(0, false, false)
+    this.deps.sfx.setDrift(false)
+    this.deps.sfx.setMusic(false)
     const snap = this.racing ? this.racing.getSnapshot() : null
     this.hud.showResult({
       success: result.success,
@@ -439,6 +451,8 @@ export class GameApp {
     this.input?.clearAll()
     this.touch?.resetVisual()
     this.deps.sfx.setEngine(0, false, false)
+    this.deps.sfx.setDrift(false)
+    this.deps.sfx.setMusic(false)
     if (this.deps.bridge.exit()) return
     this.restart()
   }
@@ -453,7 +467,8 @@ export class GameApp {
     const pixelRatio = Math.min(window.devicePixelRatio || 1, QUALITY_PROFILES[this.deps.settings.quality].pixelRatioCap)
     this.renderer.setPixelRatio(pixelRatio)
     this.renderer.setSize(width, height, false)
-    this.racing.resize(width, height)
+    // 粒子点尺寸按绘制缓冲实际像素高度换算（CSS 尺寸 × 像素比）
+    this.racing.resize(width, height, this.renderer.domElement.height)
   }
 
   private onResize = (): void => {
