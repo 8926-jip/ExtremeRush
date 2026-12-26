@@ -61,3 +61,10 @@
 - 过程中修掉：spawn=final 检查点下标 off-by-one、暂停时诊断未同步、恢复后 rAF 未重启、驾驶舱看到头灯 / 前轮穿帮、远岛过大过亮、低速转向过灵、无环境反射金属发黑。
 - HBuilderX appResource 导出成功：unpackage 资源包内 hybrid 仅 index.html + assets/game.js（623,614 字节）。
 - NOT TESTED：Android 真机阶段 2 回归（触屏手感 / 驾驶舱 / FPS）、H5 外壳回归、阶段 2 APK 云打包、中低端机性能。用户在真机按 docs/ANDROID_TEST_GUIDE_STAGE2.md 回传后再进阶段 3。
+
+## 2026-12-26 20:25 阶段 2 真机回归（用户回传 3 张 Android 截图，判定通过）
+- 真机实测（骁龙机型 · WebView · 横屏）：61 / 64 / 72 FPS；追尾与驾驶舱双视角正常；触屏油门/转向、冲线（113 km/h 过终点）、进度 100%、重置均正常。
+- 证据：docs/evidence/stage2_android_finish_crossing.jpg、stage2_android_cockpit_view.jpg、stage2_android_chase_after_reset.jpg。
+- 截图暴露 1 个真实缺陷（已在阶段 3 修复，见 ER-004）：冲线后按「重置」回到最后检查点（进度 80%），顶部仍显示「已冲线」且无法再次触发终点 —— 根因是 resetVehicle 未清理 finished 标记、阶段 2 无正式流程状态机。阶段 3 改为 countdown/racing/finished/failed 状态机：结算后冻结并弹结算面板；重新开始统一清空 finished / 计时 / 检查点 / 拱门颜色（T11 / T19 / T20 验证）。
+- 观感问题：已通过检查点拱门自发光 0x35ff8f @1.5 过亮，近距离像荧光绿巨柱；阶段 3 调为暗绿 0x2fd17a @0.38（待真机复查）。
+- 未验证保留：断网启动、返回键、切后台恢复、长稳；阶段 2 APK 云打包（留阶段 7）。
