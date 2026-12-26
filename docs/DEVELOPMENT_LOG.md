@@ -140,3 +140,15 @@
 - 证据：`docs/evidence/stage6_*.png`（引擎 31 张 + H5 14 张）、`stage6-results.json`、`stage6-h5-results.json`。
 - 文档：README / GAME_DESIGN / TECH_ARCHITECTURE §11 / TEST_REPORT S6 / THIRD_PARTY_NOTICES / ASSET_LICENSES / 新增 `docs/ANDROID_TEST_GUIDE_STAGE6.md`。
 - NOT TESTED：真机新赛车与环境观感、速度特效 / 暗角 / 粒子触发频率、各音效与背景音乐听感音量、真机帧率与发热（高 / 低画质）、阶段 5 车库与难度项、阶段 4 遗留项、APK 云打包、长稳 / 断网 / 返回键 / 切后台音乐恢复。
+
+## 2026-12-26 ER-008 视觉整改与 ER-008-CAR 赛车审核（安全点 fcefc7a；本轮提交 ER-008b）
+
+- 用户真机反馈截图判定当前视觉为原型级（主菜单纯色、车库无 3D 车、关卡页文字卡、赛车低模、场景空旷、UI 网页感、Android 显示待改善），要求停止表面美化、做实质整改并先聚焦「一辆真正漂亮的原创超跑」，通过审核后再集成。
+- 已实际完成（代码与真实截图）：`showroom.html` + `src/showroom/*`（3D 影棚主菜单/车库，含拖拽、换车、升级扣费、品牌墙、灯架/灯带/立柱）；`pages/index`、`pages/garage` 改 web-view 宿主 + `common/showroomBridge.js`；`pages/levels` 重写为实景赛事选择（`static/previews/*.jpg` 由真实引擎渲染）；`pages/settings` 重着色；`App.vue`/`manifest.json`/`pages.json` 统一深色与显示配置。
+- `CoastShowcase.ts`：海景示范赛道（天空穹顶/海面着色器/地形岬角/远山/W 型护栏/路灯/龙门牌/广告牌/灯塔/帆船/植被实例化/HQ 沥青）；`Track.applySceneAtmosphere` + `RacingScene` 海岸夕阳/阴影/雾调整；其余 4 关不动。
+- `CarModel.ts` 候选 V2：16 控制截面 × 44 站放样车身 + 9 × 24 座舱罩放样 + 贴合玻璃 + 宽体轮眉（同色漆）+ Y 形日行灯 + 中置双出排气 + 7 鳍扩散器 + 翼型尾翼 + Lathe 0.36m 轮胎 + 双五辐轮毂/刹车盘/红卡钳 + 涂装/颗粒粗糙度/碳纤编织贴图 + 5 车漆；13,916 面 / 31 网格 / 18 材质。
+- `carviewer.html` 车辆审核独立页（11 机位 + 5 车漆 + 拖拽 + 实时统计，`__CARVIEW_DEBUG__`）；`docs/evidence/er008_car/` 19 张实拍截图。
+- 外部资源搜寻：Poly Haven 无车；Kenney 403 且低模；Sketchfab 需账号 BLOCKED；Mint.gg 下载 5 个 CC0 GLB 实测渲染后判定质量不合格（单网格/无独立轮/橡皮泥质感）不采用 → 提交资源缺口报告（`docs/ER008_CAR_REVIEW.md`）。
+- 测试：`verify-h5-er008.mjs` 12/12（T01 3D 主菜单渲染/拖动旋转、T03 进 3D 车库、T04 买车换车画面像素变化、T05 升级与余额不足拒绝、T06 返回主菜单刷新、T07 切车、T08–T09 实景赛事页/锁定拦截/进入游戏、T10 设置、T11 通关解锁/评级/最佳、T12 无控制台错误）；引擎 `verify-stage4` 44/44（版本 0.8.0）；`verify-stage3` 29/29；每次 typecheck 0 错、三次 vite build 成功、`publish web` 与 `appResource` 重新导出。
+- 踩坑修复：修尾翼翼型挤出位置偏移（少减/多加 span/2）；`coast` 地形/远山索引绕序反向导致背面剔除与「天空黑洞」→ 翻转绕序并把天空/太阳改为跟随相机、远景收进相机 far=1300；海面着色器接入相机坐标；`showroom` 主菜单→车库使用 `redirectTo`、车库返回 `reLaunch` 规避 uni-app H5 同时保留两个 web-view 页面的 `$pageInstance` 报错；赛事页按钮由 `<button>` 改 `<view>` 规避同一报错；测试 iframe 选择器按 src 定位；车库换车漏调 `sync3D` 修复；carviewer `.hidden` 样式补齐。
+- NOT TESTED：Android 真机（3D 展厅/示范赛道/赛事页/车辆审核页/帧率发热/显示与安全区）；候选车外观审核（用户）；外部模型接入（BLOCKED）；其他 4 关场景升级（未批量）。

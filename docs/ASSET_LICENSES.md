@@ -67,3 +67,16 @@
 | `src/audio/Sfx.ts`（阶段 6 重写） | 程序化音效 + 原创背景音乐 | 多挡引擎、风噪、漂移胎噪、撞墙 / 重击 / 巨锤金属声、提示音；Am–F–C–G 四小节 112 BPM 合成器循环（底鼓 / 镲 / 锯齿贝斯 / 三角琶音 / 锯齿铺底） | Web Audio API 振荡器、噪声缓冲、滤波器、压缩器实时合成（无采样、无音频文件、无第三方音频库） | 本项目（原创旋律与音色） | 是 |
 
 > 阶段 6 未新增任何字体、图片、模型、音频文件或第三方库；`package.json` / `package-lock.json` 未变。
+
+## 6. ER-008 视觉整改与 ER-008-CAR 车辆审核新增资产
+
+| 资产 | 位置 | 来源 / 作者 | 许可证 | 是否进入产物 |
+| --- | --- | --- | --- | --- |
+| 原创六边形 ER 品牌标志（内联 SVG） | `game-engine/public/showroom.html`、`carviewer.html` | 本项目原创 | 项目自有 | 是 |
+| 3D 影棚场景（建筑/灯光/材质/环境反射）与汽车审核展示逻辑 | `game-engine/src/showroom/*`、`src/carviewer/*`、`public/carviewer.html` | 本项目原创（代码生成） | 项目自有 | 是 |
+| 海岸示范赛道场景与程序化贴图（天空/海面着色器/地形/远山/护栏/招牌/广告牌/灯塔/帆船/棕榈等） | `game-engine/src/track/CoastShowcase.ts` | 本项目原创（Canvas + GLSL + 代码几何） | 项目自有 | 是 |
+| 候选超跑 V2 模型、涂装、颗粒粗糙度与碳纤贴图 | `game-engine/src/vehicle/CarModel.ts` | 本项目原创（放样几何 + 运行时 Canvas） | 项目自有 | 是 |
+| 5 张关卡实景预览图（由本项目引擎在 5 关现场渲染、隐藏 HUD 后截取） | `static/previews/1-coast.jpg` … `5-physics.jpg` | 本项目引擎渲染产出 | 项目自有 | 是 |
+| 外部 CC0 候选评估截图（只作审计证据，**不进入代码与 APK**） | `docs/evidence/er008_car/external_mint_*.jpg` | Mint.gg（页面标注 CC0 1.0 Universal，creditText "Mint"），仅渲染评估后弃用 | CC0 1.0（评估用，未分发模型） | 否 |
+
+> ER-008 未新增任何 npm 依赖或第三方代码/音频/模型文件；`package.json` 依赖仍为 three 0.188.0 / vite 8.4.6 / typescript 5.9.3。

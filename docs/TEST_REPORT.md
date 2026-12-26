@@ -971,3 +971,61 @@ cli.exe publish web --project "D:/ExtremeRush"
 
 - `ER-007: stage 6 visual & audio polish (procedural GT car, FX particles, richer SFX + music, UI animations)`
 - `ER-007b: stage 6 docs, test report and android test guide`
+
+---
+
+# ER-008 视觉重大整改 + ER-008-CAR 赛车审核（进行中）
+
+## ER8-1. 目标与范围
+
+按用户整改要求：停止表面美化，实际替换主菜单/车库 3D 展示、一条海景示范赛道、实景赛事选择页、统一设计语言与 Android 显示配置；并按 ER-008-CAR 专项先审计旧车、搜寻可商用高质量超跑模型、制作独立车辆审核页，外观通过用户审核后才进入正式集成。
+
+## ER8-2. 实际执行的测试与结果
+
+| 测试 | 结果 | 证据 |
+| --- | --- | --- |
+| `npm run typecheck`（三次构建前） | PASS（0 错误） | — |
+| `npm run build`（game.js / showroom.js / carviewer.js） | PASS：game.js 765,207 B；showroom.js 629,130 B；carviewer.js 620,492 B；`showroom.html` 24,008 B；`carviewer.html` 8,369 B；`index.html` 28,041 B | 产物 |
+| `verify-h5-er008.mjs`（真实 uni-app H5 构建产物端到端，12 项） | **12/12 PASS** | `.tmp-test/er008-evidence/*.png`；结果 `.tmp-test/er008-h5-results.json`；已归档 `docs/evidence/er008_menu.png`、`er008_garage.png`、`er008_levels.png`、`er008_settings.png` |
+| 引擎回归 `verify-stage4.mjs`（44 项，版本 0.8.0） | **44/44 PASS** | `docs/evidence/er008_*`（由脚本重命名，见产物） |
+| 阶段 3 回归 `verify-stage3.mjs`（29 项，版本 0.8.0） | **29/29 PASS** | `docs/evidence/stage3-results.json` |
+| 车辆审核页 `carviewer.html` 多机位/多车漆截图 | PASS（桌面 headless，无控制台错误）：11 机位 + 5 车漆 = 16 张 | `docs/evidence/er008_car/` |
+| 关卡实景预览生成 | PASS：5 张 1024×576 JPEG（35–72KB），由真实引擎在 5 关现场渲染隐藏 HUD 截取 | `static/previews/` |
+| 外部 CC0 候选模型实测 | FAIL（质量不合格）：5 个 GLB 在 Three.js 实际渲染 | `docs/evidence/er008_car/external_mint_*.jpg` |
+| HBuilderX `publish web` / `publish app-android --type appResource` | PASS：`unpackage/dist/build/web` 与 `unpackage/resources/__UNI__1E11F29/www`（含 showroom.html / carviewer.html / 三个 JS / static/previews 5 张）；`game.js` sha1 `9f38459b…` 与仓库产物一致 | 导出目录核对 |
+
+### H5 E2E 关键用例（verify-h5-er008）
+
+- **T01** 主菜单 iframe=showroom.html?mode=menu，WebGL 实际渲染：drawCalls 47 / triangles 27,178 / fps 60 / carId=starter；金币 380、铭牌疾风 GT、开始游戏/车库改装/设置可见。
+- **T02** 在 3D 画布上派发 pointerdown/move/up → yaw −0.412 → −2.064（实际旋转）。
+- **T03** 点车库改装 → 宿主 `uni.redirectTo` → showroom.html?mode=garage 加载：3 车卡 / 4 升级 / 金币 380。
+- **T04** 买赤焰 SR（300）→ 宿主 `er_progress`：coins 380→80、cars 含 speedster、car=speedster；3D carId=speedster，截图像素与之前不同。
+- **T05** 升级引擎（60）→ coins 20、upg speedster [1,0,0,0]、界面「引擎 · Lv.1」；余额不足再点被拒（仍 20 / Lv.1）。
+- **T06** 返回主菜单 → 新进度重载展厅：金币 20 / 赤焰 SR / 2 of 2。
+- **T07** 主菜单「‹」切车 → progress car=starter，3D carId=starter。
+- **T08** 赛事选择：5 缩略卡、海景直道详情、背景 `url("/static/previews/1-coast.jpg")`、锁定 4。
+- **T09** 点锁定「云端回环」→ 详情/背景切 2-stunt、按钮「未解锁 LOCKED」且点击不跳转；点海景直道「开始比赛」→ 游戏 iframe `level=coast-straight`。
+- **T10** 设置关/低 → `er_settings` {sound:false, quality:'low'}。
+- **T11** 写入 S 级 21.5s → 赛事页锁定 4→3、第 2 关解锁、S 徽章与 00:21.50。
+- **T12** 全流程无控制台错误。
+
+## ER8-3. 尚未验证（NOT TESTED / BLOCKED）
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| Android 真机运行（3D 主菜单/车库拖拽与帧率、海景示范赛道帧率发热、赛事页、车辆审核页、状态栏/安全区/手势条） | **NOT TESTED** | 本机无 adb 设备；只做了桌面 headless Chrome 与 H5 外壳；不得当作 Android 验收通过 |
+| 候选超跑 V2 是否达到「成熟商业超跑」外观 | **待用户审核（我方自检 FAIL）** | 13,916 面、18 材质、11 机位截图在 `docs/evidence/er008_car/`；详见 `docs/ER008_CAR_REVIEW.md` |
+| 外部免费可商用高模超跑 GLB | **BLOCKED** | 资源缺口报告见 `ER008_CAR_REVIEW.md` 第二节；需用户提供授权模型或采购授权 |
+| 其余 4 关场景升级 | NOT TESTED / 未开始 | 按要求样板审核前不批量推广 |
+| 性能真机指标（手机 GPU / 内存 / 首次加载） | NOT TESTED | 仅桌面 headless 数据：展厅 55 draw calls / 29,484 三角形 @1600×900 48–60FPS；海岸关 106 draw calls / 约 21.8 万三角形（含阴影通道）@1280×576 60FPS |
+| APK 打包、断网、长稳 | NOT TESTED | 留阶段 7 |
+
+## ER8-4. 回滚方法
+
+- 回滚到阶段 6 终点：`git checkout df42907 -- .`；回滚到 ER-008a 安全点：`git reset --hard fcefc7a`；随后 `cd game-engine && npm run build` 并重新 `publish web` / `appResource`。
+- 进度存储结构（`er_progress` / `er_best_*` / `er_settings`）未变，回滚不影响存档。
+
+## ER8-5. Git 提交
+
+- `fcefc7a ER-008a: visual overhaul base (3D showroom menu/garage, coast showcase, event select with real previews, candidate supercar)`
+- `ER-008b: car redesign audit, CC0 resource gap report, independent car review showcase, docs and tests`（本次提交）

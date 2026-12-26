@@ -1,0 +1,74 @@
+[
+  {
+    "id": "T01",
+    "name": "主菜单 = 真实 3D 展厅：iframe 加载 showroom.html?mode=menu，WebGL 画布渲染赛车（drawCalls>20、triangles>5000、fps>0），品牌标题 / 开始游戏 / 车库改装 / 设置 / 金币 380 / 当前赛车可见",
+    "pass": true,
+    "detail": "{\"showroom\":{\"mode\":\"menu\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":380,\"cars\":[\"starter\"],\"upg\":{\"starter\":[0,0,0,0]},\"stats\":{\"fps\":60,\"drawCalls\":58,\"triangles\":29520,\"carId\":\"starter\",\"yaw\":-0.409,\"viewMode\":\"menu\"}},\"ui\":{\"start\":true,\"garage\":true,\"settings\":true,\"canvas\":true,\"coins\":\"380\",\"plate\":\"疾风 GT\",\"brand\":true}}"
+  },
+  {
+    "id": "T02",
+    "name": "主菜单拖拽旋转：在 3D 画布上拖动 → 车辆偏航角实际变化（yaw 前后差 > 0.8rad），页面无报错",
+    "pass": true,
+    "detail": "{\"yawBefore\":-0.409,\"yawAfter\":-2.061}"
+  },
+  {
+    "id": "T03",
+    "name": "主菜单点「车库改装」→ 宿主 navigateTo 车库页 → 新的 3D 车库（mode=garage）加载：3 张车卡 / 4 项升级 / 金币 380，赛车真实渲染",
+    "pass": true,
+    "detail": "{\"showroom\":{\"mode\":\"garage\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":380,\"cars\":[\"starter\"],\"upg\":{\"starter\":[0,0,0,0]},\"stats\":{\"fps\":42,\"drawCalls\":58,\"triangles\":29520,\"carId\":\"starter\",\"yaw\":-0.535,\"viewMode\":\"garage\"}},\"ui\":{\"carCards\":3,\"upgRows\":4,\"coins\":\"380\",\"tip\":\"当前出战车辆 · 改装下一次进入关卡生效\",\"buyHidden\":true}}"
+  },
+  {
+    "id": "T04",
+    "name": "车库买车：点赤焰 SR「购买 300」→ 宿主 er_progress 金币 380→80、cars 含 speedster、car=speedster；3D 车辆切为 speedster（carId 变化）且画面像素与之前不同（真实换车漆）",
+    "pass": true,
+    "detail": "{\"buyClick\":true,\"progress\":{\"coins\":80,\"cars\":[\"starter\",\"speedster\"],\"car\":\"speedster\",\"upg\":{\"starter\":[0,0,0,0],\"speedster\":[0,0,0,0]},\"cleared\":{}},\"carId\":\"speedster\",\"shotDiff\":true}"
+  },
+  {
+    "id": "T05",
+    "name": "车库升级：点「引擎升级 60 金币」→ 宿主进度金币 80→20、speedster 升级 [1,0,0,0]，界面显示「引擎 · Lv.1」；余额不足再点被拒（金币仍 20、等级仍 1）",
+    "pass": true,
+    "detail": "{\"afterUp\":{\"coins\":20,\"upg\":[1,0,0,0]},\"afterReject\":{\"coins\":20,\"upg\":[1,0,0,0]},\"upgSel\":\"引擎 · Lv.1\"}"
+  },
+  {
+    "id": "T06",
+    "name": "车库点返回 → 回主菜单并自动用最新进度重载 3D 展厅：金币 20 / 当前赛车「赤焰 SR」/ 车辆序号 2 / 2",
+    "pass": true,
+    "detail": "{\"showroom\":{\"mode\":\"menu\",\"previewId\":\"speedster\",\"equipped\":\"speedster\",\"coins\":20,\"cars\":[\"starter\",\"speedster\"],\"upg\":{\"starter\":[0,0,0,0],\"speedster\":[1,0,0,0]},\"stats\":{\"fps\":60,\"drawCalls\":58,\"triangles\":29520,\"carId\":\"speedster\",\"yaw\":-0.412,\"viewMode\":\"menu\"}},\"ui\":{\"coins\":\"20\",\"plate\":\"赤焰 SR\",\"idx\":\"2 / 2\"}}"
+  },
+  {
+    "id": "T07",
+    "name": "主菜单车辆切换：点「‹」切到上一辆已拥有车辆 → 进度 car=starter，3D 车辆 carId=starter，展示铭牌更新为疾风 GT",
+    "pass": true,
+    "detail": "{\"progressCar\":\"starter\",\"showroom\":{\"mode\":\"menu\",\"previewId\":\"starter\",\"equipped\":\"starter\",\"coins\":20,\"cars\":[\"starter\",\"speedster\"],\"upg\":{\"starter\":[0,0,0,0],\"speedster\":[1,0,0,0]},\"stats\":{\"fps\":50,\"drawCalls\":58,\"triangles\":29520,\"carId\":\"starter\",\"yaw\":-0.247,\"viewMode\":\"menu\"}}}"
+  },
+  {
+    "id": "T08",
+    "name": "赛事选择页（全屏实景）：5 条赛道缩略卡 + 左侧当前赛事（海景直道 / 玩法类型 / 难度 / 时限 / 金币 / 评级线 / 最佳纪录）；背景为真实赛道预览图 1-coast；未通关时 4 关锁定",
+    "pass": true,
+    "detail": "{\"title\":\"赛事选择\",\"tabs\":[{\"id\":\"coast-straight\",\"cls\":\"lv-tab active\"},{\"id\":\"stunt-skyway\",\"cls\":\"lv-tab locked\"},{\"id\":\"obstacle-foundry\",\"cls\":\"lv-tab locked\"},{\"id\":\"highway-riviera\",\"cls\":\"lv-tab locked\"},{\"id\":\"physics-canyon\",\"cls\":\"lv-tab locked\"}],\"heroName\":\"海景直道\",\"lockedCount\":4,\"heroTag\":\"基础驾驶\",\"diff\":\"难度 1\",\"bgImg\":\"url(\\\"/static/previews/1-coast.jpg\\\")\",\"imgOk\":true,\"tabsText\":[\"1 海景直道 基础驾驶 · 难度 1 可挑战\",\"2 云端回环 A 特技飞车 · 难度 4 未解锁\",\"3 钢构回廊 B 障碍挑战 · 难度 4 未解锁\",\"4 山海长路 C 公路竞速 · 难度 3 未解锁\",\"5 峡谷试炼 D 物理挑战 · 难度 4 未解锁\"]}"
+  },
+  {
+    "id": "T09",
+    "name": "赛事选择交互：点锁定关卡「云端回环」→ 详情切换为该关预览图 2-stunt、开始按钮变为「未解锁 LOCKED」且点击不跳转；点回第 1 关「开始比赛」→ 进入游戏页 iframe（level=coast-straight）",
+    "pass": true,
+    "detail": "{\"lockedUi\":{\"heroName\":\"云端回环\",\"lockedBtn\":true,\"btnText\":\"未解锁LOCKED\",\"bg\":\"url(\\\"/static/previews/2-stunt.jpg\\\")\",\"hint\":\"通关「海景直道」后解锁\"},\"stillLevels\":true,\"gameSrc\":\"/hybrid/html/game/index.html?level=coast-straight&sound=1&quality=high&car=starter&upg=0,0,0,0\"}"
+  },
+  {
+    "id": "T10",
+    "name": "设置页（统一视觉改版后功能不变）：切音效关 + 画质低 → er_settings = {sound:false, quality:\"low\"}",
+    "pass": true,
+    "detail": "{\"sound\":false,\"quality\":\"low\"}"
+  },
+  {
+    "id": "T11",
+    "name": "通关联动：写入第 1 关 S 级通关与最佳 21.5s 后回到赛事页 → 锁定数 4→3、第 2 关解锁、第 1 关显示 S 评级徽章与最佳 00:21.50",
+    "pass": true,
+    "detail": "{\"locked\":3,\"rankS\":1,\"heroBest\":\"00:21.50\",\"tab2Unlocked\":true,\"bestText\":\"1 海景直道 基础驾驶 · 难度 1 S 00:21.50\"}"
+  },
+  {
+    "id": "T12",
+    "name": "外壳全流程无控制台错误 / 未捕获异常",
+    "pass": true,
+    "detail": "[]"
+  }
+]

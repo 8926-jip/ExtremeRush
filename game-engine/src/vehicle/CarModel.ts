@@ -12,8 +12,8 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { VehicleState } from './VehiclePhysics'
 
-const WHEEL_RADIUS = 0.345
-const WHEEL_X = 0.86
+const WHEEL_RADIUS = 0.36
+const WHEEL_X = 0.88
 const WHEEL_Z_FRONT = -1.38
 const WHEEL_Z_REAR = 1.32
 const RING_N = 24
@@ -27,6 +27,10 @@ export function accentForPaint(paintColor: number): number {
       return 0xffd166
     case 0x2f8cff:
       return 0xe8f4ff
+    case 0x2c3138:
+      return 0xff7a33
+    case 0xcfd6de:
+      return 0x14171c
     default:
       return 0xf3ead6
   }
@@ -41,35 +45,35 @@ interface Section {
 
 /** 下车身控制截面：低鼻锥 → 前轮拱肩 → 收腰 → 后翼子板 → 短尾 */
 const BODY_CTRL: Section[] = [
-  { z: -2.26, w: 0.6, yb: 0.24, yt: 0.5 },
-  { z: -2.18, w: 0.76, yb: 0.19, yt: 0.57 },
-  { z: -2.05, w: 0.875, yb: 0.17, yt: 0.645 },
-  { z: -1.86, w: 0.95, yb: 0.16, yt: 0.72 },
-  { z: -1.6, w: 0.975, yb: 0.16, yt: 0.785 },
-  { z: -1.36, w: 0.972, yb: 0.16, yt: 0.815 },
-  { z: -1.08, w: 0.94, yb: 0.16, yt: 0.84 },
-  { z: -0.72, w: 0.905, yb: 0.16, yt: 0.862 },
-  { z: -0.2, w: 0.895, yb: 0.16, yt: 0.875 },
-  { z: 0.45, w: 0.91, yb: 0.16, yt: 0.89 },
-  { z: 0.95, w: 0.955, yb: 0.165, yt: 0.915 },
-  { z: 1.3, w: 0.975, yb: 0.17, yt: 0.93 },
-  { z: 1.72, w: 0.955, yb: 0.19, yt: 0.935 },
-  { z: 2.0, w: 0.9, yb: 0.215, yt: 0.92 },
-  { z: 2.17, w: 0.82, yb: 0.26, yt: 0.885 },
-  { z: 2.26, w: 0.69, yb: 0.33, yt: 0.8 }
+  { z: -2.28, w: 0.6, yb: 0.22, yt: 0.46 },
+  { z: -2.2, w: 0.78, yb: 0.18, yt: 0.53 },
+  { z: -2.06, w: 0.9, yb: 0.16, yt: 0.6 },
+  { z: -1.86, w: 0.965, yb: 0.155, yt: 0.67 },
+  { z: -1.6, w: 0.99, yb: 0.15, yt: 0.73 },
+  { z: -1.36, w: 0.985, yb: 0.15, yt: 0.76 },
+  { z: -1.08, w: 0.945, yb: 0.15, yt: 0.79 },
+  { z: -0.72, w: 0.91, yb: 0.15, yt: 0.815 },
+  { z: -0.2, w: 0.9, yb: 0.15, yt: 0.825 },
+  { z: 0.45, w: 0.925, yb: 0.15, yt: 0.84 },
+  { z: 0.95, w: 0.975, yb: 0.155, yt: 0.865 },
+  { z: 1.3, w: 0.995, yb: 0.16, yt: 0.88 },
+  { z: 1.72, w: 0.97, yb: 0.18, yt: 0.885 },
+  { z: 2.02, w: 0.91, yb: 0.2, yt: 0.87 },
+  { z: 2.18, w: 0.83, yb: 0.24, yt: 0.835 },
+  { z: 2.27, w: 0.7, yb: 0.31, yt: 0.76 }
 ]
 
 /** 座舱罩控制截面：前挡底部 → 车顶 → 快背 → 尾部收口 */
 const CABIN_CTRL: Section[] = [
-  { z: -1.04, w: 0.79, yb: 0.845, yt: 0.878 },
-  { z: -0.86, w: 0.755, yb: 0.84, yt: 1.025 },
-  { z: -0.62, w: 0.715, yb: 0.84, yt: 1.14 },
-  { z: -0.3, w: 0.685, yb: 0.84, yt: 1.205 },
-  { z: 0.05, w: 0.675, yb: 0.84, yt: 1.225 },
-  { z: 0.42, w: 0.68, yb: 0.84, yt: 1.215 },
-  { z: 0.85, w: 0.71, yb: 0.84, yt: 1.17 },
-  { z: 1.2, w: 0.755, yb: 0.84, yt: 1.085 },
-  { z: 1.42, w: 0.78, yb: 0.845, yt: 0.95 }
+  { z: -1.06, w: 0.8, yb: 0.8, yt: 0.83 },
+  { z: -0.86, w: 0.765, yb: 0.795, yt: 0.965 },
+  { z: -0.6, w: 0.725, yb: 0.795, yt: 1.075 },
+  { z: -0.28, w: 0.695, yb: 0.8, yt: 1.13 },
+  { z: 0.06, w: 0.685, yb: 0.8, yt: 1.155 },
+  { z: 0.44, w: 0.69, yb: 0.8, yt: 1.145 },
+  { z: 0.88, w: 0.72, yb: 0.8, yt: 1.1 },
+  { z: 1.24, w: 0.765, yb: 0.8, yt: 1.02 },
+  { z: 1.46, w: 0.79, yb: 0.805, yt: 0.89 }
 ]
 
 function catmull(p0: number, p1: number, p2: number, p3: number, t: number): number {
@@ -175,8 +179,8 @@ function buildGlassFromCabin(loft: LoftResult): THREE.BufferGeometry | null {
   const outNrm: number[] = []
   const inSet = (set: number[], v: number): boolean => set.includes(v)
   const TOP_COLS = [4, 5, 6, 7]
-  const RIGHT_COLS = [22, 23, 0, 1, 2]
-  const LEFT_COLS = [10, 11, 12, 13, 14]
+  const RIGHT_COLS = [23, 0, 1]
+  const LEFT_COLS = [11, 12, 13]
   const pushVert = (vi: number): void => {
     outPos.push(pos.getX(vi) + nrm.getX(vi) * 0.012, pos.getY(vi) + nrm.getY(vi) * 0.012, pos.getZ(vi) + nrm.getZ(vi) * 0.012)
     outNrm.push(nrm.getX(vi), nrm.getY(vi), nrm.getZ(vi))
@@ -186,9 +190,9 @@ function buildGlassFromCabin(loft: LoftResult): THREE.BufferGeometry | null {
     for (let i = 0; i < RING_N; i++) {
       let isGlass = false
       // 前挡风 / 后窗（顶面四边形列）
-      if (inSet(TOP_COLS, i) && ((zMid > -1.02 && zMid < -0.36) || (zMid > 0.52 && zMid < 1.3))) isGlass = true
+      if (inSet(TOP_COLS, i) && ((zMid > -1.0 && zMid < -0.38) || (zMid > 0.56 && zMid < 1.28))) isGlass = true
       // 侧窗（左右两侧中段）
-      if ((inSet(RIGHT_COLS, i) || inSet(LEFT_COLS, i)) && zMid > -0.56 && zMid < 0.76) isGlass = true
+      if ((inSet(RIGHT_COLS, i) || inSet(LEFT_COLS, i)) && zMid > -0.5 && zMid < 0.68) isGlass = true
       if (!isGlass) continue
       const a = grid[j][i]
       const b = grid[j + 1][i]
@@ -275,6 +279,17 @@ function createLiveryTexture(paintColor: number, accentColor: number): THREE.Can
     ctx.fillRect(0.878 * W, 0, 0.006 * W, H)
     ctx.fillRect(0.616 * W, 0, 0.006 * W, H)
 
+    // 车肩折线（侧面高光/暗线增强曲面层次）与引擎盖中央折线
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'
+    ctx.fillRect(0.085 * W, 0, 0.008 * W, H)
+    ctx.fillRect(0.415 * W, 0, 0.008 * W, H)
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'
+    ctx.fillRect(0.07 * W, 0, 0.008 * W, H)
+    ctx.fillRect(0.43 * W, 0, 0.008 * W, H)
+    ctx.fillStyle = 'rgba(0,0,0,0.34)'
+    ctx.fillRect(0.228 * W, 0.0, 0.004 * W, H)
+    ctx.fillRect(0.272 * W, 0.0, 0.004 * W, H)
+
     // 分缝线（只在侧面区域画短横线）
     const seam = (v: number, u0: number, u1: number): void => {
       ctx.fillStyle = 'rgba(8,10,14,0.55)'
@@ -292,6 +307,71 @@ function createLiveryTexture(paintColor: number, accentColor: number): THREE.Can
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 4
   tex.needsUpdate = true
+  return tex
+}
+
+/// 车漆金属颗粒粗糙度贴图（细微明暗噪声，打破塑料感）
+function createFlakeTexture(): THREE.CanvasTexture {
+  const S = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = S
+  canvas.height = S
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#c8c8c8'
+    ctx.fillRect(0, 0, S, S)
+    let sd = 1234567
+    const rnd = (): number => {
+      sd = (sd * 1664525 + 1013904223) >>> 0
+      return sd / 4294967296
+    }
+    for (let i = 0; i < 9000; i++) {
+      const v = Math.round(170 + rnd() * 85)
+      ctx.fillStyle = `rgba(${v},${v},${v},0.55)`
+      ctx.fillRect(rnd() * S, rnd() * S, 1, 1)
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(6, 6)
+  return tex
+}
+
+/// 碳纤维斜纹贴图（深色经纬编织，用于前唇 / 侧裙 / 扩散器 / 尾翼）
+function createCarbonTexture(): THREE.CanvasTexture {
+  const S = 64
+  const canvas = document.createElement('canvas')
+  canvas.width = S
+  canvas.height = S
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#171a1f'
+    ctx.fillRect(0, 0, S, S)
+    const cell = 8
+    for (let y = 0; y < S; y += cell) {
+      for (let x = 0; x < S; x += cell) {
+        const even = ((x / cell) + (y / cell)) % 2 === 0
+        const g = ctx.createLinearGradient(x, y, x + cell, y + cell)
+        if (even) {
+          g.addColorStop(0, '#2c3138')
+          g.addColorStop(0.5, '#1b1f25')
+          g.addColorStop(1, '#262b32')
+        } else {
+          g.addColorStop(0, '#12151a')
+          g.addColorStop(0.5, '#20242b')
+          g.addColorStop(1, '#14171c')
+        }
+        ctx.fillStyle = g
+        ctx.fillRect(x, y, cell, cell)
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(8, 8)
+  tex.colorSpace = THREE.SRGBColorSpace
   return tex
 }
 
@@ -364,21 +444,34 @@ export class CarModel {
 
     // ---------------- 材质 ----------------
     const liveryTex = createLiveryTexture(paintColor, accentColor)
+    const flakeTex = createFlakeTexture()
+    const carbonTex = createCarbonTexture()
     const paint = new THREE.MeshPhysicalMaterial({
       map: liveryTex,
+      roughnessMap: flakeTex,
       color: 0xffffff,
-      metalness: 0.45,
-      roughness: 0.26,
+      metalness: 0.68,
+      roughness: 0.32,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      envMapIntensity: 1.15
+      clearcoatRoughness: 0.035,
+      envMapIntensity: 1.35
+    })
+    const paintSolid = new THREE.MeshPhysicalMaterial({
+      color: paintColor,
+      metalness: 0.68,
+      roughness: 0.32,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.035,
+      envMapIntensity: 1.35
     })
     const carbon = new THREE.MeshPhysicalMaterial({
-      color: 0x0d1014,
-      metalness: 0.5,
-      roughness: 0.36,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.2
+      map: carbonTex,
+      color: 0xffffff,
+      metalness: 0.55,
+      roughness: 0.34,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.14,
+      envMapIntensity: 1.1
     })
     const chrome = new THREE.MeshStandardMaterial({ color: 0x9aa2ad, metalness: 1.0, roughness: 0.16 })
     const glass = new THREE.MeshPhysicalMaterial({
@@ -452,6 +545,7 @@ export class CarModel {
     })
     this.disposables.push(
       paint,
+      paintSolid,
       carbon,
       chrome,
       glass,
@@ -468,7 +562,9 @@ export class CarModel {
       this.tailGlowMat,
       headGlowMat,
       this.flameMat,
-      liveryTex
+      liveryTex,
+      flakeTex,
+      carbonTex
     )
 
     // ---------------- 车身与座舱罩（放样 + 平滑法线） ----------------
@@ -506,16 +602,11 @@ export class CarModel {
         // 侧裙 + 小翼片
         carbonParts.push(boxGeo(0.07, 0.075, 2.1, side * 0.955, 0.15, 0.02))
         carbonParts.push(boxGeo(0.1, 0.02, 0.2, side * 0.99, 0.12, -0.95))
-        // 轮眉唇边（半圆环）+ 轮拱内衬（开口圆筒）
-        for (const wz of [WHEEL_Z_FRONT, WHEEL_Z_REAR]) {
-          const lip = new THREE.TorusGeometry(0.45, 0.032, 6, 20, Math.PI)
-          lip.rotateY(Math.PI / 2)
-          lip.translate(side * 0.955, WHEEL_RADIUS, wz)
-          carbonParts.push(lip)
-          const liner = new THREE.CylinderGeometry(0.43, 0.43, 0.1, 20, 1, true).rotateZ(Math.PI / 2)
-          liner.translate(side * 0.91, WHEEL_RADIUS, wz)
-          carbonParts.push(liner)
-        }
+        // 隐藏式门把手
+        carbonParts.push(boxGeo(0.018, 0.026, 0.17, side * 0.928, 0.72, 0.12))
+        // 前保险杠两侧进气口（碳纤，打断前脸大面积车漆）
+        carbonParts.push(boxGeo(0.46, 0.13, 0.07, side * 0.58, 0.31, -2.27, 0, side * -0.25))
+        carbonParts.push(boxGeo(0.2, 0.07, 0.06, side * 0.72, 0.43, -2.19, 0, side * -0.38))
         // 后视镜（碳纤壳 + 细支臂）
         const cap = new THREE.SphereGeometry(0.1, 12, 8)
         cap.scale(1.25, 0.55, 0.8)
@@ -525,62 +616,108 @@ export class CarModel {
         // 侧进气口（后轮前，贴合车身的细长斜切口）
         carbonParts.push(boxGeo(0.028, 0.085, 0.34, side * 0.945, 0.63, 0.78, 0, side * 0.1, 0.2))
       }
-      // 车尾扩散器 + 5 片导流鳍 + 后包围
-      carbonParts.push(boxGeo(1.68, 0.12, 0.42, 0, 0.235, 2.12, -0.12))
-      carbonParts.push(boxGeo(1.72, 0.16, 0.12, 0, 0.4, 2.22))
-      for (const fx of [-0.62, -0.31, 0, 0.31, 0.62]) {
-        carbonParts.push(boxGeo(0.032, 0.16, 0.42, fx, 0.2, 2.1, -0.12))
+      // 车尾扩散器 + 7 片导流鳍 + 后包围 + 中置双出排气围框
+      carbonParts.push(boxGeo(1.72, 0.12, 0.44, 0, 0.22, 2.14, -0.14))
+      carbonParts.push(boxGeo(1.76, 0.18, 0.12, 0, 0.39, 2.24))
+      for (const fx of [-0.72, -0.48, -0.24, 0, 0.24, 0.48, 0.72]) {
+        carbonParts.push(boxGeo(0.03, 0.17, 0.44, fx, 0.19, 2.12, -0.14))
       }
+      carbonParts.push(boxGeo(0.44, 0.2, 0.1, 0, 0.44, 2.26))
       // 尾翼：鹅颈支架 + 挤出翼型主翼 + 端板
       for (const side of [-1, 1]) {
-        carbonParts.push(boxGeo(0.05, 0.3, 0.13, side * 0.5, 0.995, 1.98, 0.14))
-        carbonParts.push(boxGeo(0.032, 0.2, 0.46, side * 0.87, 1.12, 2.04))
+        carbonParts.push(boxGeo(0.045, 0.27, 0.12, side * 0.5, 0.96, 1.99, 0.14))
+        carbonParts.push(boxGeo(0.028, 0.17, 0.44, side * 0.89, 1.07, 2.04))
       }
-      carbonParts.push(wingGeo(0.4, 0.06, 1.72, -0.86, 1.14, 2.03, 0.16))
+      carbonParts.push(wingGeo(0.38, 0.05, 1.78, -0.89, 1.09, 2.03, 0.17))
       // 引擎盖散热口（左右一对）
       for (const side of [-1, 1]) {
-        carbonParts.push(boxGeo(0.3, 0.018, 0.24, side * 0.38, 0.855, -0.9, 0.24))
+        carbonParts.push(boxGeo(0.28, 0.018, 0.24, side * 0.38, 0.805, -0.9, 0.2))
       }
       // 车顶鲨鱼鳍天线
       const fin = new THREE.ConeGeometry(0.035, 0.12, 4)
       fin.scale(1, 1, 2.2)
       fin.rotateX(-0.5)
-      fin.translate(0, 1.27, 0.62)
+      fin.translate(0, 1.2, 0.62)
       carbonParts.push(fin)
     }
     this.addMerged(carbonParts, carbon, 'CarCarbon', this.exterior, true)
 
+    // ---------------- 宽体轮眉（同车漆色实心拱形套件，包住外露车轮） ----------------
+    {
+      const fenderParts: THREE.BufferGeometry[] = []
+      const rIn = 0.385
+      const rOut = 0.475
+      const a0 = -0.34
+      const a1 = Math.PI + 0.34
+      const N = 14
+      for (const side of [-1, 1]) {
+        for (const wz of [WHEEL_Z_FRONT, WHEEL_Z_REAR]) {
+          const shape = new THREE.Shape()
+          for (let i = 0; i <= N; i++) {
+            const a = a0 + ((a1 - a0) * i) / N
+            const u = wz + Math.cos(a) * rOut
+            const v = WHEEL_RADIUS + Math.sin(a) * rOut
+            if (i === 0) shape.moveTo(u, v)
+            else shape.lineTo(u, v)
+          }
+          for (let i = N; i >= 0; i--) {
+            const a = a0 + ((a1 - a0) * i) / N
+            shape.lineTo(wz + Math.cos(a) * rIn, WHEEL_RADIUS + Math.sin(a) * rIn)
+          }
+          shape.closePath()
+          const arch = new THREE.ExtrudeGeometry(shape, {
+            depth: 0.12,
+            bevelEnabled: true,
+            bevelThickness: 0.018,
+            bevelSize: 0.016,
+            bevelSegments: 2,
+            steps: 1,
+            curveSegments: 1
+          })
+          arch.rotateY(-Math.PI / 2)
+          if (side > 0) arch.translate(1.055, 0, 0)
+          else arch.translate(-0.935, 0, 0)
+          fenderParts.push(arch)
+        }
+      }
+      this.addMerged(fenderParts, paintSolid, 'CarFenders', this.exterior, true)
+    }
+
     // ---------------- 车灯 ----------------
     const headParts: THREE.BufferGeometry[] = []
     for (const side of [-1, 1]) {
-      headParts.push(boxGeo(0.42, 0.05, 0.05, side * 0.57, 0.565, -2.2, 0, side * -0.28))
-      headParts.push(boxGeo(0.3, 0.02, 0.04, side * 0.56, 0.495, -2.235, 0, side * -0.28))
-      headParts.push(boxGeo(0.1, 0.035, 0.04, side * 0.74, 0.35, -2.17, 0, side * -0.4))
+      // 主灯组（细长透镜）+ Y 形日行灯（三条发光细条）
+      headParts.push(boxGeo(0.4, 0.05, 0.05, side * 0.58, 0.5, -2.235, 0, side * -0.3))
+      headParts.push(boxGeo(0.22, 0.024, 0.035, side * 0.56, 0.545, -2.225, 0, side * -0.3))
+      headParts.push(boxGeo(0.2, 0.024, 0.035, side * 0.62, 0.445, -2.235, 0, side * -0.3, side * 0.25))
+      headParts.push(boxGeo(0.2, 0.024, 0.035, side * 0.575, 0.4, -2.225, 0, side * -0.38))
+      // 侧进气灯
+      headParts.push(boxGeo(0.09, 0.03, 0.035, side * 0.775, 0.32, -2.09, 0, side * -0.45))
     }
     this.addMerged(headParts, headlight, 'CarHeadlights', this.exterior, false)
 
     const tailParts: THREE.BufferGeometry[] = [
-      boxGeo(0.7, 0.055, 0.045, -0.42, 0.82, 2.255, 0, 0.16),
-      boxGeo(0.7, 0.055, 0.045, 0.42, 0.82, 2.255, 0, -0.16),
-      boxGeo(0.05, 0.17, 0.045, -0.8, 0.73, 2.2, 0, 0.24),
-      boxGeo(0.05, 0.17, 0.045, 0.8, 0.73, 2.2, 0, -0.24)
+      boxGeo(0.7, 0.045, 0.045, -0.42, 0.74, 2.285, 0, 0.16),
+      boxGeo(0.7, 0.045, 0.045, 0.42, 0.74, 2.285, 0, -0.16),
+      boxGeo(0.045, 0.16, 0.045, -0.8, 0.67, 2.235, 0, 0.24),
+      boxGeo(0.045, 0.16, 0.045, 0.8, 0.67, 2.235, 0, -0.24)
     ]
     this.addMerged(tailParts, this.taillightMat, 'CarTaillights', this.exterior, false)
 
     const reverseParts: THREE.BufferGeometry[] = [
-      boxGeo(0.13, 0.04, 0.04, -0.5, 0.635, 2.235),
-      boxGeo(0.13, 0.04, 0.04, 0.5, 0.635, 2.235)
+      boxGeo(0.13, 0.04, 0.04, -0.5, 0.58, 2.265),
+      boxGeo(0.13, 0.04, 0.04, 0.5, 0.58, 2.265)
     ]
     this.addMerged(reverseParts, this.reverseMat, 'CarReverse', this.exterior, false)
 
-    // 四出排气（镀铬）
+    // 中置双出大口径排气（镀铬外圈 + 深色内壁）
     const exhaustParts: THREE.BufferGeometry[] = []
-    for (const x of [-0.52, -0.36, 0.36, 0.52]) {
-      const tip = new THREE.CylinderGeometry(0.052, 0.058, 0.18, 12, 1, true).rotateX(Math.PI / 2)
-      tip.translate(x, 0.285, 2.2)
+    for (const x of [-0.13, 0.13]) {
+      const tip = new THREE.CylinderGeometry(0.078, 0.084, 0.2, 16, 1, true).rotateX(Math.PI / 2)
+      tip.translate(x, 0.43, 2.3)
       exhaustParts.push(tip)
-      const inner = new THREE.CylinderGeometry(0.042, 0.042, 0.1, 10, 1, true).rotateX(Math.PI / 2)
-      inner.translate(x, 0.285, 2.19)
+      const inner = new THREE.CylinderGeometry(0.064, 0.064, 0.12, 12, 1, true).rotateX(Math.PI / 2)
+      inner.translate(x, 0.43, 2.29)
       exhaustParts.push(inner)
     }
     this.addMerged(exhaustParts, chrome, 'CarExhaust', this.exterior, false)
@@ -588,13 +725,13 @@ export class CarModel {
     // ---------------- 光晕平面（加色，替代 Bloom） ----------------
     {
       const tailGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), this.tailGlowMat)
-      tailGlow.position.set(0, 0.8, 2.3)
+      tailGlow.position.set(0, 0.74, 2.32)
       tailGlow.renderOrder = 3
       this.exterior.add(tailGlow)
       this.disposables.push(tailGlow.geometry)
 
       const headGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.36), headGlowMat)
-      headGlow.position.set(0, 0.53, -2.3)
+      headGlow.position.set(0, 0.48, -2.34)
       headGlow.rotation.y = Math.PI
       headGlow.renderOrder = 3
       this.exterior.add(headGlow)
@@ -604,9 +741,9 @@ export class CarModel {
     // 排气火焰
     {
       const flameParts: THREE.BufferGeometry[] = []
-      for (const x of [-0.44, 0.44]) {
-        const f = new THREE.PlaneGeometry(0.22, 0.55)
-        f.translate(x, 0.285, 2.42)
+      for (const x of [-0.13, 0.13]) {
+        const f = new THREE.PlaneGeometry(0.2, 0.5)
+        f.translate(x, 0.43, 2.5)
         flameParts.push(f)
       }
       const fg = mergeGeometries(flameParts)
@@ -680,10 +817,10 @@ export class CarModel {
     // ---------------- 车轮：Lathe 轮胎 + 10 辐轮毂 + 刹车盘 + 红色卡钳 ----------------
     const tireGeo = this.buildTireGeometry()
     const rimGeo = this.buildRimGeometry()
-    const discGeo = new THREE.CylinderGeometry(0.168, 0.168, 0.026, 22).rotateZ(Math.PI / 2)
+    const discGeo = new THREE.CylinderGeometry(0.182, 0.182, 0.026, 22).rotateZ(Math.PI / 2)
     this.disposables.push(tireGeo, tire, rim, discMat, caliper, discGeo)
     if (rimGeo) this.disposables.push(rimGeo)
-    const calGeo = new THREE.BoxGeometry(0.07, 0.15, 0.1)
+    const calGeo = new THREE.BoxGeometry(0.075, 0.16, 0.105)
 
     const wheelPositions: Array<[number, number, number]> = [
       [-WHEEL_X, WHEEL_Z_FRONT, -1],
@@ -707,7 +844,7 @@ export class CarModel {
       spinGroup.add(discMesh)
       steerGroup.add(spinGroup)
       const calMesh = new THREE.Mesh(calGeo, caliper)
-      calMesh.position.set(side * 0.035, 0.045, -0.12)
+      calMesh.position.set(side * 0.04, 0.05, -0.13)
       steerGroup.add(calMesh)
       this.wheelsGroup.add(steerGroup)
       if (index < 2) this.steerGroups.push(steerGroup)
@@ -723,19 +860,19 @@ export class CarModel {
 
   /** Lathe 轮胎：胎面平直 + 胎肩圆弧 + 胎壁外鼓 + 胎圈内收（绕 Y 轴生成后转到 X 轴） */
   private buildTireGeometry(): THREE.BufferGeometry {
-    const half = 0.138
+    const half = 0.14
     const pts: THREE.Vector2[] = [
-      new THREE.Vector2(0.246, -half),
-      new THREE.Vector2(0.275, -half),
-      new THREE.Vector2(0.312, -0.125),
-      new THREE.Vector2(0.336, -0.105),
-      new THREE.Vector2(0.346, -0.07),
-      new THREE.Vector2(0.35, 0),
-      new THREE.Vector2(0.346, 0.07),
-      new THREE.Vector2(0.336, 0.105),
-      new THREE.Vector2(0.312, 0.125),
-      new THREE.Vector2(0.275, half),
-      new THREE.Vector2(0.246, half)
+      new THREE.Vector2(0.262, -half),
+      new THREE.Vector2(0.296, -half),
+      new THREE.Vector2(0.334, -0.126),
+      new THREE.Vector2(0.356, -0.108),
+      new THREE.Vector2(0.366, -0.072),
+      new THREE.Vector2(0.371, 0),
+      new THREE.Vector2(0.366, 0.072),
+      new THREE.Vector2(0.356, 0.108),
+      new THREE.Vector2(0.334, 0.126),
+      new THREE.Vector2(0.296, half),
+      new THREE.Vector2(0.262, half)
     ]
     const g = new THREE.LatheGeometry(pts, 30)
     g.rotateZ(Math.PI / 2)
@@ -745,21 +882,24 @@ export class CarModel {
   /** 轮毂：开口轮辋 + 双唇边 + 10 辐 + 中心盖 + 刹车盘（一次合并） */
   private buildRimGeometry(): THREE.BufferGeometry | null {
     const parts: THREE.BufferGeometry[] = []
-    const barrel = new THREE.CylinderGeometry(0.248, 0.248, 0.25, 24, 1, true).rotateZ(Math.PI / 2)
+    const barrel = new THREE.CylinderGeometry(0.264, 0.264, 0.275, 26, 1, true).rotateZ(Math.PI / 2)
     parts.push(barrel)
     for (const s of [-1, 1]) {
-      const lip = new THREE.TorusGeometry(0.248, 0.016, 8, 26).rotateY(Math.PI / 2)
-      lip.translate(s * 0.128, 0, 0)
+      const lip = new THREE.TorusGeometry(0.264, 0.017, 8, 28).rotateY(Math.PI / 2)
+      lip.translate(s * 0.14, 0, 0)
       parts.push(lip)
     }
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2
-      const spoke = new THREE.BoxGeometry(0.19, 0.225, 0.026)
-      spoke.translate(0, 0.132, 0)
-      spoke.rotateX(a)
-      parts.push(spoke)
+    // 5 组双辐（共 10 根细辐，成对夹角 ±7°）
+    for (let g = 0; g < 5; g++) {
+      for (const d of [-1, 1]) {
+        const a = (g / 5) * Math.PI * 2 + d * 0.12
+        const spoke = new THREE.BoxGeometry(0.2, 0.24, 0.024)
+        spoke.translate(0, 0.145, 0)
+        spoke.rotateX(a)
+        parts.push(spoke)
+      }
     }
-    const hub = new THREE.CylinderGeometry(0.052, 0.058, 0.26, 16).rotateZ(Math.PI / 2)
+    const hub = new THREE.CylinderGeometry(0.056, 0.062, 0.285, 16).rotateZ(Math.PI / 2)
     parts.push(hub)
     const merged = mergeGeometries(parts)
     parts.forEach((g) => g.dispose())

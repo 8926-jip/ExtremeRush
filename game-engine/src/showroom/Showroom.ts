@@ -153,7 +153,7 @@ export interface ShowroomStats {
   triangles: number
   carId: string | null
   yaw: number
-  viewMode: 'menu' | 'garage'
+  viewMode: 'menu' | 'garage' | 'studio'
 }
 
 export class Showroom {
@@ -175,7 +175,10 @@ export class Showroom {
   private readonly dustSpeeds: Float32Array
   private car: CarModel | null = null
   private carId: string | null = null
-  private viewMode: 'menu' | 'garage' = 'menu'
+  private viewMode: 'menu' | 'garage' | 'studio' = 'menu'
+  private presetActive = false
+  private preset: [number, number, number, number, number, number] | null = null
+  private cockpitDemo = false
   private yaw = -0.62
   private autoRotate = true
   private dragging = false
@@ -189,7 +192,7 @@ export class Showroom {
   private fpsFrames = 0
   private resizeObserver: ResizeObserver | null = null
 
-  constructor(container: HTMLElement, mode: 'menu' | 'garage') {
+  constructor(container: HTMLElement, mode: 'menu' | 'garage' | 'studio') {
     this.container = container
     this.viewMode = mode
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false })
@@ -310,6 +313,68 @@ export class Showroom {
       this.disposables.push(shadowTex, shadowGeo, shadowMat)
     }
 
+    // ---------- ER-008-CAR：专业影棚建筑层次（顶部灯架 / 墙面灯带 / 品牌墙 / 立柱） ----------
+    {
+      const addMesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): void => {
+        const m = new THREE.Mesh(geo, mat)
+        m.position.set(x, y, z)
+        this.scene.add(m)
+        this.disposables.push(geo, mat)
+      }
+      addMesh(new THREE.TorusGeometry(9.4, 0.16, 8, 64).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x232933, metalness: 0.7, roughness: 0.45 }), 0, 8.2, 0)
+      const barGeo = new THREE.BoxGeometry(3.4, 0.1, 0.42)
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + 0.3
+        const r = 6.4
+        const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xeaf2ff : 0xffe4c4, toneMapped: false })
+        const m = new THREE.Mesh(barGeo, mat)
+        m.position.set(Math.cos(a) * r, 7.85, Math.sin(a) * r)
+        m.rotation.y = -a + Math.PI / 2
+        this.scene.add(m)
+        this.disposables.push(mat)
+      }
+      this.disposables.push(barGeo)
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + 0.1
+        const r = 14.6
+        const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6a2a : 0x3ad7ff, toneMapped: false })
+        const geo = new THREE.BoxGeometry(0.1, 5.6, 0.1)
+        const m = new THREE.Mesh(geo, mat)
+        m.position.set(Math.cos(a) * r, 3.1, Math.sin(a) * r)
+        this.scene.add(m)
+        this.disposables.push(geo, mat)
+      }
+      const wc = document.createElement('canvas')
+      wc.width = 1024
+      wc.height = 256
+      const wx = wc.getContext('2d')
+      if (wx) {
+        wx.clearRect(0, 0, 1024, 256)
+        wx.fillStyle = 'rgba(238,244,255,0.92)'
+        wx.font = 'italic 900 132px "Helvetica Neue", Arial, sans-serif'
+        wx.textBaseline = 'middle'
+        wx.fillText('EXTREME RUSH', 34, 118)
+        wx.fillStyle = '#ff6a2a'
+        wx.fillRect(38, 196, 520, 8)
+        wx.fillStyle = 'rgba(160,190,225,0.85)'
+        wx.font = '700 36px "Helvetica Neue", Arial, sans-serif'
+        wx.fillText('PERFORMANCE  STUDIO  ·  ER-008', 38, 232)
+      }
+      const wtex = new THREE.CanvasTexture(wc)
+      wtex.colorSpace = THREE.SRGBColorSpace
+      const wmat = new THREE.MeshBasicMaterial({ map: wtex, transparent: true, toneMapped: false, depthWrite: false })
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), wmat)
+      const wa = -2.5
+      wall.position.set(Math.cos(wa) * 15.0, 5.6, Math.sin(wa) * 15.0)
+      wall.lookAt(0, 2.2, 0)
+      this.scene.add(wall)
+      this.disposables.push(wtex, wmat, wall.geometry)
+      for (const a of [-1.05, -0.35, 0.35, 1.05, 2.25, 3.55]) {
+        const rr = 11.6
+        addMesh(new THREE.BoxGeometry(0.55, 9, 0.55), new THREE.MeshStandardMaterial({ color: 0x1b2029, metalness: 0.5, roughness: 0.5 }), Math.cos(a) * rr, 4.5, Math.sin(a) * rr)
+      }
+    }
+
     // ---------- 灯光 ----------
     const hemi = new THREE.HemisphereLight(0x8fb6ff, 0x1a1410, 0.4)
     this.scene.add(hemi)
@@ -386,22 +451,50 @@ export class Showroom {
     this.raf = requestAnimationFrame(this.loop)
   }
 
-  /** 布局：menu 时把车放到画面右侧（左侧留给标题与菜单），garage 居中偏下 */
-  setLayout(mode: 'menu' | 'garage'): void {
+  /** 固定机位（ER-008-CAR 车辆审核展示用）：az/el 为角度，distMul 为距离倍率，tx/ty/tz 为观察目标 */
+  setViewPreset(azDeg: number, elDeg: number, distMul = 1, tx = 0, ty = 0.52, tz = 0): void {
+    this.presetActive = true
+    this.preset = [azDeg, elDeg, distMul, tx, ty, tz]
+    this.autoRotate = false
+    this.yaw = 0
+    this.applyPreset()
+  }
+
+  private applyPreset(): void {
+    if (!this.preset) return
+    const w = this.container.clientWidth || window.innerWidth || 1280
+    const h = this.container.clientHeight || window.innerHeight || 720
+    const aspect = w / Math.max(1, h)
+    this.camera.aspect = aspect
+    const [azDeg, elDeg, distMul, tx, ty, tz] = this.preset
+    const az = (azDeg * Math.PI) / 180
+    const el = (elDeg * Math.PI) / 180
+    const fit = aspect < 1.45 ? 1.38 : aspect < 1.75 ? 1.12 : 1
+    const dist = 6.1 * distMul * fit
+    this.camera.clearViewOffset()
+    this.camera.position.set(tx + Math.sin(az) * Math.cos(el) * dist, ty + Math.sin(el) * dist, tz + Math.cos(az) * Math.cos(el) * dist)
+    this.camera.lookAt(tx, ty, tz)
+    this.camera.updateProjectionMatrix()
+  }
+
+  /** 布局：menu 把车放画面右侧（左侧留给菜单），garage 居中两侧留面板，studio 居中展示 */
+  setLayout(mode: 'menu' | 'garage' | 'studio'): void {
     this.viewMode = mode
     const w = this.container.clientWidth || window.innerWidth || 1280
     const h = this.container.clientHeight || window.innerHeight || 720
     const aspect = w / Math.max(1, h)
     this.camera.aspect = aspect
+    if (mode === 'studio' || this.presetActive) {
+      this.applyPreset()
+      return
+    }
     if (mode === 'menu') {
       this.camera.position.set(6.4, 2.1, 6.9)
-      // 宽屏（≥1.9）时把画面左移，让车显示在右侧 60% 区域；窄屏减少偏移避免裁切
       const shift = aspect >= 1.9 ? -0.15 : aspect >= 1.6 ? -0.11 : -0.06
       this.camera.setViewOffset(w, h, w * shift, 0, w, h)
     } else {
-      this.camera.position.set(5.5, 1.98, 6.0)
-      const shift = aspect >= 1.9 ? 0 : aspect < 1.6 ? 0 : 0
-      this.camera.setViewOffset(w, h, w * shift, 0, w, h)
+      this.camera.position.set(5.9, 2.0, 6.35)
+      this.camera.setViewOffset(w, h, 0, 0, w, h)
     }
     this.camera.lookAt(0, 0.5, 0)
     this.camera.updateProjectionMatrix()
@@ -435,6 +528,7 @@ export class Showroom {
 
   setDragging(dragging: boolean): void {
     this.dragging = dragging
+    if (dragging) this.presetActive = false
   }
 
   addYaw(delta: number): void {
@@ -443,6 +537,27 @@ export class Showroom {
 
   setAutoRotate(on: boolean): void {
     this.autoRotate = on
+  }
+
+  /** 当前车辆渲染明细（供车辆审核页显示） */
+  getCarDetail(): Record<string, number> {
+    let tris = 0
+    let meshes = 0
+    const mats = new Set<THREE.Material>()
+    if (this.car) {
+      this.car.root.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (m.isMesh) {
+          meshes++
+          const g = m.geometry as THREE.BufferGeometry
+          tris += (g.index ? g.index.count : g.attributes.position.count) / 3
+          const mat = m.material as THREE.Material | THREE.Material[]
+          if (Array.isArray(mat)) mat.forEach((x) => mats.add(x))
+          else mats.add(mat)
+        }
+      })
+    }
+    return { carTriangles: Math.round(tris), carMeshes: meshes, carMaterials: mats.size }
   }
 
   getStats(): ShowroomStats {

@@ -4,7 +4,8 @@
 
 - 项目目录：`D:\ExtremeRush`
 - DCloud AppID：`__UNI__1E11F29`
-- 当前阶段：**阶段 6 视觉与音效完善**（高品质程序化赛车、水面/云海/灯光/弯道箭头环境、速度线 + 漂移烟雾 + 碰撞火花 + 金币闪光、多挡位引擎声 + 漂移胎噪 + 风噪 + 撞击/巨锤音效 + 程序化背景音乐、HUD 速度暗角与结算/提示动效；引擎自动化 **44/44 PASS**、阶段 3 回归 **29/29 PASS**、uni-app 外壳 H5 **12/12 PASS**；**阶段 6 以及阶段 3/4/5 遗留的 Android 真机验证待用户实测**，清单 `docs/ANDROID_TEST_GUIDE_STAGE6.md`）
+- 当前阶段：**ER-008 视觉重大整改（进行中）**（完成：3D 展厅主菜单/车库、海景示范赛道 `CoastShowcase`、实景赛事选择页、统一设计语言、候选原创超跑 V2 与独立车辆审核页 `carviewer.html`；**赛车外观审核待用户拍板**；详见 `docs/ER008_VISUAL_AUDIT.md`、`docs/ER008_CAR_REVIEW.md`）
+- 上一阶段：阶段 6 视觉与音效完善（已归档）（高品质程序化赛车、水面/云海/灯光/弯道箭头环境、速度线 + 漂移烟雾 + 碰撞火花 + 金币闪光、多挡位引擎声 + 漂移胎噪 + 风噪 + 撞击/巨锤音效 + 程序化背景音乐、HUD 速度暗角与结算/提示动效；引擎自动化 **44/44 PASS**、阶段 3 回归 **29/29 PASS**、uni-app 外壳 H5 **12/12 PASS**；**阶段 6 以及阶段 3/4/5 遗留的 Android 真机验证待用户实测**，清单 `docs/ANDROID_TEST_GUIDE_STAGE6.md`）
 - 引擎版本锁定：`three@0.188.0`（r188）、`vite@8.4.6`、`typescript@5.9.3`
 
 ## 当前进度
@@ -20,6 +21,17 @@
 | 6 | 视觉与音效完善（赛车模型 / 赛道环境 / 车漆材质 / 光照阴影 / 速度特效 / 引擎与碰撞音效 / UI 动画） | 完成：引擎自动化 **44/44 PASS**（含 F1–F5 特效/音频/画质联动）、阶段 3 回归 **29/29 PASS**、H5 外壳 **12/12 PASS**（ER-007 / ER-007b）；**Android 真机验证待用户实测**（清单 `docs/ANDROID_TEST_GUIDE_STAGE6.md`） |
 
 详细记录见 `docs/DEVELOPMENT_LOG.md`，测试结果见 `docs/TEST_REPORT.md`，审计见 `docs/STAGE0_AUDIT.md`，真机验证清单见 **`docs/ANDROID_TEST_GUIDE_STAGE6.md`**（阶段 5 / 4 / 3 / 2 留档：`docs/ANDROID_TEST_GUIDE_STAGE5.md`、`STAGE4`、`STAGE3`、`STAGE2`）。
+
+## ER-008 视觉整改（进行中，见专项报告）
+
+- **主菜单 / 车库 → 真 3D 展厅**：`showroom.html` + `showroom.js`（独立性能影棚：PMREM 反射 / 灯架 / 墙灯带 / 品牌墙 / 转台 / 三灯位 / 接触阴影 / 浮尘 / 拖拽旋转 / 换车 / 升级扣费）；`pages/index`、`pages/garage` 改为 web-view 宿主，经 `common/showroomBridge.js` 回传进度。
+- **海景示范赛道**：`game-engine/src/track/CoastShowcase.ts`（仅 `coast`）：天空穹顶 + 太阳、海面着色器（深浅/波光/浪花/雾化）、左右噪声地形与岬角、远山、W 型护栏、震动带、弯臂路灯+光池、3 座指路龙门、3 块原创广告牌、旗阵、灯塔、帆船、棕榈/礁石/灌木（实例化）、高清沥青贴图；其余 4 关未批量套用。
+- **赛事选择**：全屏实景预览（`static/previews/1-coast.jpg…5-physics.jpg`，真实引擎渲染，隐藏 HUD），左侧赛事信息（玩法/难度/时限/跌落/金币/评级线/最佳/评级徽章），右侧缩略赛道列表 + 锁定拦截。
+- **统一设计语言**：暗夜碳黑 + 橙色斜切 CTA + 青色辅助 + 原创六边形 ER 标志（内联 SVG）+ 切角面板；设置页重着色。
+- **车辆审核独立页**：`carviewer.html`（studio 模式）：11 个固定机位（正面 / 前左右 45° / 左右侧 / 后 / 后左右 45° / 车顶 / 轮毂特写 / 尾翼细节）、5 车漆（金属橙/深空灰/冰川银/赤焰红/苍蓝）、拖拽旋转、实时统计（车 13,916 三角面 / 31 网格 / 18 材质；影棚 55 draw calls / 29,484 三角形 @1600×900 桌面 headless 48–60 FPS）。
+- **Android 显示配置**：`manifest.json` 增补状态栏浅色图标 + `#05070B` 背景、安全区与 `bounce:none`；`pages.json` 全页 `titleNView:false`、深色底。
+- **状态**：桌面/H5 实测通过（`verify-h5-er008.mjs` 12/12，引擎 44/44，阶段 3 回归 29/29）；**候选车外观我方自检未达商业超跑（FAIL，待用户审核）**；**Android 真机全部 NOT TESTED**；外部免费可商用高模超跑 **BLOCKED（资源缺口报告见 `docs/ER008_CAR_REVIEW.md`）**。
+- 外部 CC0 候选（Mint.gg 5 个 GLB）已真实下载并用 Three.js 渲染评估，因单网格单材质/无独立车轮/橡皮泥质感不采用（截图 `docs/evidence/er008_car/external_mint_*.jpg`，不入库、不进 APK）。
 
 ## 阶段 6 新增内容（视觉与音效完善）
 
