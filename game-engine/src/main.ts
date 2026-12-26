@@ -1,4 +1,4 @@
-// 阶段 3 入口：解析设置与关卡 → 检测 WebGL 2 → 初始化渲染器、赛车场景与流程系统 → 写入诊断数据
+// 阶段 4 入口：解析设置与关卡 → 检测 WebGL 2 → 初始化渲染器、赛车场景与流程系统 → 写入诊断数据
 // 任何失败路径都会通过页面兜底脚本显示可读的中文错误面板。
 import * as THREE from 'three'
 import { Sfx } from './audio/Sfx'
@@ -53,7 +53,7 @@ function bootstrap(): void {
   // 诊断基础数据：随运行快照一起写入 #diag-json
   const diagBase: Record<string, unknown> = {
     stage: 'bootstrap',
-    appVersion: '0.3.0',
+    appVersion: '0.4.0',
     three: THREE.REVISION,
     protocol: location.protocol,
     href: location.href,
@@ -91,7 +91,17 @@ function bootstrap(): void {
   diagBase.ok = true
   diagBase.stage = 'running'
   hud.writeDiag(diagBase)
-  console.log('[engine] ExtremeRush 阶段 3 游戏基础系统已启动')
+  // 自动化验证调试钩子：仅在链接带 ?debug=1 时暴露（正常游玩不受影响）
+  if (params.get('debug') === '1') {
+    const debugApi = {
+      teleport: (s: number, d = 0, speedKmh = 0) => app.debugTeleport(s, d, speedKmh),
+      forceFinish: () => app.debugForceFinish(),
+      probe: (s: number, d = 0) => app.debugProbe(s, d),
+      snapshot: () => app.getDebugSnapshot()
+    }
+    ;(window as unknown as { __ER_DEBUG__?: typeof debugApi }).__ER_DEBUG__ = debugApi
+  }
+  console.log('[engine] ExtremeRush 阶段 4 四种玩法已启动')
 }
 
 try {

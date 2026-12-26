@@ -143,7 +143,11 @@
       pointer-events: none;
       z-index: 4;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
     }
+    #coin-hud { color: #ffd166; font-size: 13px; letter-spacing: 0.3px; }
+    #coin-hud b { color: #fff0b8; font-variant-numeric: tabular-nums; }
+    #coin-hud.hidden { display: none; }
 
     /* ============ 倒计时大字 ============ */
     #countdown {
@@ -454,6 +458,7 @@
     }
     .result-stat span { display: block; font-size: 11px; color: #7d8aa8; line-height: 1.4; }
     .result-stat b { display: block; font-size: 16px; color: #e8f4ff; font-variant-numeric: tabular-nums; line-height: 1.35; }
+    .result-stat.hidden { display: none; }
     #result-splits {
       display: flex;
       flex-wrap: wrap;
@@ -530,7 +535,7 @@
   </div>
 
   <div id="diag-panel" class="hidden">
-    <div class="hud-title">ExtremeRush · 阶段 3 游戏基础系统</div>
+    <div class="hud-title">ExtremeRush · 阶段 4 四种玩法</div>
     <div class="hud-row"><span class="k">WebGL</span><span class="v" id="hud-webgl">检测中…</span></div>
     <div class="hud-row"><span class="k">渲染器</span><span class="v" id="hud-renderer">-</span></div>
     <div class="hud-row"><span class="k">Three.js</span><span class="v" id="hud-three">-</span></div>
@@ -548,8 +553,8 @@
     <span id="progress-text">0%</span>
   </div>
 
-  <!-- 比赛计时器 -->
-  <div id="timer"><span id="timer-value">00:00.00</span></div>
+  <!-- 比赛计时器（A 特技飞车同时显示金币计数） -->
+  <div id="timer"><span id="timer-value">00:00.00</span><span id="coin-hud" class="hidden"> · 金币 <b id="coin-value">0/0</b></span></div>
 
   <!-- 发车倒计时（3 / 2 / 1 / GO!） -->
   <div id="countdown" class="countdown hidden">3</div>
@@ -606,6 +611,7 @@
         <div class="result-stat"><span>最佳记录</span><b id="result-best">--</b></div>
         <div class="result-stat"><span>检查点</span><b id="result-cp">0/4</b></div>
         <div class="result-stat"><span>跌落</span><b id="result-falls">0</b></div>
+        <div class="result-stat hidden" id="result-coins-stat"><span>金币</span><b id="result-coins">0/0</b></div>
       </div>
       <div id="result-splits"></div>
       <div class="overlay-actions">

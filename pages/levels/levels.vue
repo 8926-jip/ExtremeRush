@@ -7,7 +7,7 @@
       </view>
       <view class="topbar-title">
         <text class="topbar-main">关卡选择</text>
-        <text class="topbar-sub">阶段 3 开放「海景直道」；四种玩法关卡将在阶段 4 陆续开放</text>
+        <text class="topbar-sub">阶段 4 已开放全部 5 个关卡：基础驾驶 + A/B/C/D 四种玩法</text>
       </view>
     </view>
 
@@ -29,7 +29,7 @@
           <text class="card-desc">{{ lv.desc }}</text>
           <view class="card-foot">
             <text v-if="lv.playable" class="best">最佳 {{ bestOf(lv.id) }}</text>
-            <text v-else class="locked-text">阶段 4 开放</text>
+            <text v-else class="locked-text">敬请期待</text>
           </view>
         </view>
       </view>
@@ -38,7 +38,7 @@
 </template>
 
 <script>
-// 关卡入口：展示当前可玩关卡与四种玩法（A 特技飞车 / B 障碍挑战 / C 公路竞速 / D 物理挑战）占位卡片
+// 关卡入口：5 个关卡全部可玩（基础驾驶 + A 特技飞车 / B 障碍挑战 / C 公路竞速 / D 物理挑战）
 const BEST_KEY_PREFIX = 'er_best_'
 
 export default {
@@ -54,36 +54,36 @@ export default {
           playable: true
         },
         {
-          id: 'stunt',
+          id: 'stunt-skyway',
           index: 2,
-          name: '特技飞车',
-          tag: 'A 玩法',
-          desc: '高空悬浮赛道、巨型跳台、环形轨道与空中金币',
-          playable: false
+          name: '云端回环',
+          tag: 'A 特技飞车',
+          desc: '高空悬浮赛道、螺旋环塔、巨型跳台与空中金币，落地检查点计时',
+          playable: true
         },
         {
-          id: 'obstacle',
+          id: 'obstacle-foundry',
           index: 3,
-          name: '障碍挑战',
-          tag: 'B 玩法',
-          desc: '旋转巨锤、移动挡板、断裂道路与限时通过',
-          playable: false
+          name: '钢构回廊',
+          tag: 'B 障碍挑战',
+          desc: '旋转巨锤、移动挡板、断裂道路与移动平台，限时通过',
+          playable: true
         },
         {
-          id: 'highway',
+          id: 'highway-riviera',
           index: 4,
-          name: '公路竞速',
-          tag: 'C 玩法',
-          desc: '城市高速、山路与沿海道路，避让车流、漂移超车',
-          playable: false
+          name: '山海长路',
+          tag: 'C 公路竞速',
+          desc: '城市高速、盘山弯道与沿海公路，避让车流、刹车加转向漂移超车',
+          playable: true
         },
         {
-          id: 'physics',
+          id: 'physics-canyon',
           index: 5,
-          name: '物理挑战',
-          tag: 'D 玩法',
-          desc: '陡坡、平衡桥、狭窄道路与坡道冲刺',
-          playable: false
+          name: '峡谷试炼',
+          tag: 'D 物理挑战',
+          desc: '陡坡、下行惯性、平衡桥、狭窄道路、跳跃与坡道冲刺，躲开路障桶',
+          playable: true
         }
       ]
     }
@@ -107,7 +107,7 @@ export default {
     },
     onPick(lv) {
       if (!lv.playable) {
-        uni.showToast({ title: '「' + lv.name + '」将在阶段 4 开放', icon: 'none' })
+        uni.showToast({ title: '「' + lv.name + '」敬请期待', icon: 'none' })
         return
       }
       uni.navigateTo({

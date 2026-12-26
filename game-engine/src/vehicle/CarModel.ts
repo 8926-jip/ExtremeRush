@@ -37,10 +37,12 @@ export class CarModel {
 
   private smoothRoll = 0
   private smoothPitch = 0
+  private smoothGroundPitch = 0
   private lastSpeed = 0
 
   constructor() {
     this.root.name = 'Car'
+    this.root.rotation.order = 'YXZ'
 
     const paint = new THREE.MeshPhysicalMaterial({
       color: 0xff5a1f,
@@ -297,6 +299,15 @@ export class CarModel {
   update(state: VehicleState, dt: number): void {
     this.root.position.set(state.x, state.y, state.z)
     this.root.rotation.y = state.heading
+
+    // 整车俯仰：着地时贴合路面坡度（上坡抬头 / 下坡低头）；腾空时随竖直速度抬头 / 低头
+    const airRatio = state.speed > 4 ? state.verticalVelocity / state.speed : 0
+    const targetGroundPitch = state.grounded
+      ? Math.atan(state.grade) * 0.9
+      : THREE.MathUtils.clamp(Math.atan(airRatio) * 0.8, -0.45, 0.45)
+    const kp = 1 - Math.exp(-9 * Math.max(dt, 0))
+    this.smoothGroundPitch += (targetGroundPitch - this.smoothGroundPitch) * kp
+    this.root.rotation.x = this.smoothGroundPitch
 
     // 车身侧倾 / 俯仰：由偏航角速度与纵向加速度推算，做指数平滑避免抖动
     const rollTarget = THREE.MathUtils.clamp(-state.yawRate * state.speed * 0.0016, -0.055, 0.055)

@@ -1,0 +1,249 @@
+// 阶段 4 关卡赛道定义：5 个关卡（基础驾驶 + A/B/C/D 四种玩法）共用同一套 TrackSpec / TrackModel。
+// 每个关卡由「中心线分段（直道 / 弯道 / 坡道 / 缺口 / 移动平台）+ 检查点 / 终点 / 障碍与收集物」描述。
+import type { TrackSpec } from './TrackModel'
+
+const DEG = Math.PI / 180
+
+/** 1. 海景直道（基础驾驶，与阶段 2/3 几何完全一致：z = 40 - s） */
+const coast: TrackSpec = {
+  kind: 'coast',
+  defaultHalfWidth: 8.6,
+  pieces: [
+    { length: 10, guard: 'none', zone: 'coast', surfaceStyle: 'asphalt' },
+    { length: 910, guard: 'both', guardInner: 7.5, zone: 'coast', surfaceStyle: 'asphalt' },
+    { length: 20, guard: 'none', zone: 'coast', surfaceStyle: 'asphalt' }
+  ],
+  spawnS: 40,
+  startLineS: 50,
+  finishS: 900,
+  checkpointsS: [240, 440, 640, 820],
+  fallY: -18
+}
+
+/** 2. A 特技飞车「云端回环」：高空悬浮赛道 + 爬升弯道 + 360° 螺旋环塔 + 两座巨型跳台 + 空中金币 */
+const stunt: TrackSpec = {
+  kind: 'stunt',
+  baseY: 60,
+  defaultHalfWidth: 6.5,
+  pieces: [
+    { length: 24, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    { length: 60, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    { length: 60, rise: 9, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    { length: 150, turn: 95 * DEG, rise: 7, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    // 出弯后的加速直道（76m）：让过弯偏慢的玩家也有足够距离提速到跳台所需车速（约 150 km/h）
+    { length: 76, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    // 巨型跳台（34m 爬升 8.5m，坡度 0.25）→ 32m 空中缺口
+    { length: 34, rise: 8.5, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    { length: 32, surface: 'none', guard: 'none', zone: 'sky', surfaceStyle: 'sky' },
+    // 落地平台（与跳台末端等高，加宽到 7.5m 接住不同车速）
+    { length: 104, halfWidth: 7.5, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    { length: 140, turn: -90 * DEG, rise: 8, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    // 螺旋环塔：整 1 圈（360°），半径约 73.2m（18 m/s² 横向抓地下约 131 km/h 可满舵通过），上升 22m
+    // 路面加宽到 7.0m 并留出护栏缓冲：玩家全油门冲环塔时先被外侧护栏擦挂降速（×0.72），再沿环塔前进
+    { length: 460, turn: 360 * DEG, rise: 22, halfWidth: 7.0, guard: 'both', guardInner: 6.0, zone: 'sky', surfaceStyle: 'sky' },
+    // 环塔出口加速段（70m）
+    { length: 70, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    // 第二座跳台（30m 爬升 7m）→ 28m 缺口 → 终点平台
+    { length: 30, rise: 7, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    { length: 28, surface: 'none', guard: 'none', zone: 'sky', surfaceStyle: 'sky' },
+    { length: 100, halfWidth: 7.5, guard: 'both', zone: 'sky', surfaceStyle: 'sky' }
+  ],
+  spawnS: 24,
+  startLineS: 34,
+  // 累计弧长：0 | 24 | 84 | 144 | 294(出 95° 弯) | 370(直道末) | 404(跳台顶) | 436(缺口末) | 540(落地平台末)
+  //          | 680(出 -90° 弯) | 1140(环塔出口) | 1210(直道末) | 1240(跳台顶) | 1268(缺口末) | 1368(终点平台末)
+  finishS: 1342,
+  checkpointsS: [294, 486, 682, 1150, 1296],
+  fallY: 40,
+  coins: [
+    // 起步与爬升段（路面 + 1.55m）
+    { s: 46, d: 0 }, { s: 60, d: 1.6 }, { s: 74, d: -1.6 },
+    { s: 96, d: 1.5 }, { s: 112, d: 0 }, { s: 128, d: -1.5 }, { s: 140, d: 0 },
+    // 第一座跳台的空中金币（按 42 m/s 起跳轨迹计算，y 为世界绝对高度）
+    { s: 418.7, d: 0, y: 86.6 }, { s: 433.4, d: 0, y: 85.8 }, { s: 448, d: 0 },
+    // 落地平台 → 转弯
+    { s: 470, d: 1.8 }, { s: 492, d: 0 }, { s: 514, d: -1.8 }, { s: 536, d: 0 },
+    // 螺旋环塔中心线（682..1142）
+    { s: 760, d: 0 }, { s: 830, d: 0 }, { s: 900, d: 0 }, { s: 970, d: 0 }, { s: 1040, d: 0 }, { s: 1100, d: 0 },
+    // 环塔出口 → 第二座跳台
+    { s: 1160, d: 1.4 }, { s: 1178, d: -1.4 }, { s: 1196, d: 0 },
+    { s: 1254.7, d: 0, y: 123.3 }, { s: 1269.4, d: 0, y: 122.2 },
+    { s: 1284, d: 0 }, { s: 1304, d: 0 }, { s: 1328, d: 0 }
+  ]
+}
+
+/** 3. B 障碍挑战「钢构回廊」：旋转巨锤 + 移动挡板 + 断裂道路 + 移动平台 + 限时通过 */
+const obstacle: TrackSpec = {
+  kind: 'obstacle',
+  defaultHalfWidth: 8.0,
+  pieces: [
+    { length: 72, guard: 'both', zone: 'industry', surfaceStyle: 'asphalt' },
+    // 旋转巨锤区（72..180）
+    { length: 108, guard: 'both', zone: 'industry', surfaceStyle: 'asphalt' },
+    // 断裂道路 1（180..300）：右半缺失 24m → 中间完整 60m（换边窗口）→ 左半缺失 24m
+    {
+      length: 120,
+      guard: 'both',
+      zone: 'industry',
+      surfaceStyle: 'asphalt',
+      bandFn: (l) => {
+        if (l < 4) return [-8, 8]
+        if (l < 28) return [-8, -0.5]
+        if (l < 88) return [-8, 8]
+        if (l < 112) return [0.5, 8]
+        return [-8, 8]
+      }
+    },
+    // 移动挡板区（300..384）
+    { length: 84, guard: 'both', zone: 'industry', surfaceStyle: 'asphalt' },
+    // 引道（384..404）+ 移动平台（404..438，平台宽 6m，横向 ±3.6m 往复）
+    { length: 20, guard: 'both', zone: 'industry', surfaceStyle: 'asphalt' },
+    {
+      length: 34,
+      halfWidth: 3.0,
+      guard: 'none',
+      zone: 'industry',
+      surfaceStyle: 'platform',
+      surface: 'platform',
+      band: [-3, 3],
+      slide: { amp: 3.6, omega: 1.25, phase: 0 }
+    },
+    // 混合障碍区（438..518）：旋转巨锤 + 移动挡板
+    { length: 80, guard: 'both', zone: 'industry', surfaceStyle: 'asphalt' },
+    // 断裂道路 2（518..628）：左半缺失 24m → 中间完整 50m → 右半缺失 24m
+    {
+      length: 110,
+      guard: 'both',
+      zone: 'industry',
+      surfaceStyle: 'asphalt',
+      bandFn: (l) => {
+        if (l < 4) return [-8, 8]
+        if (l < 28) return [0.5, 8]
+        if (l < 78) return [-8, 8]
+        if (l < 102) return [-8, -0.5]
+        return [-8, 8]
+      }
+    },
+    // 最后挡板冲刺 + 终点（628..728，终点线 706）
+    { length: 100, guard: 'both', zone: 'industry', surfaceStyle: 'asphalt' }
+  ],
+  spawnS: 24,
+  startLineS: 34,
+  finishS: 706,
+  checkpointsS: [180, 384, 518, 628],
+  fallY: -4.5,
+  hammers: [
+    { s: 115, speed: 1.7, phase: 0 },
+    { s: 148, speed: -2.0, phase: 1.0 },
+    { s: 176, speed: 1.5, phase: 2.0 },
+    { s: 456, speed: 2.1, phase: 0.3 },
+    { s: 496, speed: -1.6, phase: 1.7 }
+  ],
+  sliders: [
+    { s: 312, amp: 3.4, omega: 1.35, phase: 0 },
+    { s: 338, amp: 3.6, omega: 1.1, phase: 2.1 },
+    { s: 364, amp: 3.2, omega: 1.5, phase: 0.7 },
+    { s: 474, amp: 3.4, omega: 1.25, phase: 1.0 },
+    { s: 508, amp: 3.2, omega: 1.4, phase: 0.2 },
+    { s: 646, amp: 3.6, omega: 1.15, phase: 2.4 },
+    { s: 670, amp: 3.2, omega: 1.6, phase: 1.2 },
+    { s: 692, amp: 3.0, omega: 1.35, phase: 0.6 }
+  ]
+}
+
+/** 4. C 公路竞速「山海长路」：城市高速 → 盘山弯道 → 沿海公路，车流 + 漂移超车 + 计时挑战 */
+const highway: TrackSpec = {
+  kind: 'highway',
+  defaultHalfWidth: 8.6,
+  pieces: [
+    // ---- 城市高速（y = 0）----
+    { length: 60, guard: 'both', guardInner: 7.5, zone: 'city', surfaceStyle: 'asphalt' },
+    { length: 120, guard: 'both', guardInner: 7.5, zone: 'city', surfaceStyle: 'asphalt' },
+    { length: 150, turn: 45 * DEG, guard: 'both', guardInner: 7.5, zone: 'city', surfaceStyle: 'asphalt' },
+    { length: 100, guard: 'both', guardInner: 7.5, zone: 'city', surfaceStyle: 'asphalt' },
+    { length: 170, turn: -55 * DEG, guard: 'both', guardInner: 7.5, zone: 'city', surfaceStyle: 'asphalt' },
+    // ---- 盘山弯道（y: 0 → 18 → 0）----
+    { length: 150, turn: 70 * DEG, rise: 10, guard: 'both', guardInner: 7.5, zone: 'mountain', surfaceStyle: 'asphalt' },
+    { length: 60, guard: 'both', guardInner: 7.5, zone: 'mountain', surfaceStyle: 'asphalt' },
+    { length: 160, turn: -65 * DEG, rise: 8, guard: 'both', guardInner: 7.5, zone: 'mountain', surfaceStyle: 'asphalt' },
+    { length: 90, rise: -8, guard: 'both', guardInner: 7.5, zone: 'mountain', surfaceStyle: 'asphalt' },
+    { length: 150, turn: -60 * DEG, rise: -10, guard: 'both', guardInner: 7.5, zone: 'mountain', surfaceStyle: 'asphalt' },
+    // ---- 沿海公路（y = 0）----
+    { length: 160, turn: 45 * DEG, guard: 'both', guardInner: 7.5, zone: 'sea', surfaceStyle: 'asphalt' },
+    { length: 160, guard: 'both', guardInner: 7.5, zone: 'sea', surfaceStyle: 'asphalt' },
+    { length: 150, turn: -45 * DEG, guard: 'both', guardInner: 7.5, zone: 'sea', surfaceStyle: 'asphalt' },
+    { length: 120, guard: 'both', guardInner: 7.5, zone: 'sea', surfaceStyle: 'asphalt' }
+  ],
+  spawnS: 24,
+  startLineS: 34,
+  finishS: 1770,
+  checkpointsS: [330, 600, 1210, 1530],
+  fallY: -2,
+  traffic: {
+    count: 14,
+    lanes: [-5.2, -1.75, 1.75, 5.2],
+    minS: 130,
+    maxS: 1700,
+    minSpeed: 17,
+    maxSpeed: 27,
+    seed: 7
+  }
+}
+
+/** 5. D 物理挑战「峡谷试炼」：陡坡 + 下行惯性 + 平衡桥 + 窄道 + 两次跳跃 + 路障桶 + 坡道冲刺 */
+const physics: TrackSpec = {
+  kind: 'physics',
+  defaultHalfWidth: 7.0,
+  pieces: [
+    { length: 60, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    { length: 60, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    // 陡坡上行：80m 爬升 24m（坡度 0.30 ≈ 16.7°）
+    { length: 80, rise: 24, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    { length: 40, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    // 陡坡下行：70m 下降 24m（坡度 -0.343），惯性提速、刹车距离变长
+    { length: 70, rise: -24, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    { length: 40, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    // 平衡桥：窄（半宽 2.4m）、无护栏、轻微 S 弯
+    { length: 70, turn: 22 * DEG, halfWidth: 2.4, guard: 'none', zone: 'canyon', surfaceStyle: 'bridge' },
+    { length: 60, turn: -22 * DEG, halfWidth: 2.4, guard: 'none', zone: 'canyon', surfaceStyle: 'bridge' },
+    // 狭窄道路延续
+    { length: 60, halfWidth: 3.0, guard: 'none', zone: 'canyon', surfaceStyle: 'bridge' },
+    { length: 40, halfWidth: 7.0, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    // 第一座跳台：28m 爬升 7m（坡度 0.25）→ 26m 缺口 → 落地平台
+    { length: 28, rise: 7, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    { length: 26, surface: 'none', guard: 'none', zone: 'canyon', surfaceStyle: 'canyon' },
+    { length: 84, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    // 路障桶区
+    { length: 50, halfWidth: 5.0, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    // 坡道冲刺：34m 爬升 9m（坡度 0.265）→ 24m 缺口 → 终点平台
+    { length: 40, halfWidth: 6.0, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    { length: 34, rise: 9, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    { length: 24, surface: 'none', guard: 'none', zone: 'canyon', surfaceStyle: 'canyon' },
+    { length: 110, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' }
+  ],
+  spawnS: 24,
+  startLineS: 34,
+  finishS: 938,
+  checkpointsS: [200, 350, 540, 642, 874],
+  fallY: -7,
+  barrels: [
+    { s: 726, d: -2.2 },
+    { s: 736, d: 1.8 },
+    { s: 746, d: -1.2 },
+    { s: 756, d: 2.4 },
+    { s: 762, d: 0.2 }
+  ]
+}
+
+export const TRACK_SPECS: Record<string, TrackSpec> = {
+  'coast-straight': coast,
+  'stunt-skyway': stunt,
+  'obstacle-foundry': obstacle,
+  'highway-riviera': highway,
+  'physics-canyon': physics
+}
+
+/** 未匹配到关卡 id 时回退到基础直道 */
+export function getTrackSpec(levelId: string): TrackSpec {
+  return TRACK_SPECS[levelId] ?? coast
+}

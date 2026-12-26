@@ -166,6 +166,32 @@ export class GameApp {
     }
   }
 
+  /** 调试 / 测试接口（仅 query 带 debug=1 时由 main.ts 暴露）：瞬移到赛道坐标并设置速度 */
+  debugTeleport(s: number, d = 0, speedKmh = 0): void {
+    this.racing?.debugTeleport(s, d, speedKmh)
+    this.syncUiNow()
+  }
+
+  debugForceFinish(): void {
+    this.racing?.debugForceFinish()
+  }
+
+  /** 调试 / 测试：查询赛道中心线位姿（供 ?debug=1 的自动化驾驶脚本使用） */
+  debugProbe(s: number, d = 0): Record<string, unknown> | null {
+    return this.racing ? this.racing.debugProbe(s, d) : null
+  }
+
+  /** 调试快照：合并渲染统计、比赛快照、赛道与实体状态（供 ?debug=1 的自动化脚本读取） */
+  getDebugSnapshot(): Record<string, unknown> {
+    return {
+      display: this.getSnapshot(),
+      racing: this.racing ? this.racing.getSnapshot() : null,
+      track: this.racing ? this.racing.getTrackInfo() : null,
+      entities: this.racing ? this.racing.getEntitySnapshot() : null,
+      paused: this.paused
+    }
+  }
+
   /** 获取当前运行快照（用于诊断输出） */
   getSnapshot(): AppSnapshot {
     const renderer = this.renderer
@@ -260,6 +286,7 @@ export class GameApp {
 
     // 速度表逐帧刷新（内部只在整数变化时写 DOM）
     this.hud.updateSpeed(racing.getSpeedKmh(), racing.getMaxSpeedKmh())
+    this.hud.updateCoins(racing.getCoins(), racing.getCoinTotal())
     if (racing.getPhase() === 'countdown') {
       this.hud.updateTimer(0)
     } else if (racing.getPhase() === 'racing') {
@@ -278,6 +305,7 @@ export class GameApp {
   private syncUiNow(): void {
     if (!this.racing) return
     this.hud.updateSpeed(this.racing.getSpeedKmh(), this.racing.getMaxSpeedKmh())
+    this.hud.updateCoins(this.racing.getCoins(), this.racing.getCoinTotal())
     if (this.racing.getPhase() === 'countdown') {
       this.hud.updateTimer(0)
     } else {
@@ -316,9 +344,14 @@ export class GameApp {
         levelId: this.deps.level.id,
         levelIndex: this.deps.level.index,
         levelName: this.deps.level.name,
+        kind: this.deps.level.kind,
         timeLimit: racing.timeLimit,
-        maxFalls: racing.maxFalls
+        maxFalls: racing.maxFalls,
+        coins: racing.coins,
+        coinTotal: racing.coinTotal
       },
+      track: this.racing.getTrackInfo(),
+      entities: this.racing.getEntitySnapshot(),
       audio: this.deps.sfx.status(),
       input: this.input ? { held: this.input.snapshot(), paused: this.paused } : null
     })
@@ -329,7 +362,8 @@ export class GameApp {
     const state = v.grounded ? '着地' : '空中'
     const wall = v.wallContact ? ' · 擦墙' : ''
     const brake = v.braking ? ' · 刹车' : ''
-    return `${v.speedKmh} km/h · x=${v.x.toFixed(1)} z=${v.z.toFixed(1)} · ${state}${wall}${brake} · 跌落${r.falls} 重置${r.resets}`
+    const drift = v.drifting ? ' · 漂移' : ''
+    return `${v.speedKmh} km/h · s=${v.s.toFixed(1)} d=${v.d.toFixed(1)} · ${state}${wall}${brake}${drift} · 跌落${r.falls} 重置${r.resets}`
   }
 
   private describePauseInfo(): string {
@@ -361,7 +395,9 @@ export class GameApp {
       checkpointTotal: snap ? snap.checkpointTotal : 0,
       splits: result.splits,
       falls: result.falls,
-      reason: result.reason
+      reason: result.reason,
+      coins: result.coins,
+      coinTotal: result.coinTotal
     })
     this.deps.bridge.post('result', {
       levelId: this.deps.level.id,

@@ -1,5 +1,7 @@
-// 关卡配置（阶段 3 起集中管理；阶段 4 各玩法关卡在此扩展，共用同一套车辆 / 摄像机 / 流程）
-// 每个关卡独立配置时限、跌落上限与评级阈值，赛道几何在 Track 中按关卡组装。
+// 关卡配置（阶段 3 起集中管理；阶段 4 扩展为 5 个关卡：基础驾驶 + A/B/C/D 四种玩法）
+// 所有关卡共用同一套车辆数据（DEFAULT_SPEC）、输入、摄像机与流程状态机；
+// 差异全部来自 LevelConfig（目标 / 时限 / 评级 / 失败条件）与 track/levelSpecs.ts 的赛道定义。
+import type { LevelKind } from '../track/TrackModel'
 
 export interface LevelConfig {
   /** 关卡唯一标识（与 uni-app 关卡页传参一致） */
@@ -8,7 +10,9 @@ export interface LevelConfig {
   index: number
   /** 关卡名 */
   name: string
-  /** 一句话简介（主菜单 / 结算界面展示） */
+  /** 玩法类型：coast = 基础驾驶，stunt = A 特技飞车，obstacle = B 障碍挑战，highway = C 公路竞速，physics = D 物理挑战 */
+  kind: LevelKind
+  /** 一句话简介（关卡页 / 结算界面展示） */
   tagline: string
   /** 时限（秒）：比赛计时超过该值判负 */
   timeLimit: number
@@ -27,12 +31,61 @@ export const LEVELS: LevelConfig[] = [
     id: 'coast-straight',
     index: 1,
     name: '海景直道',
-    tagline: '高架海岸直道 · 基础驾驶原型',
-    timeLimit: 120,
+    kind: 'coast',
+    tagline: '高架海岸直道 · 基础驾驶',
+    timeLimit: 55,
     maxFalls: 5,
-    rankS: 28,
-    rankA: 36,
-    rankB: 48
+    rankS: 22,
+    rankA: 26,
+    rankB: 33
+  },
+  {
+    id: 'stunt-skyway',
+    index: 2,
+    name: '云端回环',
+    kind: 'stunt',
+    tagline: '高空悬浮赛道 · 螺旋环塔 · 巨型跳台与空中金币',
+    timeLimit: 70,
+    maxFalls: 5,
+    rankS: 41,
+    rankA: 48,
+    rankB: 60
+  },
+  {
+    id: 'obstacle-foundry',
+    index: 3,
+    name: '钢构回廊',
+    kind: 'obstacle',
+    tagline: '旋转巨锤 · 移动挡板 · 断裂道路与移动平台 · 限时通过',
+    timeLimit: 45,
+    maxFalls: 3,
+    rankS: 19,
+    rankA: 23,
+    rankB: 30
+  },
+  {
+    id: 'highway-riviera',
+    index: 4,
+    name: '山海长路',
+    kind: 'highway',
+    tagline: '城市高速 · 盘山弯道 · 沿海公路 · 避让车流与漂移超车',
+    timeLimit: 70,
+    maxFalls: 5,
+    rankS: 42,
+    rankA: 50,
+    rankB: 62
+  },
+  {
+    id: 'physics-canyon',
+    index: 5,
+    name: '峡谷试炼',
+    kind: 'physics',
+    tagline: '陡坡 · 平衡桥 · 狭窄道路 · 跳跃与坡道冲刺',
+    timeLimit: 55,
+    maxFalls: 4,
+    rankS: 23,
+    rankA: 28,
+    rankB: 36
   }
 ]
 

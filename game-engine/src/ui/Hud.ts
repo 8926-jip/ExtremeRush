@@ -39,6 +39,9 @@ export interface ResultView {
   splits: number[]
   falls: number
   reason: 'timeout' | 'falls' | null
+  /** 金币收集（无金币关卡 coinTotal = 0，结算面板隐藏该行） */
+  coins: number
+  coinTotal: number
 }
 
 interface BootWindow extends Window {
@@ -61,6 +64,8 @@ export class Hud {
   private readonly progressFillEl: HTMLElement | null
   private readonly progressTextEl: HTMLElement | null
   private readonly timerEl: HTMLElement | null
+  private readonly coinHudEl: HTMLElement | null
+  private readonly coinValueEl: HTMLElement | null
   private readonly countdownEl: HTMLElement | null
   private readonly toastEl: HTMLElement | null
   private readonly pauseEl: HTMLElement | null
@@ -69,6 +74,7 @@ export class Hud {
 
   private lastSpeedShown = -1
   private lastTimerBucket = -1
+  private lastCoinText = ''
   private toastTimer = 0
   private countdownTimer = 0
   private diagExpanded = false
@@ -95,6 +101,8 @@ export class Hud {
     this.progressFillEl = byId('progress-fill')
     this.progressTextEl = byId('progress-text')
     this.timerEl = byId('timer-value')
+    this.coinHudEl = byId('coin-hud')
+    this.coinValueEl = byId('coin-value')
     this.countdownEl = byId('countdown')
     this.toastEl = byId('toast')
     this.pauseEl = byId('pause-overlay')
@@ -173,6 +181,23 @@ export class Hud {
     if (bucket === this.lastTimerBucket) return
     this.lastTimerBucket = bucket
     this.timerEl.textContent = formatTime(seconds, 2)
+  }
+
+  /** 金币计数（阶段 4）：仅在关卡有金币时显示；数字变化时才写 DOM */
+  updateCoins(collected: number, total: number): void {
+    if (!this.coinHudEl || !this.coinValueEl) return
+    if (total <= 0) {
+      if (this.lastCoinText !== 'hidden') {
+        this.lastCoinText = 'hidden'
+        this.coinHudEl.classList.add('hidden')
+      }
+      return
+    }
+    const text = `${collected}/${total}`
+    if (text === this.lastCoinText) return
+    if (this.lastCoinText === 'hidden' || this.lastCoinText === '') this.coinHudEl.classList.remove('hidden')
+    this.lastCoinText = text
+    this.coinValueEl.textContent = text
   }
 
   /** 倒计时大字：n=3/2/1 显示数字（由下一个数字替换），n=0 显示「GO!」并在 0.85s 后隐藏 */
@@ -260,6 +285,11 @@ export class Hud {
     }
     const record = document.getElementById('result-record')
     if (record) record.classList.toggle('hidden', !(view.success && view.newRecord))
+    // 金币行：仅限有金币收集的关卡（A 特技飞车）
+    const coinStat = document.getElementById('result-coins-stat')
+    const coinVal = document.getElementById('result-coins')
+    if (coinStat) coinStat.classList.toggle('hidden', view.coinTotal <= 0)
+    if (coinVal) coinVal.textContent = `${view.coins}/${view.coinTotal}`
 
     // 检查点分段用时
     const splitsEl = document.getElementById('result-splits')

@@ -12,7 +12,18 @@
 // 游戏页：把设置 / 关卡拼进 web-view 的 query；接收引擎消息（exit 返回主菜单、result 回传成绩）
 const SETTINGS_KEY = 'er_settings'
 const BEST_KEY_PREFIX = 'er_best_'
-const LEVEL_MAP = { '1': 'coast-straight', 'coast-straight': 'coast-straight' }
+const LEVEL_MAP = {
+  '1': 'coast-straight',
+  '2': 'stunt-skyway',
+  '3': 'obstacle-foundry',
+  '4': 'highway-riviera',
+  '5': 'physics-canyon',
+  'coast-straight': 'coast-straight',
+  'stunt-skyway': 'stunt-skyway',
+  'obstacle-foundry': 'obstacle-foundry',
+  'highway-riviera': 'highway-riviera',
+  'physics-canyon': 'physics-canyon'
+}
 
 export default {
   data() {

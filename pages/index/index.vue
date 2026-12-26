@@ -4,7 +4,7 @@
       <view class="brand">
         <text class="kicker">EXTREME RUSH · 3D 闯关赛车</text>
         <text class="title">极速狂飙：极限赛道</text>
-        <text class="ver">阶段 3 · 游戏基础系统</text>
+        <text class="ver">阶段 4 · 四种玩法（5 关全开）</text>
       </view>
 
       <view class="menu">
@@ -17,7 +17,7 @@
         <text class="record-value">{{ bestText }}</text>
       </view>
 
-      <text class="hint">横屏游玩 · 手机触屏操控 · 第三人称 / 驾驶舱双视角 · 建议 Android 8.0 及以上</text>
+      <text class="hint">横屏游玩 · 手机触屏操控 · 第三人称 / 驾驶舱双视角 · 特技 / 障碍 / 竞速 / 物理 四种玩法 · 建议 Android 8.0 及以上</text>
     </view>
   </view>
 </template>

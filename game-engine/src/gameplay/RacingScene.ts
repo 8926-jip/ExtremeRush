@@ -1,19 +1,22 @@
-// 赛车场景（阶段 3）：赛道 + 赛车 + 灯光天空 + 摄像机 + 输入 + 关卡流程
+// 赛车场景（阶段 4）：通用赛道模型 + 赛车 + 灯光天空 + 摄像机 + 输入 + 关卡流程 + 玩法机制
 //
-// 关卡流程状态机：
+// 关卡流程状态机（阶段 3 起，所有玩法共用）：
 //   countdown（3-2-1-GO，车辆静止、输入无效）
-//     → racing（计时、检查点分段、冲线 / 超时 / 跌落上限判定）
+//     → racing（计时、检查点分段、冲线 / 超时 / 跌落上限判定、障碍与车流碰撞、金币收集）
 //     → finished | failed（冻结车辆与计时，由 GameApp 弹出结算界面）
-//   restart() 从任意状态回到 countdown，同时清空计时、分段、检查点拱门颜色与跌落计数。
+//   restart() 从任意状态回到 countdown，同时清空计时、分段、检查点拱门颜色、跌落、金币与动态实体。
 //
-// 统一控制链路：InputManager → VehiclePhysics → CarModel / CameraSystem → GameApp 渲染
+// 四种玩法差异全部来自 LevelConfig + levelSpecs.ts 的赛道定义（直道/弯道/坡度/缺口/移动平台/实体），
+// 本类只负责统一的每帧推进与判定，不写任何「按关卡分支」的特殊逻辑。
 import * as THREE from 'three'
 import type { Sfx } from '../audio/Sfx'
 import { CameraSystem, type CameraMode } from '../camera/CameraSystem'
-import { createEnvironmentTexture, createSkyTexture } from '../core/ProceduralTextures'
+import { createEnvironmentTexture, createSkyTexture, type SkyTheme } from '../core/ProceduralTextures'
 import { formatTime, loadBest, saveBest } from '../core/Settings'
 import type { InputManager } from '../input/InputManager'
-import { TRACK, Track } from '../track/Track'
+import { getTrackSpec } from '../track/levelSpecs'
+import { Track } from '../track/Track'
+import type { LevelKind, TrackSpec } from '../track/TrackModel'
 import { CarModel } from '../vehicle/CarModel'
 import { DEFAULT_SPEC, VehiclePhysics } from '../vehicle/VehiclePhysics'
 import { rankForTime, type LevelConfig, type Rank } from './Levels'
@@ -23,6 +26,82 @@ export type FailReason = 'timeout' | 'falls'
 
 /** 倒计时时长（秒）：3 → 2 → 1 → GO */
 const COUNTDOWN_SECONDS = 3
+
+interface Theme {
+  sky: SkyTheme
+  fogColor: number
+  fogNear: number
+  fogFar: number
+  hemiSky: number
+  hemiGround: number
+  hemiIntensity: number
+  sunColor: number
+  sunIntensity: number
+  envIntensity: number
+}
+
+const THEMES: Record<LevelKind, Theme> = {
+  coast: {
+    sky: 'dusk',
+    fogColor: 0xc98a63,
+    fogNear: 150,
+    fogFar: 880,
+    hemiSky: 0x9cc4ff,
+    hemiGround: 0x4a3a30,
+    hemiIntensity: 0.55,
+    sunColor: 0xffd7ae,
+    sunIntensity: 2.4,
+    envIntensity: 0.65
+  },
+  stunt: {
+    sky: 'day',
+    fogColor: 0xa9d0f2,
+    fogNear: 240,
+    fogFar: 1600,
+    hemiSky: 0xd4e8ff,
+    hemiGround: 0x8fa6c0,
+    hemiIntensity: 0.85,
+    sunColor: 0xfff4dd,
+    sunIntensity: 2.75,
+    envIntensity: 0.8
+  },
+  obstacle: {
+    sky: 'industrial',
+    fogColor: 0x4b3a36,
+    fogNear: 70,
+    fogFar: 560,
+    hemiSky: 0xffc9a0,
+    hemiGround: 0x2a2024,
+    hemiIntensity: 0.5,
+    sunColor: 0xffc192,
+    sunIntensity: 2.05,
+    envIntensity: 0.55
+  },
+  highway: {
+    sky: 'dusk',
+    fogColor: 0xc98a63,
+    fogNear: 200,
+    fogFar: 1100,
+    hemiSky: 0x9cc4ff,
+    hemiGround: 0x4a3a30,
+    hemiIntensity: 0.55,
+    sunColor: 0xffd7ae,
+    sunIntensity: 2.4,
+    envIntensity: 0.65
+  },
+  physics: {
+    sky: 'canyon',
+    fogColor: 0xd6a77a,
+    fogNear: 140,
+    fogFar: 900,
+    hemiSky: 0xd8e6ff,
+    hemiGround: 0x6b4a34,
+    hemiIntensity: 0.6,
+    sunColor: 0xffe2b8,
+    sunIntensity: 2.5,
+    envIntensity: 0.6
+  }
+}
 
 export interface RaceResult {
   /** 是否挑战成功（冲线完成） */
@@ -41,6 +120,9 @@ export interface RaceResult {
   newRecord: boolean
   /** 失败原因（仅失败时有） */
   reason: FailReason | null
+  /** 本局收集金币数 / 关卡金币总数（无金币关卡均为 0） */
+  coins: number
+  coinTotal: number
 }
 
 export interface RacingSnapshot {
@@ -55,6 +137,11 @@ export interface RacingSnapshot {
     grounded: boolean
     wallContact: boolean
     braking: boolean
+    /** 赛道弧长进度与横向偏移 */
+    s: number
+    d: number
+    grade: number
+    drifting: boolean
   }
   camera: CameraMode
   checkpointPassed: number
@@ -75,6 +162,16 @@ export interface RacingSnapshot {
   bestTime: number | null
   timeLimit: number
   maxFalls: number
+  /** 金币收集进度 */
+  coins: number
+  coinTotal: number
+  /** 模拟时钟（秒，驱动巨锤 / 挡板 / 平台 / 车流） */
+  simTime: number
+  /** 关卡玩法类型 */
+  kind: LevelKind
+  /** 赛道总长 / 终点弧长 */
+  trackLength: number
+  finishS: number
 }
 
 export interface RacingSceneOptions {
@@ -103,6 +200,7 @@ export class RacingScene {
   private readonly onFinish: (result: RaceResult) => void
 
   private readonly track: Track
+  private readonly spec: TrackSpec
   private readonly car: CarModel
   private readonly physics: VehiclePhysics
   private readonly camSystem: CameraSystem
@@ -114,6 +212,7 @@ export class RacingScene {
   private countdownRemaining = COUNTDOWN_SECONDS
   private countdownShown = COUNTDOWN_SECONDS
   private raceTimeSeconds = 0
+  private simTime = 0
   private splits: number[] = []
   private rank: Rank | null = null
   private failReason: FailReason | null = null
@@ -122,6 +221,8 @@ export class RacingScene {
   private checkpointPassed = 0
   private falls = 0
   private resets = 0
+  private coins = 0
+  private hazardCooldown = 0
   private wallTouchPrev = false
 
   /** 调试用时限覆盖（?timeLimit=秒），仅用于自动化验证超时判负 */
@@ -142,10 +243,14 @@ export class RacingScene {
     const tl = Number(params.get('timeLimit'))
     this.timeLimitOverride = params.has('timeLimit') && Number.isFinite(tl) && tl > 0 ? tl : null
 
+    // ---------- 赛道定义（按关卡 id 选择） ----------
+    this.spec = getTrackSpec(this.level.id)
+    const theme = THEMES[this.spec.kind] ?? THEMES.coast
+
     // ---------- 天空与雾 ----------
-    this.skyTexture = createSkyTexture()
+    this.skyTexture = createSkyTexture(theme.sky)
     scene.background = this.skyTexture
-    scene.fog = new THREE.Fog(0xc98a63, 150, 880)
+    scene.fog = new THREE.Fog(theme.fogColor, theme.fogNear, theme.fogFar)
 
     // ---------- 环境反射（PMREM 预滤波，一次性生成；为金属与清漆提供环境反光） ----------
     const pmrem = new THREE.PMREMGenerator(renderer)
@@ -154,13 +259,13 @@ export class RacingScene {
     envSource.dispose()
     pmrem.dispose()
     scene.environment = this.envRT.texture
-    scene.environmentIntensity = 0.65
+    scene.environmentIntensity = theme.envIntensity
 
     // ---------- 灯光 ----------
-    const hemi = new THREE.HemisphereLight(0x9cc4ff, 0x4a3a30, 0.55)
+    const hemi = new THREE.HemisphereLight(theme.hemiSky, theme.hemiGround, theme.hemiIntensity)
     scene.add(hemi)
 
-    this.sun = new THREE.DirectionalLight(0xffd7ae, 2.4)
+    this.sun = new THREE.DirectionalLight(theme.sunColor, theme.sunIntensity)
     this.sun.castShadow = true
     this.sun.shadow.mapSize.set(options.shadowMapSize, options.shadowMapSize)
     this.sun.shadow.camera.near = 1
@@ -178,8 +283,8 @@ export class RacingScene {
     rim.position.set(-30, 22, -28)
     scene.add(rim)
 
-    // ---------- 赛道 ----------
-    this.track = new Track(renderer.capabilities.getMaxAnisotropy())
+    // ---------- 赛道与交互实体 ----------
+    this.track = new Track(this.spec, renderer.capabilities.getMaxAnisotropy())
     scene.add(this.track.group)
 
     // ---------- 赛车与物理 ----------
@@ -190,14 +295,13 @@ export class RacingScene {
 
     // 自动化测试调试入口：?spawn=final 直接从最后一个检查点出发，便于快速验证冲线与结算
     const spawnFinal = params.get('spawn') === 'final'
-    if (spawnFinal) {
-      // 出生在最后一个检查点（索引 length-1）；checkpointPassed 表示「已通过数量」，
-      // 初始设为 length-1，第一帧 z <= 该检查点即自动判定通过最后一个检查点
-      this.checkpointPassed = TRACK.checkpoints.length - 1
-      this.physics.resetTo(0, TRACK.checkpoints[TRACK.checkpoints.length - 1], 0)
+    if (spawnFinal && this.spec.checkpointsS.length > 0) {
+      const cps = this.spec.checkpointsS
+      this.checkpointPassed = cps.length - 1
+      this.placeVehicleAt(cps[cps.length - 1])
       this.track.markCheckpointPassed(this.checkpointPassed - 1)
     } else {
-      this.physics.resetTo(0, 0, 0)
+      this.placeVehicleAt(this.spec.spawnS)
     }
 
     // ---------- 摄像机 ----------
@@ -247,17 +351,22 @@ export class RacingScene {
     return this.timeLimitOverride ?? this.level.timeLimit
   }
 
-  /** 重新开始本关：清空全部对局状态并重新进入倒计时 */
+  /** 重新开始本关：清空全部对局状态与动态实体并重新进入倒计时 */
   restart(): void {
     this.checkpointPassed = 0
     this.falls = 0
     this.resets = 0
+    this.coins = 0
+    this.hazardCooldown = 0
     this.splits = []
     this.rank = null
     this.failReason = null
     this.wallTouchPrev = false
+    this.simTime = 0
     this.track.resetCheckpoints()
-    this.physics.resetTo(0, 0, 0)
+    this.track.entities.reset()
+    this.track.updateDynamic(0)
+    this.placeVehicleAt(this.spec.spawnS)
     if (this.camSystem.getMode() === 'chase') {
       this.camSystem.snapChase(this.physics.state)
     }
@@ -268,17 +377,50 @@ export class RacingScene {
   resetVehicle(message: string): void {
     // 倒计时 / 已结算阶段不允许重置（否则会破坏计时与结算状态）
     if (this.phase !== 'racing') return
-    const state = this.physics.state
-    const prevMode = this.camSystem.getMode()
-    let z = 0
-    if (this.checkpointPassed > 0) {
-      z = TRACK.checkpoints[this.checkpointPassed - 1]
-    }
-    this.physics.resetTo(0, z, 0)
+    const cps = this.spec.checkpointsS
+    const s = this.checkpointPassed > 0 ? cps[this.checkpointPassed - 1] : this.spec.spawnS
+    this.placeVehicleAt(s)
     this.resets++
     // 追尾视角需要立即对齐到新位置，避免从远端缓慢飞回
-    if (prevMode === 'chase') this.camSystem.snapChase(state)
+    if (this.camSystem.getMode() === 'chase') this.camSystem.snapChase(this.physics.state)
     this.onEvent(message)
+  }
+
+  /** 调试 / 测试：把车辆瞬移到赛道坐标 (s, d) 并设置速度（仅 ?debug=1 时由 GameApp 暴露） */
+  debugTeleport(s: number, d = 0, speedKmh = 0): void {
+    const clampedS = Math.max(0, Math.min(this.spec.pieces.reduce((a, p) => a + p.length, 0), s))
+    this.placeVehicleAt(clampedS, d)
+    this.physics.state.speed = Math.max(0, Math.min(this.physics.spec.maxSpeed, speedKmh / 3.6))
+    this.camSystem.snapChase(this.physics.state)
+  }
+
+  /** 调试 / 测试：按当前状态直接结算（用于快速验证结算面板） */
+  debugForceFinish(): void {
+    if (this.phase === 'racing') this.finishRace()
+  }
+
+  /** 调试 / 测试：查询赛道在弧长 s、横向偏移 d 处的位姿与可通行带（供自动化驾驶脚本做纯追踪） */
+  debugProbe(s: number, d = 0): Record<string, unknown> {
+    const clamped = Math.max(0, Math.min(this.track.model.totalLength, s))
+    const p = this.track.model.pointAt(clamped, d)
+    const piece = this.track.model.pieceAt(clamped)
+    const sp = this.track.model.sampleAt(clamped)
+    const slide = piece.spec.slide
+    return {
+      s: clamped,
+      x: p.x,
+      y: p.y,
+      z: p.z,
+      heading: p.heading,
+      grade: p.grade,
+      halfWidth: piece.halfWidth,
+      hasSurface: sp.hasSurface,
+      bandMin: sp.bandMin,
+      bandMax: sp.bandMax,
+      slideAmp: slide ? slide.amp : 0,
+      slideOmega: slide ? slide.omega : 0,
+      slidePhase: slide ? slide.phase ?? 0 : 0
+    }
   }
 
   /** 每帧更新（暂停时由 GameApp 跳过调用；结算后由 GameApp 跳过调用） */
@@ -286,8 +428,9 @@ export class RacingScene {
     if (this.disposed) return
     const state = this.physics.state
 
-    // ---------- 阶段 1：倒计时（车辆静止、输入无效） ----------
+    // ---------- 阶段 1：倒计时（车辆静止、输入无效；场景动态元素照常运转展示） ----------
     if (this.phase === 'countdown') {
+      this.simTime += dt
       this.countdownRemaining -= dt
       if (this.countdownRemaining <= 0) {
         this.phase = 'racing'
@@ -303,13 +446,14 @@ export class RacingScene {
           this.sfx?.countdown(shown)
         }
       }
+      this.track.updateDynamic(this.simTime)
       this.car.update(state, dt)
       this.camSystem.update(dt, state, this.car, 0, elapsed)
       this.updateSun(state)
       return
     }
 
-    // ---------- 阶段 2：已结算 / 已判负（兜底：不推进物理） ----------
+    // ---------- 阶段 2：已结算 / 已判负（兜底：不推进物理与动态实体） ----------
     if (this.phase !== 'racing') {
       this.car.update(state, dt)
       this.camSystem.update(dt, state, this.car, 0, elapsed)
@@ -318,30 +462,41 @@ export class RacingScene {
     }
 
     // ---------- 阶段 3：比赛中 ----------
+    this.simTime += dt
     this.raceTimeSeconds += dt
     const hold = this.input.read()
-    this.physics.step(dt, { throttle: hold.throttle, brake: hold.brake, steer: hold.steer }, this.track)
+    this.physics.step(dt, { throttle: hold.throttle, brake: hold.brake, steer: hold.steer }, this.track.model, this.simTime)
 
     // 撞墙音效：墙接触上升沿触发一次
     if (state.wallContact && !this.wallTouchPrev) this.sfx?.hit()
     this.wallTouchPrev = state.wallContact
 
-    // 检查点推进 + 分段计时
-    const nextZ = this.track.nextCheckpointZ(this.checkpointPassed)
-    if (nextZ !== null && state.z <= nextZ) {
+    // 检查点推进 + 分段计时（需着地：跳跃中的检查点落地后才算通过，即「落地检查点」）
+    const cps = this.spec.checkpointsS
+    const nextCpS = this.checkpointPassed < cps.length ? cps[this.checkpointPassed] : null
+    if (nextCpS !== null && state.s >= nextCpS && state.grounded) {
       this.checkpointPassed++
       this.splits.push(round2(this.raceTimeSeconds))
       this.track.markCheckpointPassed(this.checkpointPassed - 1)
       this.sfx?.checkpoint()
-      this.onEvent(
-        `检查点 ${this.checkpointPassed}/${TRACK.checkpoints.length} · ${formatTime(this.raceTimeSeconds)}`
-      )
+      this.onEvent(`检查点 ${this.checkpointPassed}/${cps.length} · ${formatTime(this.raceTimeSeconds)}`)
     }
 
+    // 金币收集
+    const got = this.track.entities.collectCoins(state.x, state.y + 0.9, state.z)
+    if (got > 0) {
+      this.coins += got
+      this.sfx?.coin()
+    }
+
+    // 障碍 / 车流碰撞（统一冷却，避免同一瞬间被连续多次判定）
+    this.hazardCooldown = Math.max(0, this.hazardCooldown - dt)
+    if (this.hazardCooldown <= 0) this.applyHazards(dt)
+
     // 通关 / 失败判定（互斥，命中后本帧继续刷新外观后返回）
-    if (state.z <= TRACK.finishLineZ) {
+    if (state.s >= this.spec.finishS && state.grounded) {
       this.finishRace()
-    } else if (this.physics.hasFallen) {
+    } else if (state.y < this.spec.fallY) {
       this.falls++
       if (this.falls >= this.level.maxFalls) {
         this.failRace('falls')
@@ -352,7 +507,8 @@ export class RacingScene {
       this.failRace('timeout')
     }
 
-    // 车辆外观与摄像机
+    // 动态实体视觉与车辆外观、摄像机
+    this.track.updateDynamic(this.simTime)
     this.car.update(state, dt)
     const speedRatio = Math.min(1, state.speed / this.physics.spec.maxSpeed)
     this.camSystem.update(dt, state, this.car, speedRatio, elapsed)
@@ -368,15 +524,42 @@ export class RacingScene {
     return this.physics.spec.maxSpeed * 3.6
   }
 
+  getCoins(): number {
+    return this.coins
+  }
+
+  getCoinTotal(): number {
+    return this.track.entities.coinTotal
+  }
+
+  /** 赛道结构摘要（写进诊断数据，便于自动化测试核对关卡配置） */
+  getTrackInfo(): Record<string, unknown> {
+    return {
+      kind: this.spec.kind,
+      totalLength: Math.round(this.track.model.totalLength),
+      spawnS: this.spec.spawnS,
+      startLineS: this.spec.startLineS,
+      finishS: this.spec.finishS,
+      checkpointsS: this.spec.checkpointsS.slice(),
+      fallY: this.spec.fallY,
+      pieces: this.track.model.pieces.length
+    }
+  }
+
+  /** 动态实体快照（金币 / 巨锤 / 挡板 / 路障 / 车流位置），供诊断与测试使用 */
+  getEntitySnapshot(): Record<string, unknown> {
+    return this.track.entities.snapshot(this.simTime)
+  }
+
   getSnapshot(): RacingSnapshot {
     const s = this.physics.state
-    const total = TRACK.checkpoints.length
-    const nextZ = this.track.nextCheckpointZ(this.checkpointPassed)
-    // 进度：以起点为 0%、终点线为 100%，按需要通过检查点位置线性推进
-    const segmentStart = this.checkpointPassed === 0 ? TRACK.startLineZ : TRACK.checkpoints[this.checkpointPassed - 1]
-    const segmentEnd = nextZ ?? TRACK.finishLineZ
-    const span = segmentStart - segmentEnd
-    const within = span > 0 ? (segmentStart - s.z) / span : 1
+    const cps = this.spec.checkpointsS
+    const total = cps.length
+    const nextS = this.checkpointPassed < total ? cps[this.checkpointPassed] : null
+    const segmentStart = this.checkpointPassed === 0 ? this.spec.spawnS : cps[this.checkpointPassed - 1]
+    const segmentEnd = nextS ?? this.spec.finishS
+    const span = Math.max(1e-6, segmentEnd - segmentStart)
+    const within = Math.max(0, Math.min(1, (s.s - segmentStart) / span))
     const progress = Math.max(0, Math.min(1, (this.checkpointPassed + within) / (total + 1)))
     return {
       vehicle: {
@@ -389,7 +572,11 @@ export class RacingScene {
         yawRate: round(s.yawRate, 3),
         grounded: s.grounded,
         wallContact: s.wallContact,
-        braking: s.braking
+        braking: s.braking,
+        s: round2(s.s),
+        d: round2(s.d),
+        grade: round(s.grade, 3),
+        drifting: s.drifting
       },
       camera: this.camSystem.getMode(),
       checkpointPassed: this.checkpointPassed,
@@ -406,7 +593,13 @@ export class RacingScene {
       failReason: this.failReason,
       bestTime: this.bestTime,
       timeLimit: this.getTimeLimit(),
-      maxFalls: this.level.maxFalls
+      maxFalls: this.level.maxFalls,
+      coins: this.coins,
+      coinTotal: this.track.entities.coinTotal,
+      simTime: round2(this.simTime),
+      kind: this.spec.kind,
+      trackLength: Math.round(this.track.model.totalLength),
+      finishS: this.spec.finishS
     }
   }
 
@@ -428,6 +621,11 @@ export class RacingScene {
   }
 
   // ---------------- 内部：流程 ----------------
+
+  private placeVehicleAt(s: number, d = 0): void {
+    const p = this.track.model.pointAt(s, d)
+    this.physics.resetTo(p.x, p.z, p.heading, p.y, s, d, p.grade)
+  }
 
   private beginCountdown(): void {
     this.phase = 'countdown'
@@ -459,7 +657,9 @@ export class RacingScene {
       rank,
       best: this.bestTime,
       newRecord,
-      reason: null
+      reason: null,
+      coins: this.coins,
+      coinTotal: this.track.entities.coinTotal
     }
     this.sfx?.finish()
     this.onFinish(result)
@@ -476,16 +676,90 @@ export class RacingScene {
       rank: null,
       best: this.bestTime,
       newRecord: false,
-      reason
+      reason,
+      coins: this.coins,
+      coinTotal: this.track.entities.coinTotal
     }
     this.sfx?.fail()
     this.onFinish(result)
   }
 
+  // ---------------- 内部：障碍 / 车流碰撞 ----------------
+
+  private applyHazards(dt: number): void {
+    const state = this.physics.state
+    const entities = this.track.entities
+
+    // 1) 旋转巨锤：扫中后大幅减速
+    if (entities.hammerCount > 0) {
+      const hit = entities.hammerHit(state, this.simTime)
+      if (hit >= 0) {
+        state.speed *= 0.45
+        this.sfx?.hit()
+        this.onEvent('被旋转巨锤击中，减速！')
+        this.hazardCooldown = 0.9
+        return
+      }
+    }
+
+    // 2) 移动挡板：撞上后被顶回并大幅减速
+    if (entities.sliderCount > 0) {
+      const hit = entities.sliderHit(state, this.simTime)
+      if (hit) {
+        const backS = Math.max(this.spec.spawnS, state.s - 2.0)
+        this.repositionAt(backS, state.d, 0.35)
+        this.sfx?.hit()
+        this.onEvent('撞上移动挡板，被顶回！')
+        this.hazardCooldown = 0.9
+        return
+      }
+    }
+
+    // 3) 路障桶：撞上掉速
+    if (entities.barrelCount > 0) {
+      const hit = entities.barrelHit(state)
+      if (hit >= 0) {
+        state.speed *= 0.55
+        this.sfx?.hit()
+        this.onEvent('撞到路障桶，减速！')
+        this.hazardCooldown = 0.6
+        return
+      }
+    }
+
+    // 4) 车流：追尾 / 刮碰后掉速并被横向推开一点
+    if (entities.trafficCount > 0) {
+      const hit = entities.trafficHit(state, this.simTime)
+      if (hit) {
+        const dir = state.d >= hit.lane ? 1 : -1
+        const newD = state.d + dir * 1.1
+        this.repositionAt(state.s, newD, 0.55)
+        this.sfx?.hit()
+        this.onEvent('撞到车流，减速！')
+        this.hazardCooldown = 0.9
+      }
+    }
+    void dt
+  }
+
+  /** 在赛道坐标处重新落位（保留当前朝向以外的物理量由 resetTo 清零，再按系数恢复速度） */
+  private repositionAt(s: number, d: number, speedFactor: number): void {
+    const state = this.physics.state
+    const speed = state.speed * speedFactor
+    const heading = state.heading
+    const p = this.track.model.pointAt(s, d)
+    this.physics.resetTo(p.x, p.z, heading, p.y, s, d, p.grade)
+    this.physics.state.speed = speed
+    if (this.camSystem.getMode() === 'chase') {
+      // 位置突变时立即对齐追尾相机，避免相机从旧位置缓慢飞过来
+      this.camSystem.snapChase(this.physics.state)
+    }
+  }
+
   /** 阴影光源跟随车辆，保证阴影贴图始终覆盖车辆附近 */
-  private updateSun(state: { x: number; z: number }): void {
-    this.sun.position.set(state.x + 22, 34, state.z + 16)
-    this.sun.target.position.set(state.x, 0, state.z)
+  private updateSun(state: { x: number; y: number; z: number }): void {
+    this.sun.position.set(state.x + 22, state.y + 34, state.z + 16)
+    this.sun.target.position.set(state.x, state.y, state.z)
     this.sun.target.updateMatrixWorld()
   }
 }

@@ -203,6 +203,12 @@ export class Sfx {
     }
   }
 
+  /** 金币拾取（阶段 4）：清脆短音 */
+  coin(): void {
+    this.beep(1245, 0.07, 'triangle', 0.13)
+    this.beep(1660, 0.12, 'triangle', 0.12, 0.055)
+  }
+
   /** UI 轻点（视角切换等） */
   ui(): void {
     this.beep(520, 0.05, 'square', 0.05)

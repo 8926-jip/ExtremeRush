@@ -26,18 +26,52 @@ function createRandom(seed: number): () => number {
   }
 }
 
+export type SkyTheme = 'dusk' | 'day' | 'industrial' | 'canyon'
+
+const SKY_PALETTES: Record<SkyTheme, Array<[number, string]>> = {
+  dusk: [
+    [0.0, '#061530'],
+    [0.22, '#0e2f5e'],
+    [0.4, '#2a5b8f'],
+    [0.47, '#c97f5e'],
+    [0.52, '#f7ad63'],
+    [0.56, '#e09a6a'],
+    [0.62, '#c98a63'],
+    [1.0, '#c98a63']
+  ],
+  day: [
+    [0.0, '#1c5aa6'],
+    [0.28, '#3f86cf'],
+    [0.48, '#83bdec'],
+    [0.58, '#c8e4fa'],
+    [0.7, '#e6f3ff'],
+    [1.0, '#cfe6f8']
+  ],
+  industrial: [
+    [0.0, '#14101a'],
+    [0.26, '#2a1f2a'],
+    [0.44, '#4a3034'],
+    [0.54, '#8a4f38'],
+    [0.6, '#c27646'],
+    [0.68, '#8a5238'],
+    [1.0, '#4a3128']
+  ],
+  canyon: [
+    [0.0, '#173a68'],
+    [0.26, '#3e6f9e'],
+    [0.44, '#b98a6a'],
+    [0.52, '#e2a97a'],
+    [0.6, '#f4c489'],
+    [0.7, '#dba474'],
+    [1.0, '#c9966c']
+  ]
+}
+
 /** 天空与远景渐变背景（场景背景贴图，不占场景几何与深度） */
-export function createSkyTexture(): THREE.CanvasTexture {
+export function createSkyTexture(theme: SkyTheme = 'dusk'): THREE.CanvasTexture {
   const { canvas, ctx } = createCanvas(8, 512)
   const g = ctx.createLinearGradient(0, 0, 0, 512)
-  g.addColorStop(0.0, '#061530')
-  g.addColorStop(0.22, '#0e2f5e')
-  g.addColorStop(0.4, '#2a5b8f')
-  g.addColorStop(0.47, '#c97f5e')
-  g.addColorStop(0.52, '#f7ad63')
-  g.addColorStop(0.56, '#e09a6a')
-  g.addColorStop(0.62, '#c98a63')
-  g.addColorStop(1.0, '#c98a63')
+  for (const [stop, color] of SKY_PALETTES[theme]) g.addColorStop(stop, color)
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 8, 512)
   const tex = new THREE.CanvasTexture(canvas)
@@ -225,5 +259,59 @@ export function createCheckerTexture(): THREE.CanvasTexture {
   }
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+/** 窄桥木板贴图（阶段 4 D 玩法平衡桥）：纵向木板 + 钉点 */
+export function createPlankTexture(): THREE.CanvasTexture {
+  const S = 128
+  const { canvas, ctx } = createCanvas(S, S)
+  const rand = createRandom(4044)
+  ctx.fillStyle = '#6b4a2e'
+  ctx.fillRect(0, 0, S, S)
+  const planks = 6
+  const w = S / planks
+  for (let i = 0; i < planks; i++) {
+    const tone = 0.85 + rand() * 0.3
+    ctx.fillStyle = `rgb(${Math.round(104 * tone)}, ${Math.round(72 * tone)}, ${Math.round(44 * tone)})`
+    ctx.fillRect(i * w + 1, 0, w - 2, S)
+    // 木纹
+    for (let k = 0; k < 14; k++) {
+      ctx.fillStyle = 'rgba(30,18,8,0.22)'
+      ctx.fillRect(i * w + 2 + rand() * (w - 6), rand() * S, 1, 6 + rand() * 26)
+    }
+    // 两端钉点
+    ctx.fillStyle = '#2a2420'
+    ctx.fillRect(i * w + w / 2 - 1, 8, 3, 3)
+    ctx.fillRect(i * w + w / 2 - 1, S - 12, 3, 3)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  return tex
+}
+
+/** 黄黑警示斜纹贴图（阶段 4：断裂路沿、移动挡板、移动平台边缘） */
+export function createHazardStripeTexture(): THREE.CanvasTexture {
+  const S = 128
+  const { canvas, ctx } = createCanvas(S, S)
+  ctx.fillStyle = '#16130c'
+  ctx.fillRect(0, 0, S, S)
+  ctx.fillStyle = '#f2b21c'
+  const stripe = S / 4
+  for (let i = -4; i < 8; i++) {
+    ctx.beginPath()
+    ctx.moveTo(i * stripe * 2, 0)
+    ctx.lineTo(i * stripe * 2 + stripe, 0)
+    ctx.lineTo(i * stripe * 2 + stripe - S, S)
+    ctx.lineTo(i * stripe * 2 - S, S)
+    ctx.closePath()
+    ctx.fill()
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
   return tex
 }
