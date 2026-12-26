@@ -43,16 +43,17 @@ interface Theme {
 
 const THEMES: Record<LevelKind, Theme> = {
   coast: {
+    // ER-008 海景示范赛道：低角度金色夕阳（光从前方偏左的海面照来），暖雾拉远到 1350m 形成海天雾化
     sky: 'dusk',
-    fogColor: 0xc98a63,
+    fogColor: 0xd9a37c,
     fogNear: 150,
-    fogFar: 880,
-    hemiSky: 0x9cc4ff,
-    hemiGround: 0x4a3a30,
-    hemiIntensity: 0.55,
-    sunColor: 0xffd7ae,
-    sunIntensity: 2.4,
-    envIntensity: 0.65
+    fogFar: 1350,
+    hemiSky: 0x9fc6ff,
+    hemiGround: 0x5a4232,
+    hemiIntensity: 0.52,
+    sunColor: 0xffcf9c,
+    sunIntensity: 2.75,
+    envIntensity: 0.72
   },
   stunt: {
     sky: 'day',
@@ -299,6 +300,14 @@ export class RacingScene {
     this.sun.shadow.camera.bottom = -24
     this.sun.shadow.bias = -0.0006
     this.sun.shadow.normalBias = 0.02
+    if (this.spec.kind === 'coast') {
+      // 低角度夕阳：阴影相机加远，覆盖更大范围的车辆投影
+      this.sun.shadow.camera.far = 220
+      this.sun.shadow.camera.left = -26
+      this.sun.shadow.camera.right = 26
+      this.sun.shadow.camera.top = 26
+      this.sun.shadow.camera.bottom = -26
+    }
     scene.add(this.sun)
     scene.add(this.sun.target)
 
@@ -309,6 +318,8 @@ export class RacingScene {
     // ---------- 赛道与交互实体 ----------
     this.track = new Track(this.spec, renderer.capabilities.getMaxAnisotropy())
     scene.add(this.track.group)
+    // ER-008：海景示范赛道覆盖场景大气（天空穹顶取代纯背景贴图 + 暖色海雾）
+    this.track.applySceneAtmosphere(scene)
 
     // ---------- 赛车与物理 ----------
     this.car = new CarModel(options.carColor)
@@ -401,7 +412,7 @@ export class RacingScene {
     this.simTime = 0
     this.track.resetCheckpoints()
     this.track.entities.reset()
-    this.track.updateDynamic(0)
+    this.track.updateDynamic(0, this.camera)
     this.placeVehicleAt(this.spec.spawnS)
     if (this.camSystem.getMode() === 'chase') {
       this.camSystem.snapChase(this.physics.state)
@@ -488,7 +499,7 @@ export class RacingScene {
           this.sfx?.countdown(shown)
         }
       }
-      this.track.updateDynamic(this.simTime)
+      this.track.updateDynamic(this.simTime, this.camera)
       this.car.update(state, dt, false)
       this.fx.update(dt, { speedRatio: 0, drifting: false, racing: false })
       this.camSystem.update(dt, state, this.car, 0, elapsed)
@@ -576,7 +587,7 @@ export class RacingScene {
     }
 
     // 动态实体视觉与车辆外观、摄像机
-    this.track.updateDynamic(this.simTime)
+    this.track.updateDynamic(this.simTime, this.camera)
     const holdThrottle = hold.throttle
     this.car.update(state, dt, holdThrottle)
     const speedRatio = Math.min(1, Math.max(0, state.speed) / this.physics.spec.maxSpeed)
@@ -927,9 +938,13 @@ export class RacingScene {
     }
   }
 
-  /** 阴影光源跟随车辆，保证阴影贴图始终覆盖车辆附近 */
+  /** 阴影光源跟随车辆，保证阴影贴图始终覆盖车辆附近；海景赛道使用前方偏左的低角度夕阳 */
   private updateSun(state: { x: number; y: number; z: number }): void {
-    this.sun.position.set(state.x + 22, state.y + 34, state.z + 16)
+    if (this.spec.kind === 'coast') {
+      this.sun.position.set(state.x - 46, state.y + 30, state.z - 62)
+    } else {
+      this.sun.position.set(state.x + 22, state.y + 34, state.z + 16)
+    }
     this.sun.target.position.set(state.x, state.y, state.z)
     this.sun.target.updateMatrixWorld()
   }

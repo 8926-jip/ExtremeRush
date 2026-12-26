@@ -14,16 +14,22 @@ export default {
 </script>
 
 <style>
-/* 全局基础样式：深色科技感底色，后续在阶段 3 扩展为统一视觉系统 */
+/* 全局基础样式（ER-008 统一视觉系统）：极速暗夜底色 + 统一字体栈 + 盒模型 */
 page {
-  background-color: #0b0f1a;
-  color: #e8eefc;
-  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  background-color: #05070b;
+  color: #eef4ff;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 view,
 text,
-button {
+button,
+image {
   box-sizing: border-box;
+}
+
+button::after {
+  border: none;
 }
 </style>

@@ -4,28 +4,44 @@
       "path": "pages/index/index",
       "style": {
         "navigationBarTitleText": "极速狂飙：极限赛道",
-        "navigationStyle": "custom"
+        "navigationStyle": "custom",
+        "app-plus": {
+          "bounce": "none",
+          "titleNView": false
+        }
       }
     },
     {
       "path": "pages/levels/levels",
       "style": {
         "navigationBarTitleText": "关卡选择",
-        "navigationStyle": "custom"
+        "navigationStyle": "custom",
+        "app-plus": {
+          "bounce": "none",
+          "titleNView": false
+        }
       }
     },
     {
       "path": "pages/garage/garage",
       "style": {
         "navigationBarTitleText": "车库",
-        "navigationStyle": "custom"
+        "navigationStyle": "custom",
+        "app-plus": {
+          "bounce": "none",
+          "titleNView": false
+        }
       }
     },
     {
       "path": "pages/settings/settings",
       "style": {
         "navigationBarTitleText": "设置",
-        "navigationStyle": "custom"
+        "navigationStyle": "custom",
+        "app-plus": {
+          "bounce": "none",
+          "titleNView": false
+        }
       }
     },
     {
@@ -43,8 +59,11 @@
   "globalStyle": {
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "ExtremeRush",
-    "navigationBarBackgroundColor": "#0B0F1A",
-    "backgroundColor": "#0B0F1A",
-    "pageOrientation": "landscape"
+    "navigationBarBackgroundColor": "#05070B",
+    "backgroundColor": "#05070B",
+    "pageOrientation": "landscape",
+    "app-plus": {
+      "bounce": "none"
+    }
   }
 }

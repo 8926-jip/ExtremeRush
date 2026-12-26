@@ -1,4 +1,4 @@
-// 阶段 6 入口：解析设置与关卡 → 检测 WebGL 2 → 初始化渲染器、赛车场景与流程系统 → 写入诊断数据
+// ER-008 入口：解析设置与关卡 → 检测 WebGL 2 → 初始化渲染器、赛车场景与流程系统 → 写入诊断数据
 // 任何失败路径都会通过页面兜底脚本显示可读的中文错误面板。
 import * as THREE from 'three'
 import { Sfx } from './audio/Sfx'
@@ -69,7 +69,7 @@ function bootstrap(): void {
   // 诊断基础数据：随运行快照一起写入 #diag-json
   const diagBase: Record<string, unknown> = {
     stage: 'bootstrap',
-    appVersion: '0.6.0',
+    appVersion: '0.8.0',
     three: THREE.REVISION,
     protocol: location.protocol,
     href: location.href,
@@ -133,7 +133,7 @@ function bootstrap(): void {
     }
     ;(window as unknown as { __ER_DEBUG__?: typeof debugApi }).__ER_DEBUG__ = debugApi
   }
-  console.log('[engine] ExtremeRush 阶段 6 视觉与音效完善已启动')
+  console.log('[engine] ExtremeRush ER-008 视觉整改（3D 展厅 / 海景示范赛道 / 实景赛事选择）已启动')
 }
 
 try {

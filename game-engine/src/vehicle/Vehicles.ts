@@ -59,6 +59,8 @@ export const CARS: CarDef[] = [
 ]
 
 export const UPGRADE_MAX = 5
+/** 升级花费（第 1→2 级 … 第 5 级封顶；与 common/progress.js 的 UPGRADE_COSTS 保持一致） */
+export const UPGRADE_COSTS = [60, 100, 150, 220, 320] as const
 /** 升级四项：与 query 中 upg 的顺序一致 */
 export const UPGRADE_KEYS = ['engine', 'speed', 'grip', 'brake'] as const
 export type UpgradeKey = (typeof UPGRADE_KEYS)[number]

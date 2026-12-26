@@ -9,13 +9,14 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const publicDir = resolve(root, 'public')
 const outDir = resolve(root, '../hybrid/html/game')
 
-if (!existsSync(resolve(outDir, 'assets/game.js'))) {
-  console.error('[copy-html] 未找到构建产物 assets/game.js，请先确认 vite build 成功')
+if (!existsSync(resolve(outDir, 'assets/game.js')) || !existsSync(resolve(outDir, 'assets/showroom.js'))) {
+  console.error('[copy-html] 未找到构建产物 assets/game.js 或 assets/showroom.js，请先确认两次 vite build 成功')
   process.exit(1)
 }
 
 mkdirSync(outDir, { recursive: true })
 cpSync(resolve(publicDir, 'index.html'), resolve(outDir, 'index.html'))
+cpSync(resolve(publicDir, 'showroom.html'), resolve(outDir, 'showroom.html'))
 // 复制官方 uni.webview.js（uni-app web-view 通信 SDK，本地加载，不经 CDN）
 cpSync(resolve(publicDir, 'vendor'), resolve(outDir, 'vendor'), { recursive: true })
 
@@ -25,5 +26,7 @@ for (const legacy of ['data', 'textures']) {
 }
 
 const size = statSync(resolve(outDir, 'assets/game.js')).size
+const sizeShowroom = statSync(resolve(outDir, 'assets/showroom.js')).size
 console.log('[copy-html] 输出目录:', outDir)
 console.log('[copy-html] assets/game.js =', (size / 1024).toFixed(1), 'KB（IIFE 经典脚本）')
+console.log('[copy-html] assets/showroom.js =', (sizeShowroom / 1024).toFixed(1), 'KB（IIFE 经典脚本）')

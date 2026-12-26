@@ -70,7 +70,7 @@ export function defaultProgress() {
   return { coins: 0, cars: ['starter'], car: 'starter', upg: { starter: [0, 0, 0, 0] }, cleared: {} }
 }
 
-function sanitizeProgress(raw) {
+export function sanitizeProgress(raw) {
   const p = defaultProgress()
   if (!raw || typeof raw !== 'object') return p
   p.coins = Math.max(0, Math.floor(Number(raw.coins) || 0))

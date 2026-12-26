@@ -1,13 +1,14 @@
 <template>
   <view class="page">
+    <image class="bg" src="/static/previews/1-coast.jpg" mode="aspectFill" />
+    <view class="bg-mask" />
     <view class="topbar">
-      <view class="back" hover-class="back-hover" @click="goBack">
-        <text class="back-arrow">‹</text>
-        <text class="back-text">返回</text>
+      <view class="back" hover-class="tap" @click="goBack">
+        <text class="chev">‹</text><text>返回</text>
       </view>
-      <view class="topbar-title">
-        <text class="topbar-main">设置</text>
-        <text class="topbar-sub">修改后立即保存，下次进入关卡时生效</text>
+      <view class="heading">
+        <text class="h-main">设置</text>
+        <text class="h-sub">SETTINGS · 修改后立即保存，下次进入关卡生效</text>
       </view>
     </view>
 
@@ -15,7 +16,7 @@
       <view class="row">
         <view class="row-label">
           <text class="label">音效</text>
-          <text class="desc">引擎声、检查点、冲线等程序化合成音效（首次触屏后开启）</text>
+          <text class="desc">引擎声、风噪、撞击、巨锤、金币与原创背景音乐（首次触屏后开启）</text>
         </view>
         <view class="seg">
           <view class="seg-item" :class="{ on: sound }" hover-class="seg-hover" @click="setSound(true)">开</view>
@@ -26,7 +27,7 @@
       <view class="row">
         <view class="row-label">
           <text class="label">画质</text>
-          <text class="desc">高：最高分辨率 + 阴影；中：1.5 倍分辨率 + 阴影；低：1 倍分辨率、关闭阴影（性能优先）</text>
+          <text class="desc">高：最高分辨率 + 阴影 + 完整特效；中：1.5 倍分辨率 + 阴影 + 60% 粒子；低：1 倍分辨率、关阴影、30% 粒子（性能优先）</text>
         </view>
         <view class="seg">
           <view class="seg-item" :class="{ on: quality === 'high' }" hover-class="seg-hover" @click="setQuality('high')">高</view>
@@ -36,7 +37,9 @@
       </view>
     </view>
 
-    <text class="tip">说明：设置保存在本机；游戏内暂停菜单可重新开始或返回主菜单。</text>
+    <view class="tip">
+      <text>设置保存在本机；游戏内暂停菜单可重新开始或返回主菜单。当前为 ER-008 视觉整改版本</text>
+    </view>
   </view>
 </template>
 
@@ -88,157 +91,96 @@ export default {
 
 <style scoped>
 .page {
+  position: relative;
   min-height: 100vh;
   width: 100%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at 15% 15%, #16233d 0%, #0b0f1a 58%, #05070c 100%);
-  padding: 14px 22px 10px;
+  background: #05070b;
+  color: #eef4ff;
+  padding: 0;
+  overflow: hidden;
 }
-
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.3; }
+.bg-mask {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(4, 6, 10, 0.94) 0%, rgba(4, 6, 10, 0.82) 55%, rgba(4, 6, 10, 0.9) 100%);
+}
 .topbar {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 0 calc(20px + env(safe-area-inset-left, 0px));
 }
-
 .back {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 4px;
-  height: 36px;
-  padding: 0 14px 0 8px;
-  border-radius: 18px;
-  background: rgba(16, 26, 44, 0.9);
-  border: 1px solid rgba(111, 211, 255, 0.35);
+  display: flex; flex-direction: row; align-items: center; gap: 4px;
+  height: 32px; padding: 0 12px 0 8px;
+  background: rgba(10, 15, 24, 0.72);
+  border: 1px solid rgba(150, 200, 255, 0.34);
+  color: #dceaff; font-size: 13px; font-weight: 700;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
-
-.back-hover {
-  opacity: 0.78;
-}
-
-.back-arrow {
-  font-size: 24px;
-  line-height: 24px;
-  color: #9fd9ff;
-}
-
-.back-text {
-  font-size: 14px;
-  color: #cfe2ff;
-}
-
-.topbar-title {
-  display: flex;
-  flex-direction: column;
-}
-
-.topbar-main {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #f4f8ff;
-}
-
-.topbar-sub {
-  margin-top: 2px;
-  font-size: 12px;
-  color: #6b7894;
-}
+.back .chev { font-size: 18px; line-height: 1; margin-top: -2px; }
+.tap { opacity: 0.75; }
+.heading { display: flex; flex-direction: column; }
+.h-main { font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 3px; color: #fff; }
+.h-sub { font-size: 10px; letter-spacing: 1.6px; color: #7e8ea9; margin-top: 2px; }
 
 .panel {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 760px;
+  position: relative;
+  z-index: 2;
+  margin: clamp(8px, 2vh, 20px) clamp(20px, 5vw, 70px) 0;
+  border: 1px solid rgba(140, 180, 230, 0.18);
+  background: rgba(8, 12, 20, 0.74);
+  backdrop-filter: blur(6px);
 }
-
 .row {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: rgba(13, 22, 40, 0.92);
-  border: 1px solid rgba(111, 211, 255, 0.3);
+  gap: 16px;
+  padding: clamp(8px, 1.7vh, 14px) clamp(12px, 2vw, 20px);
+  border-bottom: 1px solid rgba(140, 180, 230, 0.12);
 }
-
-.row-label {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.label {
-  font-size: 16px;
-  font-weight: 700;
-  color: #f0f6ff;
-}
-
-.desc {
-  margin-top: 3px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #8ea1c0;
-}
-
-.seg {
-  display: flex;
-  flex-direction: row;
-  flex-shrink: 0;
-}
-
+.row:last-child { border-bottom: none; }
+.row-label { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.label { font-size: clamp(13px, 2vh, 16px); font-weight: 800; font-style: italic; letter-spacing: 1px; color: #fff; }
+.desc { font-size: clamp(9px, 1.4vh, 11px); line-height: 1.45; color: #8b9ab3; }
+.seg { display: flex; flex-direction: row; gap: 6px; flex: 0 0 auto; }
 .seg-item {
-  min-width: 52px;
-  height: 34px;
-  line-height: 34px;
+  min-width: clamp(38px, 5vw, 54px);
+  height: clamp(28px, 4.6vh, 38px);
+  line-height: clamp(28px, 4.6vh, 38px);
   text-align: center;
-  font-size: 14px;
-  color: #9fb2cf;
-  background: rgba(10, 18, 32, 0.85);
-  border: 1px solid rgba(111, 211, 255, 0.28);
-  margin-left: -1px;
+  font-size: clamp(12px, 1.8vh, 14px);
+  font-weight: 800;
+  color: #a9b8cf;
+  background: rgba(14, 20, 32, 0.85);
+  border: 1px solid rgba(140, 180, 230, 0.22);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  transition: transform 0.08s ease, background 0.14s ease, color 0.14s ease;
 }
-
-.seg-item:first-child {
-  border-radius: 8px 0 0 8px;
-}
-
-.seg-item:last-child {
-  border-radius: 0 8px 8px 0;
-}
-
 .seg-item.on {
-  color: #1a0d04;
-  font-weight: 700;
-  background: linear-gradient(135deg, #ff9a4a, #ff7a2f);
-  border-color: #ffc08f;
-  position: relative;
-  z-index: 1;
+  background: linear-gradient(135deg, #ff8a3c, #ff5a1f);
+  color: #1a0a02;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(255, 106, 42, 0.32);
 }
-
-.seg-hover {
-  opacity: 0.85;
-}
-
-.tip {
-  margin-top: 12px;
-  font-size: 12px;
-  color: #6b7894;
-}
-
-/* 阶段 6：设置项入场与分段按钮过渡 */
-@keyframes er-set-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-.panel { animation: er-set-in 0.36s ease-out both; }
-.row { transition: background 0.15s ease; }
-.seg-item { transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease; }
 .seg-hover { transform: scale(0.95); }
-.tip { animation: er-set-in 0.36s 0.12s ease-out both; }
-
+.tip {
+  position: relative;
+  z-index: 2;
+  margin: clamp(8px, 1.8vh, 16px) clamp(20px, 5vw, 70px) 0;
+  font-size: clamp(9px, 1.4vh, 11px);
+  color: #7e8ea9;
+  letter-spacing: 0.5px;
+}
+@media (max-height: 430px) {
+  .h-sub { display: none; }
+  .back { height: 28px; }
+}
 </style>

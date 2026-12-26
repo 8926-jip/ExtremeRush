@@ -17,6 +17,7 @@ import {
   createWaterTexture
 } from '../core/ProceduralTextures'
 import { TrackEntities } from './Entities'
+import { buildCoastShowcase, createShowcaseRoadTexture, type CoastShowcaseHandle } from './CoastShowcase'
 import { TrackModel, type TrackSample, type TrackSpec } from './TrackModel'
 
 interface PlatformRuntime {
@@ -55,14 +56,19 @@ export class Track {
   private readonly lampPoolTex: THREE.CanvasTexture
   private readonly chevronTex: THREE.CanvasTexture
   private readonly animatedTextures: Array<{ tex: THREE.Texture; sx: number; sy: number }> = []
+  // ER-008：海景示范赛道（仅 coast）的专项高细节场景
+  private readonly isCoastShowcase: boolean
+  private coastFx: CoastShowcaseHandle | null = null
 
   constructor(spec: TrackSpec, maxAnisotropy: number) {
     this.spec = spec
+    this.isCoastShowcase = spec.kind === 'coast'
     this.group.name = 'Track'
     this.model = new TrackModel(spec)
 
     // ---------- 共享材质 ----------
-    this.roadTex = createRoadTexture(maxAnisotropy)
+    // ER-008：海景直道使用高细节沥青贴图（骨料颗粒 / 轮迹 / 修补块 / 清晰标线）
+    this.roadTex = this.isCoastShowcase ? createShowcaseRoadTexture(maxAnisotropy) : createRoadTexture(maxAnisotropy)
     this.roadTex.wrapS = THREE.ClampToEdgeWrapping
     this.roadTex.wrapT = THREE.RepeatWrapping
     this.hazardTex = createHazardStripeTexture()
@@ -81,7 +87,7 @@ export class Track {
     this.animatedTextures.push({ tex: this.waterTex, sx: 0.004, sy: 0.012 })
     this.animatedTextures.push({ tex: this.cloudTex, sx: 0.0022, sy: 0.0016 })
 
-    this.roadMatAsphalt = new THREE.MeshStandardMaterial({ map: this.roadTex, roughness: 0.88, metalness: 0.06, color: 0xffffff })
+    this.roadMatAsphalt = new THREE.MeshStandardMaterial({ map: this.roadTex, roughness: this.isCoastShowcase ? 0.82 : 0.88, metalness: 0.06, color: 0xffffff })
     this.roadMatCanyon = new THREE.MeshStandardMaterial({ map: this.roadTex, roughness: 0.92, metalness: 0.04, color: 0xd7b396 })
     this.roadMatSky = new THREE.MeshStandardMaterial({ color: 0x1c2b48, roughness: 0.48, metalness: 0.42, emissive: 0x091726, emissiveIntensity: 0.5 })
     this.roadMatBridge = new THREE.MeshStandardMaterial({ map: plankTex, roughness: 0.86, metalness: 0.05, color: 0xffffff })
@@ -104,25 +110,31 @@ export class Track {
     this.buildRoadRibbons()
     this.buildEdgeStrips()
     this.buildSkirts()
-    this.buildGuards()
+    // ER-008：海景直道由 CoastShowcase 构建 W 型护栏与完整海岸环境，其余关卡保持通用护栏
+    if (!this.isCoastShowcase) this.buildGuards()
     this.buildGantries()
     this.buildCheckpoints()
-    this.buildDecor()
+    if (!this.isCoastShowcase) this.buildDecor()
     this.buildCurveChevrons()
 
     // ---------- 交互实体 ----------
     this.entities = new TrackEntities(this.model)
     this.group.add(this.entities.group)
+    if (this.isCoastShowcase) {
+      this.coastFx = buildCoastShowcase(this.group, this.model)
+    }
     this.updateDynamic(0)
   }
 
   /** 每帧更新动态视觉：移动平台、金币、巨锤、挡板、车流（纯时间函数，便于复现） */
-  updateDynamic(time: number): void {
+  updateDynamic(time: number, camera?: THREE.Camera): void {
     // 阶段 6：水面 / 云海贴图 UV 缓慢滚动（纯视觉动画，与判定无关）
     for (const a of this.animatedTextures) {
       a.tex.offset.x = (time * a.sx) % 1
       a.tex.offset.y = (time * a.sy) % 1
     }
+    // ER-008：海岸专项场景动画（海面着色器时间 + 相机位置）
+    if (this.coastFx) this.coastFx.update(time, camera)
     for (const p of this.platforms) {
       const off = p.amp * Math.sin(p.omega * time + p.phase)
       p.mesh.position.set(p.rightX * off, 0, p.rightZ * off)
@@ -150,7 +162,16 @@ export class Track {
     }
   }
 
+  /** ER-008：海景示范赛道的大气覆盖（天空穹顶 + 暖色海雾），其余关卡不做处理 */
+  applySceneAtmosphere(scene: THREE.Scene): void {
+    if (this.coastFx) this.coastFx.applyAtmosphere(scene)
+  }
+
   dispose(): void {
+    if (this.coastFx) {
+      this.coastFx.dispose()
+      this.coastFx = null
+    }
     for (const d of this.disposables) d.dispose()
     this.disposables.length = 0
     this.entities.dispose()

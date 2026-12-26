@@ -9,6 +9,18 @@
     "usingComponents": true,
     "nvueStyleCompiler": "uni-app",
     "compilerVersion": 3,
+    "bounce": "none",
+    "statusbar": {
+      "style": "light",
+      "background": "#05070B",
+      "immersed": false
+    },
+    "safearea": {
+      "background": "#05070B",
+      "bottom": {
+        "background": "#05070B"
+      }
+    },
     "compatible": {
       "ignoreVersion": true
     },
