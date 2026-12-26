@@ -537,17 +537,17 @@ cli.exe publish web --project "D:/ExtremeRush"
 | 文件 | 说明 |
 | --- | --- |
 | `game-engine/src/track/Track.ts` | 重写为数据驱动的程序化赛道渲染：按关卡 `TrackSpec` 生成路面 ribbon（按材质 / 缺口 / 移动平台分段）、断裂路面、路缘警示条、桥体侧裙、护栏 ribbon + 立柱、龙门 / 检查点拱门（按赛道切线朝向）、路灯，以及 5 套区域装饰（海岸 / 云海 / 工业钢构 / 城市山海 / 峡谷岩柱）+ 4 套天空主题 |
-| `game-engine/src/vehicle/VehiclePhysics.ts` | 车辆状态新增 `s / d / grade / drifting`；`SupportQuery` 接口改为赛道查询；坡度重力（系数 0.8）、下坡贴地跟随量、跳台按坡度起飞、平台带动、护栏钳制 + **护栏导向**（贴护栏时车头被导向赛道切线，速率 8 rad/s；首次撞击 ×0.72、持续刮擦 1.2/s）、漂移（刹车 + 转向 = 甩尾，抓地 ×1.5、温和手刹减速） |
+| `game-engine/src/vehicle/VehiclePhysics.ts` | 车辆状态新增 `s / d / grade / drifting`（速度可为负 = 倒车）；`SupportQuery` 接口改为赛道查询；坡度重力（系数 0.8）、下坡贴地跟随量、跳台按坡度起飞、平台带动、护栏钳制 + **护栏导向**（贴护栏时车头被导向赛道切线，速率 8 rad/s；首次撞击 ×0.72、持续刮擦 1.2/s）、漂移（刹车 + 转向 = 甩尾，抓地 ×1.5、温和手刹减速）、**倒车**（停稳后继续按住刹车/`S` 自动倒车，限速 9 m/s，踩油门即刹停并前进） |
 | `game-engine/src/vehicle/CarModel.ts` | 车体俯仰：着地按 `atan(grade)`、腾空按 `atan(竖直速度/水平速度)` 指数平滑；`rotation.order='YXZ'` |
-| `game-engine/src/gameplay/Levels.ts` | `LevelConfig` 新增 `kind`；5 个关卡配置（时限 / 跌落上限 / S-A-B-C 阈值按仿真重新标定） |
+| `game-engine/src/gameplay/Levels.ts` | `LevelConfig` 新增 `kind`；5 个关卡配置（时限 / 跌落上限 / S-A-B-C 阈值按仿真重新标定；ER-005c 因助跑直道加长再次标定 stunt 与 physics） |
 | `game-engine/src/gameplay/RacingScene.ts` | 按 `kind` 切换天空 / 光照主题；接入 `TrackModel` + `Track` + `TrackEntities`；金币收集与音效；四类障碍 / 车流命中效果与统一冷却；检查点与终点改为「落地判定」；跌落阈值取 `spec.fallY`；`restart` 清金币 / 冷却 / 仿真时间；调试接口 `debugTeleport / debugForceFinish / debugProbe` 与诊断信息 `getTrackInfo / getEntitySnapshot` |
 | `game-engine/src/ui/Hud.ts` | 金币 HUD（`#coin-hud`，无金币关卡隐藏）；结算新增金币行（`#result-coins-stat`，`coinTotal<=0` 时隐藏） |
-| `game-engine/src/core/GameApp.ts` | 每帧同步金币 HUD；诊断 `race` 增 `kind / coins / coinTotal`，新增 `track` / `entities`；`result` 消息带金币；暴露调试接口 |
-| `game-engine/src/main.ts` | 版本 0.4.0；`?debug=1` 暴露 `window.__ER_DEBUG__{ teleport(s,d,kmh), forceFinish(), probe(s,d), snapshot() }` |
+| `game-engine/src/core/GameApp.ts` | 每帧同步金币 HUD；诊断 `race` 增 `kind / coins / coinTotal`，新增 `track` / `entities`；`result` 消息带金币；暴露调试接口；`exitToMenu()` 改用 `bridge.exit()` 返回值决定是否重开；车辆描述新增「倒车」 |
+| `game-engine/src/main.ts` | 版本 0.4.0；`?debug=1` 暴露 `window.__ER_DEBUG__{ teleport(s,d,kmh), forceFinish(), probe(s,d), snapshot() }`；宿主诊断行随 `plusready` / `UniAppJSBridgeReady` 刷新，诊断 `host` 增加 `appWebview` |
 | `game-engine/src/audio/Sfx.ts` | 新增金币音效 `coin()`（1245Hz + 1660Hz triangle） |
 | `game-engine/src/core/ProceduralTextures.ts` | `createSkyTexture(theme)` 支持 `dusk / day / industrial / canyon` 四套天空；新增 `createPlankTexture()`（桥板）、`createHazardStripeTexture()`（黄黑警示条 / 移动平台） |
-| `game-engine/public/index.html` | 计时条内新增金币计数；结算面板新增金币行；诊断标题改「阶段 4 四种玩法」 |
-| `pages/game/game.vue` | `LEVEL_MAP` 扩为 1–5 及 5 个关卡 id |
+| `game-engine/public/index.html` | 计时条内新增金币计数；结算面板新增金币行；诊断标题改「阶段 4 四种玩法」；按需加载本地 `./vendor/uni.webview.js`；刹车按钮改「刹车 / 倒车」 |
+| `pages/game/game.vue` | `LEVEL_MAP` 扩为 1–5 及 5 个关卡 id；H5 条件编译下监听 `window.message`（H5 web-view 不支持 `@message`，官方文档要求直接用 `window.postMessage`） |
 | `pages/levels/levels.vue` | 5 张关卡卡片全部 `playable: true`（含玩法标签与简介）；副标题改「阶段 4 已开放全部 5 个关卡」；清理占位文案 |
 | `pages/index/index.vue` | 版本行改「阶段 4 · 四种玩法（5 关全开）」 |
 | `hybrid/html/game/*` | 重新构建产物（`assets/game.js` 679.59 kB / gzip 175.82 kB；磁盘 663.7 KB；`index.html` 23,724 字节） |
@@ -559,8 +559,10 @@ cli.exe publish web --project "D:/ExtremeRush"
 | `game-engine/src/track/TrackModel.ts` | 赛道数学模型：`PieceSpec`（长度 / 转角 / 高度变化 / 半宽 / 护栏 / 缺口 / 断裂 band / 移动平台 slide / 材质 / 区域）、解析积分生成采样（步长 2m）、局部窗口查询 `query(x,z,hintS,time,halfWidth)`（返回 `s,d,y,grade,support,wallSide,clampedX,clampedZ,heading,carryX,carryZ`） |
 | `game-engine/src/track/levelSpecs.ts` | 5 个关卡的 `TrackSpec`（赛道段、检查点、终点、跌落高度、金币 / 巨锤 / 挡板 / 路障桶 / 车流数据） |
 | `game-engine/src/track/Entities.ts` | 交互实体：金币（InstancedMesh）、旋转巨锤、移动挡板、路障桶、车流（InstancedMesh）；确定性时间公式驱动视觉与判定；碰撞检测与实体快照 |
+| `game-engine/public/vendor/uni.webview.js` | 官方 uni-app web-view JSSDK v1.5.8（Apache-2.0，DCloud），随 `index.html` 本地加载（不经 CDN），是 App 端 `uni.postMessage` 生效的前提（ER-005c 新增） |
+| `docs/licenses/Apache-2.0.txt` | 上述 SDK 的 Apache-2.0 许可证全文（ER-005c 新增） |
 | `docs/ANDROID_TEST_GUIDE_STAGE4.md` | 阶段 4 真机验证清单与回填模板 |
-| `docs/evidence/stage4_*.png / stage4*-results.json` | 阶段 4 测试证据（25 张桌面引擎截图 + 8 张 H5 外壳截图 + 引擎 32 项 / H5 6 项结果 JSON） |
+| `docs/evidence/stage4_*.png / stage4*-results.json` | 阶段 4 测试证据（桌面引擎截图 + H5 外壳截图 + 引擎 34 项 / H5 7 项结果 JSON；ER-005c 已刷新） |
 
 ## S4-4. 删除的文件及原因
 
@@ -572,12 +574,13 @@ cli.exe publish web --project "D:/ExtremeRush"
 cd /d/ExtremeRush/game-engine
 npx tsc --noEmit       # 0 错误
 npm run build          # vite build + copy-html
-# → ../hybrid/html/game/index.html  (23,724 字节)
-# → ../hybrid/html/game/assets/game.js  (679.59 kB / gzip 175.82 kB；磁盘 663.7 KB IIFE)
+# → ../hybrid/html/game/index.html  (24,398 字节)
+# → ../hybrid/html/game/assets/game.js  (680,336 字节 = 664.4 KB；gzip 174,730 字节)
+# → ../hybrid/html/game/vendor/uni.webview.js  (7,044 字节，含来源/许可声明横幅)
 
 # HBuilderX：编译 uni-app 并导出 App 资源
 cli.exe publish app-android --type appResource --project "D:/ExtremeRush"
-# → unpackage/resources/__UNI__1E11F29/www/ 共 1.5 MB；hybrid/html/game/assets/game.js 679,597 字节（与仓库产物 sha1 一致）
+# → unpackage/resources/__UNI__1E11F29/www/ 共 1.5 MB；hybrid/html/game/assets/game.js 680,336 字节、vendor/uni.webview.js 7,044 字节（与仓库产物 sha1 一致）
 # → app-service.js 含 5 关文案（全部 5 个关卡）
 
 # HBuilderX：发行 H5
@@ -588,23 +591,24 @@ cli.exe publish web --project "D:/ExtremeRush"
 ## S4-6. 实际执行的测试与结果
 
 **测试环境**：Windows 10、Chrome 159 headless（CDP 驱动）、ANGLE D3D11 / GTX 1650、`--enable-unsafe-swiftshader --autoplay-policy=no-user-gesture-required`；引擎测试视口 960×540，H5 外壳 1280×720。
-**脚本（按 `.gitignore` 不入库）**：`.tmp-test/verify-stage4.mjs`（32 项）、`.tmp-test/verify-h5-stage4.mjs`（6 项）、回归 `.tmp-test/verify-stage3.mjs`（29 项）；无头仿真 `.tmp-test/sim/headless.ts`（机器人司机跑全程）、`geom.ts`（赛道自交检查）。
+**脚本（按 `.gitignore` 不入库）**：`.tmp-test/verify-stage4.mjs`（34 项，含 ER-005c 新增的 A7 重生可恢复、D8 倒车）、`.tmp-test/verify-h5-stage4.mjs`（7 项，含 H07 返回主菜单）、回归 `.tmp-test/verify-stage3.mjs`（29 项）；无头仿真 `.tmp-test/sim/headless.ts`（机器人司机跑全程）、`geom.ts`（赛道自交检查）、`respawn.ts`（从每个出生点/检查点满油门能否越过下一缺口）。
 **输入方式**：`Input.dispatchKeyEvent` 真实按键事件；`?debug=1` 的 `__ER_DEBUG__.teleport(s,d,speedKmh)` 用于把车辆精确放到跳台 / 障碍 / 车流 / 陡坡 / 窄桥前（仅测试用，正常游玩不暴露）。
 
-### 引擎主流程（32 项，全部 PASS）
+### 引擎主流程（34 项，全部 PASS）
 
 | 编号 | 测试内容 | 结果 | 实测数据 |
 | --- | --- | --- | --- |
 | L1 | 关卡 1「海景直道」加载：`kind=coast`、长度 / 终点 / 检查点 / 实体计数，无控制台错误 | **PASS** | `totalLength=940 finish=900 cps=[240,440,640,820] fallY=-18`；无金币 / 障碍 / 车流 |
-| L2 | 关卡 2「云端回环」加载 | **PASS** | `kind=stunt totalLength=1368 finish=1342 cps=[294,486,682,1150,1296] fallY=40 coins=28` |
+| L2 | 关卡 2「云端回环」加载 | **PASS** | `kind=stunt totalLength=1542 finish=1516 cps=[294,570,766,1234,1470] fallY=40 coins=28` |
 | L3 | 关卡 3「钢构回廊」加载 | **PASS** | `kind=obstacle totalLength=728 finish=706 cps=[180,384,518,628] fallY=-4.5 hammers=5 sliders=8` |
 | L4 | 关卡 4「山海长路」加载 | **PASS** | `kind=highway totalLength=1800 finish=1770 cps=[330,600,1210,1530] fallY=-2 traffic=14` |
-| L5 | 关卡 5「峡谷试炼」加载 | **PASS** | `kind=physics totalLength=976 finish=938 cps=[200,350,540,642,874] fallY=-7 barrels=5` |
-| A1 | A 特技：高速冲上第一座跳台腾空飞越 32m 缺口，落到落地平台（未坠落），收集空中金币 | **PASS** | `sawAir=true airY=87.07 landedS=456.95 y=84.5 falls=0 coins=2` |
+| L5 | 关卡 5「峡谷试炼」加载 | **PASS** | `kind=physics totalLength=1096 finish=1058 cps=[200,350,540,762,994] fallY=-7 barrels=5` |
+| A1 | A 特技：高速冲上第一座跳台腾空飞越 32m 缺口，落到落地平台（未坠落），收集空中金币 | **PASS** | `sawAir=true airY=87.07 landedS=540.94 y=84.5 falls=0 coins=2` |
 | A2 | A 特技：HUD 金币计数显示，数值与快照一致 | **PASS** | `#coin-hud` 可见、`#coin-value=2/28`、`coinTotal=28` |
 | A3 | A 特技：车速不足冲不过缺口 → 坠落 +1 并回到最近检查点重新起步 | **PASS** | `falls=1 s=294 cp=1 phase=racing` |
-| A4 | A 特技：螺旋环塔（半径约 73m、上升 22m）进入后全程按住左转 + 油门可通过，沿路被护栏导向、不坠落 | **PASS** | 到达 `s=766.7 y=96.65 d=-3.12`，`falls` 未增加（`fallsBeforeA4=1`），无坠落 |
-| A5 | A 特技：冲线结算显示「金币 n/28」行并回传宿主 `success=true` | **PASS** | `resCoins=10/28` 行可见；`result` 消息 `{levelId:'stunt-skyway',levelIndex:2,success:true,rank:'S'}` |
+| A4 | A 特技：螺旋环塔（半径约 73m、上升 22m）进入后全程按住左转 + 油门可通过，沿环塔上行不坠落 | **PASS** | 到达 `s=850.7 y=96.65 d=-3.12`，`falls` 未增加（`fallsBeforeA4=1`），无坠落 |
+| A5 | A 特技：冲线结算显示「金币 n/28」行并回传宿主 `success=true` | **PASS** | `resCoins=11/28` 行可见；`result` 消息 `{levelId:'stunt-skyway',levelIndex:2,success:true,time:20.08,rank:'S'}` |
+| A7 | A 特技：跌落重生在检查点 1（s=294，静止）后只按油门即可飞越第一座跳台并落地（失误后不会卡死） | **PASS** | `respawnS=294.01`、坡道/缺口前 `speedAtRamp=160 km/h`、落地 `s=529`、`falls` 未再增加（`falls=1`） |
 | A6 | A 特技流程无控制台错误 | **PASS** | `[]` |
 | B1 | B 障碍：旋转巨锤命中 → 速度大幅下降并提示 | **PASS** | `speed=32 km/h`，toast「被旋转巨锤击中，减速！」 |
 | B2 | B 障碍：撞上移动挡板 → 被顶回约 2m 且速度 ×0.35，并提示 | **PASS** | 传送到 `s=312` 挡板正前方后停在 `s=311.68`、`speed=21 km/h`，toast「撞上移动挡板，被顶回！」 |
@@ -623,25 +627,27 @@ cli.exe publish web --project "D:/ExtremeRush"
 | D1 | D 物理：坡度 0.30 的 80m 陡坡——全油门 190 km/h 冲坡 71m 后速度明显下降 | **PASS** | 190 → 170 km/h（`s=196.18 grade=0.30`） |
 | D2 | D 物理：下坡松油门（坡度 -0.343）比平地松油门同距离后速度快得多 | **PASS** | 下坡 126 km/h vs 平地 78 km/h |
 | D3 | D 物理：平衡桥（半宽 2.4m、无护栏）——居中静止稳定不坠落；高速偏出桥面立即坠落并回检查点 | **PASS** | 静止 `y=0 grounded=true falls=0`；偏出后 `falls=1 s=350` |
-| D4 | D 物理：冲上跳台腾空飞越 26m 缺口并落到落地平台 | **PASS** | `sawAirD=true airYD=9.26`，落到 `y=7` 平台 `s=655.36`，坠落数未增加（`falls=1` 为此前 D3 累计） |
+| D4 | D 物理：冲上跳台腾空飞越 26m 缺口并落到落地平台 | **PASS** | `sawAirD=true airYD=9.33`，落到 `y=7` 平台 `s=775.04`，坠落数未增加（`falls=1` 为此前 D3 累计） |
 | D5 | D 物理：撞到路障桶 → 速度 ×0.55 并提示 | **PASS** | `speed=40 km/h`，toast「撞到路障桶，减速！」 |
-| D6 | D 物理：坡道冲刺（34m 爬升 9m）飞越 24m 缺口后冲线 → `finished` | **PASS** | `sawAir2=true`，`rank=S`，`s=938.03`，结算可见 |
+| D6 | D 物理：坡道冲刺（34m 爬升 9m）飞越 24m 缺口后冲线 → `finished` | **PASS** | `sawAir2=true`，`rank=S`，`s=1058.41`，结算可见 |
+| D8 | 倒车：静止后按住刹车（S）1.3s → 自动倒车；改按油门 → 刹停并恢复前进（ER-005c 新增） | **PASS** | 倒车 `s=94.44 speed=30 reversing=true`；前进 `s=101.14 speed=50 reversing=false` |
 | D7 | D 物理流程无控制台错误 | **PASS** | `[]` |
 
 ### 阶段 3 回归（29 项，全部 PASS）
 
-- `verify-stage3.mjs` 断言的版本号改为 0.4.0、出生点位置随赛道坐标调整（`z=-40`）后重跑：**29/29 PASS**（本次阶段 4 回归结果归档于 `docs/evidence/stage3-regression-stage4-results.json`；阶段 3 原始归档 `stage3-results.json` 保留不动）。
+- `verify-stage3.mjs` 断言的版本号改为 0.4.0、出生点位置随赛道坐标调整（`z=-40`）后重跑：**29/29 PASS**（最终回归结果归档于 `docs/evidence/stage3-regression-stage4-results.json`；阶段 3 原始归档 `stage3-results.json` 保留不动）。注意：与阶段 4 测试并行运行时曾出现一次计时类用例 T05 因 CPU 抢占掉速（1.5s 只加速到 39 km/h）；单独运行稳定 29/29。
 - 覆盖：倒计时 / 计时 / 检查点 / 冲线 / 结算 / 最佳成绩 / 暂停菜单三按钮 / 超时判负 / 再来一次 / 设置生效 / `file://` 加载，全部通过。
 
-### uni-app 外壳 H5 版（6 项，全部 PASS，`verify-h5-stage4.mjs`）
+### uni-app 外壳 H5 版（7 项，全部 PASS，`verify-h5-stage4.mjs`）
 
 | 编号 | 测试内容 | 结果 | 实测数据 |
 | --- | --- | --- | --- |
 | H01 | 主菜单：标题 / 开始游戏 / 设置 / 最佳纪录 / 阶段 4 版本行 | **PASS** | 文本含「阶段 4 · 四种玩法（5 关全开）」 |
 | H02 | 关卡入口：5 张卡片全部可玩（无锁定卡片、无「敬请期待」） | **PASS** | `lockedCount=0`；5 个关名 + 四个玩法标签 + 「全部 5 个关卡」 |
-| H03 | 5 关全部可从外壳进入：iframe 携带 `level=<id>` 且引擎 `race.kind` 一一对应 | **PASS** | 1→coast(940) 2→stunt(1368) 3→obstacle(728) 4→highway(1800) 5→physics(976)；`sound=1&quality=high` |
+| H03 | 5 关全部可从外壳进入：iframe 携带 `level=<id>` 且引擎 `race.kind` 一一对应 | **PASS** | 1→coast(940) 2→stunt(1542) 3→obstacle(728) 4→highway(1800) 5→physics(1096)；`sound=1&quality=high` |
 | H04 | 设置页：切「音效关」「画质低」并写入 uni storage | **PASS** | `er_settings={"sound":false,"quality":"low"}` |
 | H05 | 设置生效回路：再次进入关卡时引擎收到 `sound=0 & quality=low`，且为所选障碍关 | **PASS** | `level=obstacle-foundry&sound=0&quality=low`，诊断 `kind=obstacle settings={sound:false,quality:'low'}` |
+| H07 | 返回主菜单（真实 uni-app H5 宿主）：引擎诊断 `host.hosted=true` → 暂停菜单点「返回主菜单」→ 宿主 `window.message` 收到 `exit` 并 `reLaunch` 回主菜单 | **PASS** | `host={hasUni:false,hosted:true,appWebview:false}`、暂停遮罩可见、返回后 hash=`#/` 且主菜单「开始游戏」可见（截图 `stage4_h5_back_home.png`） |
 | H06 | H5 外壳无控制台错误 / 异常 | **PASS** | `[]` |
 
 ### 无头物理仿真（纯逻辑层，非真机 / 非浏览器）
@@ -651,12 +657,13 @@ cli.exe publish web --project "D:/ExtremeRush"
 | 关卡 | 100% 配速用时 | 评级 | 80% 配速用时 | 评级 | 跌落 | 最大腾空 | 备注（跌落 0） |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | coast-straight | 18.95s | S | 21.37s | S | 0 | — | 评级阈值 S22 / A26 / B33 |
-| stunt-skyway | 35.27s | S | 41.42s | A | 0 | 0.85s | 两座跳台均可飞越（落地 y 分别为 84.5 / 121.5） |
+| stunt-skyway | 38.52s | S | 45.13s | A | 0 | 0.92s | 两座跳台均可飞越（落地 y 分别为 84.5 / 121.5）；ER-005c 加长助跑后重新标定 |
 | obstacle-foundry | 15.77s | S | 17.43s | S | 0 | — | 全程不撞障碍；断裂路面 / 移动平台自动换线 |
 | highway-riviera | 36.88s | S | 43.30s | A | 0 | — | 车流不碰撞（换线） |
-| physics-canyon | 20.72s | S | 23.15s | A | 0 | 1.05s | 跳台 / 坡道冲刺均落在平台 |
+| physics-canyon | 22.85s | S | 25.82s | A | 0 | 1.05s | 跳台 / 坡道冲刺均落在平台；ER-005c 加长助跑后重新标定 |
 
-- 赛道自交检查（`geom.ts`）：5 条赛道弧长相距 > 40m 的采样点之间空间距离均 ≥ 9.5m 或高度差 ≥ 6m（`near=0`），无重叠路段；stunt 包围盒 x[-586,0] z[-521,0] y[60.0,121.5]。
+- 赛道自交检查（`geom.ts`）：5 条赛道弧长相距 > 40m 的采样点之间空间距离均 ≥ 9.5m 或高度差 ≥ 6m（`near=0`），无重叠路段；stunt 包围盒 x[-670,0] z[-603,0] y[60.0,121.5]。
+- 重生点可恢复性检查（`respawn.ts`，ER-005c 新增）：从出生点与每个检查点静止满油门出发，检查能否越过前方缺口。修复后全部通过：stunt 294→缺口末 518 时 157 km/h 落地、1234→1440 时 156 km/h 落地；physics 540→752 时 158 km/h 落地、762→984 时 158 km/h 落地（其余重生点速度 171–193 km/h）。
 
 ### 本阶段发现并修复的问题
 
@@ -664,13 +671,13 @@ cli.exe publish web --project "D:/ExtremeRush"
 | --- | --- | --- | --- |
 | 1 | A4 螺旋环塔按住左转 + 油门时车辆在环塔内左右撞墙、甩头打转，无法通过 | ① 环塔半径 54m（340m / 360°）过小：全油门很快超过横向抓地上限，且触屏为二值转向，减速后转向半径骤减（r=v²/a）横穿路面；② 撞墙只钳制位置不导向，减速后车头继续朝内，反复撞墙失速 | ① 环塔加宽为 73.2m（460m / 360°、上升 22m、半宽 7.0、护栏内缩 6.0）；② 物理层新增**护栏导向**：贴护栏时车头以 8 rad/s 导向赛道切线，刮擦减速由 2.2/s 降为 1.2/s（所有关卡通用，弯道撞墙后沿护栏滑行而非打转）；A4 复测 PASS |
 | 2 | 下坡时车辆出现「一顿一顿的微跳」，偶尔失去转向 | 贴地判定只允许 `y <= support + 0.8` 吸附，下坡时路面下降快于车辆吸附范围 | 增加贴地跟随量 `followDown = 0.5 + speed×dt×0.5`；坡度重力系数 0.55 → 0.8（上坡掉速、下坡加速更明显）；无头仿真 5 关下坡段无腾空 |
-| 3 | 评级 / 时限失真：80% 配速在 5 关全是 S，时限 100–120s 几乎不可能超时 | 初版阈值按估计填写，未做标定 | 以无头仿真（100% / 80% 配速）重新标定：coast S22/A26/B33 限 55s；stunt S41/A48/B60 限 70s；obstacle S19/A23/B30 限 45s；highway S42/A50/B62 限 70s；physics S23/A28/B36 限 55s（80% 配速本轮为 S/A/S/A/A） |
+| 3 | 评级 / 时限失真：80% 配速在 5 关全是 S，时限 100–120s 几乎不可能超时 | 初版阈值按估计填写，未做标定 | 以无头仿真（100% / 80% 配速）重新标定：coast S22/A26/B33 限 55s；obstacle S19/A23/B30 限 45s；highway S42/A50/B62 限 70s（ER-005c 助跑加长后再次标定：stunt S43/A52/B66 限 75s；physics S25/A30/B38 限 58s；80% 配速为 S/A/S/A/A） |
 | 4 | 车辆 / 赛道若干物理与渲染细节缺陷 | — | 跳台前加长加速直道（stunt 76m / 70m）使慢速过弯玩家也有足够距离提速到跳台所需车速（第一跳台约需 150 km/h、第二跳台约需 139 km/h）；断裂路面的护栏只立在仍有路面的一侧；移动平台黄黑警示边条改为平台网格子对象随平台平移；各关 `fallY` 按赛道高度重设（stunt 40、obstacle -4.5、highway -2、physics -7）；路灯灯臂矩阵补 `updateMatrix()` |
 | 5 | `TrackModel.query` 重复声明 `heading` 导致打包报错 | 编辑时重复插入一行 | 删除重复声明，`tsc --noEmit` 与 `rolldown` 均通过 |
 
 > 另修正测试脚本自身问题：A4 误把前序 A3 已累计的 `falls=1` 当作本次失败（改为记录基线 `fallsBeforeA4`）；B4 断言重置位置写死起点 24（传送到 420 时已通过检查点 180/384，实际重置到 384）；C1 横向推开方向写死 +1.1（改为断言推开量绝对值）；C3 从弯道中段出发 1 秒内尚未碰到护栏（改为从 45° 弯道入口 s=190 出发）；阶段 3 脚本清理 profile 目录在 Windows 上触发安全删除超时（改为每次运行独立 profile 目录）；A2 文案 n/29 → n/28。
 >
-> 交付前重跑全部自动化：**引擎阶段 4 32/32 PASS、阶段 3 回归 29/29 PASS、H5 外壳 6/6 PASS**；`tsc --noEmit` 0 错误；HBuilderX `publish web` 与 `appResource` 重新导出成功（`unpackage/resources/__UNI__1E11F29/www` 1.5 MB，`game.js` 679,597 字节与仓库产物 sha1 一致）。
+> 交付前重跑全部自动化：**引擎阶段 4 34/34 PASS、阶段 3 回归 29/29 PASS、H5 外壳 7/7 PASS**（ER-005c 最终结果）；`tsc --noEmit` 0 错误；HBuilderX `publish web` 与 `appResource` 重新导出成功（`unpackage/resources/__UNI__1E11F29/www` 1.5 MB，`game.js` 680,336 字节与仓库产物 sha1 一致，`vendor/uni.webview.js` 已入包）。
 
 ## S4-7. 尚未验证的内容（不宣称通过）
 
@@ -707,6 +714,7 @@ cli.exe publish web --project "D:/ExtremeRush"
 
 - `ER-005: stage 4 four gameplay modes (stunt, obstacle, highway, physics)`
 - `ER-005b: stage 4 docs, test report and android test guide`
+- `ER-005c: fix return-to-menu (uni.webview.js), jump runways after respawn, add reverse`
 
 ## S4-11. 下一阶段任务（阶段 5：车库成长）
 
@@ -714,3 +722,66 @@ cli.exe publish web --project "D:/ExtremeRush"
 - 关卡解锁与进度：5 关（及后续关卡）按通关 / 评级解锁，主菜单与关卡页展示金币、最佳成绩、评级。
 - 多车辆选择（如车型差异：极速型 / 操控型 / 均衡型）仍共用同一套车辆物理接口。
 - 需先由用户完成阶段 4 真机验证（`docs/ANDROID_TEST_GUIDE_STAGE4.md`），确认四种玩法可玩、无明显卡点后再开始阶段 5。
+
+---
+
+# 阶段 4 真机反馈修复（ER-005c，2026-12-26）
+
+- 触发：用户 Android 真机实测反馈两个问题：① 暂停菜单点「返回主菜单」后没有回主菜单，而是重新开始倒计时；② 第二关「云端回环」连续在 131 km/h 掉下第一座跳台、跌落 5 次判负（「跌落过多」），并提出增加倒车功能。
+- 修复后自动化：**引擎 34/34 PASS、阶段 3 回归 29/29 PASS、H5 外壳 7/7 PASS**；`tsc --noEmit` 0 错误。
+
+## 1. 「返回主菜单」变成重新开始
+
+**根因**：
+1. 阶段 0 审计风险 R10 已登记「web-view 本地页面与 Vue 通信需 `uni.webview.js`」，但阶段 3/4 未实际引入该 SDK。App 的 `<web-view>` 默认**不会**向页面注入 `window.uni`，于是 `PlatformBridge.hosted=false`，`GameApp.exitToMenu()` 走到 `else` 分支 `this.restart()`——表现就是回到发车倒计时。
+2. H5 端 uni-app `<web-view>`（iframe）**官方不支持 `@message`**（只支持 `load`），原 `window.parent.postMessage({er:true,...})` 兜底无人接收；`bridge.exit()` 里的 `plus.webview` 关闭兜底又因为 `exitToMenu` 只在 `hosted=true` 时调用而永远执行不到。
+3. `hasUni` 在启动时只算一次，而 App 的 `window.plus` 通常晚于脚本加载（`plusready`）才注入，即使加载了 SDK 也可能被误判。
+
+**修复**：
+| 文件 | 修改 |
+| --- | --- |
+| `game-engine/public/vendor/uni.webview.js`（新增） | 官方 `uni.webview.1.5.8.js`（Apache-2.0，DCloud），本地打包不经 CDN；`index.html` 在 `window.uni` 缺失时用 `document.write` 同步加载（已注入则保留） |
+| `game-engine/scripts/copy-html.mjs` | 构建时把 `public/vendor/` 复制到 `hybrid/html/game/vendor/` |
+| `game-engine/src/core/PlatformBridge.ts` | 检测改为实时函数；`hasUni` = 预注入 uni 或（官方 SDK + `window.plus`）；H5 / 普通 iframe 直接 `window.parent.postMessage({er:true,...})`；`exit()` 返回布尔值，App SDK 未生效时用 `plus.webview.currentWebview().close()` 兜底 |
+| `game-engine/src/core/GameApp.ts` | `exitToMenu()`：`if (bridge.exit()) return`，只有确认无任何宿主通道才重开本关 |
+| `game-engine/src/main.ts` | 宿主诊断行监听 `plusready` / `UniAppJSBridgeReady` 重算；`diag.host` 增加 `appWebview`，H5 显示「H5 iframe 通道 ✓（window.postMessage）」 |
+| `pages/game/game.vue` | `#ifdef H5` 下监听 `window.message`，把 `{er:true, kind}` 交给已有 `handleEngineMessage`（H5 的 exit / result 同时恢复）；`onUnload` 移除监听 |
+
+## 2. 第二关失误后速度上不去（检查点助跑不足）+ 倒车
+
+**根因**：检查点位置与跳台助跑距离从未校验「从该检查点静止起步能否加到起跳速度」。实测 `DEFAULT_SPEC` 从静止满油门：130 km/h 需 79m、150 km/h 需 125m、160 km/h 需 159m；而 32m 缺口约需 ≥150 km/h。
+- `stunt-skyway` 检查点 1（s=294）→ 跳台末端（s=404）只有 110m（76m 直道 + 34m 上坡跳台），重生后到缺口仅 **131 km/h**（与用户截图完全一致）→ 必掉 → 5 次判负，形成死循环；
+- 检查点 4（s=1150）→ 第二座跳台末端（s=1240）只有 90m，仅 **124 km/h**，同样卡死；
+- `physics-canyon` 检查点 3（s=540）→ 第一跳台缺口只有 68m，仅 **111 km/h**，同样卡死。
+倒车对「重生点助跑不足」无效（重生点后方是弯道 / 桥），必须从关卡数据上保证每个检查点之后有足够助跑。
+
+**修复**：
+| 关卡 | 修改 |
+| --- | --- |
+| `stunt-skyway` | 出 95° 弯直道 76→160m、环塔出口直道 70→160m；总长 1368→1542、终点 1342→1516、检查点 `[294,570,766,1234,1470]`；28 枚金币随赛道平移（含两段空中金币，y 不变）；时限 75s、评级 S43 / A52 / B66 |
+| `physics-canyon` | 桥后直道 40→160m；总长 976→1096、终点 938→1058、检查点 `[200,350,540,762,994]`；路障桶 s=846/856/866/876/882；时限 58s、评级 S25 / A30 / B38 |
+| `VehiclePhysics.ts` + `RacingScene.ts` + `GameApp.ts` | **倒车**（采纳用户建议）：停稳后继续按住刹车（触屏按钮改为「刹车 / 倒车」两行文字，键盘 `S` 相同）自动倒车，加速度 6.5 m/s²、限速 9 m/s（≈32 km/h）；倒车中转向自然反向；踩油门先全力刹停再前进；坡上静止且无输入不自动溜坡；速度表 / 快照显示速度大小并新增 `vehicle.reversing`，诊断车辆行标注「倒车」 |
+
+## 3. 验证结果（全部实跑）
+
+- `verify-stage4.mjs`：**34/34 PASS**（新增 A7、D8；更新 L2/L5/A1/A3/A4/A5/D4/D5/D6 的坐标与断言）
+  - A7：跌落重生在检查点 1（`s=294.01`，静止）→ 仅按 W → 坡前 `160 km/h` → 落地 `s=529`，`falls` 不再增加（修复前 131 km/h 必掉）；
+  - D8：倒车 `s=94.44 / 30 km/h / reversing=true` → 改按油门后 `s=101.14 / 50 km/h / reversing=false`。
+- `verify-h5-stage4.mjs`：**7/7 PASS**（新增 H07）
+  - H07：真实 uni-app H5 宿主内暂停 → 点「返回主菜单」→ 宿主 `window.message` 收到 `exit` → `reLaunch` 回主菜单（`hash=#/`，截图 `stage4_h5_back_home.png`）；引擎诊断 `host={hasUni:false,hosted:true,appWebview:false}`。
+- `verify-stage3.mjs`（注入 uni 通道回归）：**29/29 PASS**（说明：与 stage4 并行跑时曾因 CPU 抢占导致计时类用例 T05 1.5s 仅加速到 39 km/h 而失败 1 次；单独重跑通过）。
+- 无头仿真：`headless.ts` 100% 配速全 S（stunt 38.52s、physics 22.85s），80% 配速 S/A（stunt 45.13s、physics 25.82s）全部 FINISH；`geom.ts` 自交 `near=0`；新增 `respawn.ts`：**全部重生点到下一缺口均可越过**（stunt 294→157 km/h、1234→156 km/h；physics 540→158 km/h、762→158 km/h；其余 171–193 km/h）。
+- 构建 / 导出：`game.js` 680,336 字节（gzip 174,730）、`index.html` 24,398 字节、`vendor/uni.webview.js` 7,044 字节；HBuilderX `publish web` 与 `publish app-android --type appResource` 成功；`unpackage/resources/__UNI__1E11F29/www` 1.5 MB，`game.js` sha1 与仓库一致、`vendor/uni.webview.js` 入包；App 端 `app-service.js` 中 `addEventListener("message")` 为 0（H5 条件编译已剔除）。
+
+## 4. 尚未验证（NOT TESTED）
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| App 真机「返回主菜单」完整链路（`uni.webview.js` → `plus.webview` → `@message` → `game.vue` reLaunch） | **NOT TESTED** | 已按官方文档接入 SDK 并在真实 H5 宿主验证了宿主侧处理逻辑；App 端依赖 SDK 的 `plus.webview` 通道与 `@message` 实时性，需用户真机复测 |
+| App 真机 `result` 消息回传与最佳成绩写入（同一通道） | **NOT TESTED** | 与上一条同链路；冲线后回主菜单看「最佳」是否更新即可确认 |
+| 真机触屏「刹车 / 倒车」长按手感与按钮排版 | **NOT TESTED** | 逻辑层 D8 已验证；按钮文字改成两行，需真机确认显示与误触 |
+| 加长后 5 关的真机手感 / 帧率 / 音效 / 重生体验 | **NOT TESTED** | 桌面自动化 + 无头仿真通过不代表真机手感 |
+
+## 5. Git 提交
+
+- `ER-005c: fix return-to-menu (uni.webview.js), jump runways after respawn, add reverse`

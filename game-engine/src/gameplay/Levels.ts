@@ -45,11 +45,11 @@ export const LEVELS: LevelConfig[] = [
     name: '云端回环',
     kind: 'stunt',
     tagline: '高空悬浮赛道 · 螺旋环塔 · 巨型跳台与空中金币',
-    timeLimit: 70,
+    timeLimit: 75,
     maxFalls: 5,
-    rankS: 41,
-    rankA: 48,
-    rankB: 60
+    rankS: 43,
+    rankA: 52,
+    rankB: 66
   },
   {
     id: 'obstacle-foundry',
@@ -81,11 +81,11 @@ export const LEVELS: LevelConfig[] = [
     name: '峡谷试炼',
     kind: 'physics',
     tagline: '陡坡 · 平衡桥 · 狭窄道路 · 跳跃与坡道冲刺',
-    timeLimit: 55,
+    timeLimit: 58,
     maxFalls: 4,
-    rankS: 23,
-    rankA: 28,
-    rankB: 36
+    rankS: 25,
+    rankA: 30,
+    rankB: 38
   }
 ]
 

@@ -142,6 +142,8 @@ export interface RacingSnapshot {
     d: number
     grade: number
     drifting: boolean
+    /** 是否在倒车（速度 < 0） */
+    reversing: boolean
   }
   camera: CameraMode
   checkpointPassed: number
@@ -517,7 +519,8 @@ export class RacingScene {
 
   /** 每帧读取的轻量接口（避免为速度数字每帧创建快照对象） */
   getSpeedKmh(): number {
-    return this.physics.speedKmh
+    // 速度表 / 引擎声只关心速度大小；倒车方向由 snapshot.vehicle.reversing 表示
+    return Math.abs(this.physics.speedKmh)
   }
 
   getMaxSpeedKmh(): number {
@@ -567,7 +570,7 @@ export class RacingScene {
         y: round2(s.y),
         z: round2(s.z),
         heading: round(s.heading, 3),
-        speedKmh: Math.round(this.physics.speedKmh),
+        speedKmh: Math.round(Math.abs(this.physics.speedKmh)),
         steerAngle: round(s.steerAngle, 3),
         yawRate: round(s.yawRate, 3),
         grounded: s.grounded,
@@ -576,7 +579,8 @@ export class RacingScene {
         s: round2(s.s),
         d: round2(s.d),
         grade: round(s.grade, 3),
-        drifting: s.drifting
+        drifting: s.drifting,
+        reversing: s.speed < -0.3
       },
       camera: this.camSystem.getMode(),
       checkpointPassed: this.checkpointPassed,

@@ -100,3 +100,13 @@
 - 构建与导出：`tsc --noEmit` 0 错误；`npm run build` → `game.js` 679.59 kB / gzip 175.82 kB（磁盘 663.7 KB）、`index.html` 23,724 字节；HBuilderX `publish web` 与 `appResource` 导出成功（`unpackage/resources/__UNI__1E11F29/www` 1.5 MB，`game.js` 679,597 字节与仓库产物 sha1 一致）。
 - 文档：TEST_REPORT 追加阶段 4 报告（S4-1…S4-11）；TECH_ARCHITECTURE 追加第 9 节；GAME_DESIGN 追加四种玩法设计；README 更新至阶段 4；THIRD_PARTY_NOTICES / ASSET_LICENSES 更新（无新依赖、新增程序化贴图与模型登记）；新增 `docs/ANDROID_TEST_GUIDE_STAGE4.md`。
 - NOT TESTED（如实保留）：阶段 4 五种玩法在 Android 真机上的手感 / 外观 / 帧率 / 音效；阶段 3 真机项（宿主行、postMessage、query、音效出声）；阶段 4 APK 云打包；断网 / 返回键 / 切后台 / 长稳；阶段 5 车库成长未开始。
+
+## 2026-12-26 阶段 4 真机反馈修复（ER-005c）
+
+- 用户真机反馈两条：① 暂停菜单点「返回主菜单」后回到重新开始倒计时而非主菜单；② 关卡 2 云端回环在 131 km/h 掉下第一座跳台、跌落 5 次判负，并建议增加倒车。
+- 返回主菜单根因：App 端未加载 `uni.webview.js`（`window.uni` 不存在 → `hosted=false` → `exitToMenu()` 走到 `restart()`）；H5 端 uni-app `<web-view>` 不支持 `@message`，`parent.postMessage` 无人接收；`hasUni` 在启动时只快照一次，而 `window.plus` 注入更晚。修复：新增 `public/vendor/uni.webview.js`（官方 1.5.8，Apache-2.0，本地打包）并由 `index.html` 按需 `document.write` 加载；`copy-html.mjs` 复制 `vendor/`；`PlatformBridge` 改为实时检测 + `exit()` 返回布尔值 + `plus.webview.currentWebview().close()` 兜底；`game.vue` 在 `#ifdef H5` 下监听 `window.message`；`main.ts` 监听 `plusready` / `UniAppJSBridgeReady` 刷新宿主诊断。
+- 跳台助跑根因：检查点位置从未校验「静止起步能否加到起跳速度」（实测 130 km/h 需 79m、150 km/h 需 125m、160 km/h 需 159m，32m 缺口需 ≥150 km/h）。`stunt-skyway` CP1→跳台仅 110m（131 km/h）、CP4→第二跳台仅 90m（124 km/h）；`physics-canyon` CP3→跳台仅 68m（111 km/h）。修复：`stunt-skyway` 两段助跑直道 76→160m / 70→160m（总长 1542、终点 1516、检查点 `[294,570,766,1234,1470]`，金币随赛道平移，时限 75s、S/A/B 43/52/66）；`physics-canyon` 桥后直道 40→160m（总长 1096、终点 1058、检查点 `[200,350,540,762,994]`，路障桶 s 顺延，时限 58s、S/A/B 25/30/38）。
+- 倒车：`VehiclePhysics` 停稳（speed≤0.6）后继续按住刹车即倒车，加速度 6.5 m/s²、限速 9 m/s（约 32 km/h），倒车中转向自然反向，踩油门先全力刹停；静止无输入不溜坡；触屏按钮改「刹车 / 倒车」，速度表与快照显示速度大小并新增 `reversing`，诊断车辆行标注「倒车」。
+- 验证：引擎阶段 4 **34/34 PASS**（新增 A7 跌落重生后静止满油门仍能飞越缺口、D8 倒车）；H5 外壳 **7/7 PASS**（新增 H07 真实宿主暂停→返回主菜单→`hash=#/`）；阶段 3 回归 **29/29 PASS**（单独运行）；`respawn.ts` 全部重生点 156–193 km/h 可越过；无头仿真 100% 配速全 S、80% 配速 S/A；`tsc --noEmit` 0 错误；`game.js` 680,336 字节，`vendor/uni.webview.js` 7,044 字节；HBuilderX `publish web` / `appResource` 重新导出成功。
+- 文档：TEST_REPORT 追加「阶段 4 真机反馈修复（ER-005c）」，TECH_ARCHITECTURE 同步倒车 / 关卡数据 / 助跑约束 / 9.8 宿主通信桥，README / GAME_DESIGN / THIRD_PARTY_NOTICES（登记 uni.webview.js 与 Apache-2.0 全文）/ ASSET_LICENSES / ANDROID_TEST_GUIDE_STAGE4 同步更新。
+- NOT TESTED：App 真机返回主菜单与 `result` 回传完整链路、触屏「刹车 / 倒车」长按手感与按钮排版、加长后各关真机手感 / 帧率 / 音效。

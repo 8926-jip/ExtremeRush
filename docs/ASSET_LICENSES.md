@@ -24,6 +24,8 @@
 | `pages/settings/settings.vue` | UI 样式 | 设置页（音效 / 画质分段按钮，纯 CSS，无图片） | 本项目代码 | 本项目（原创） | 项目自有 | 是 | 否 | 是 | 无 |
 
 > 阶段 1 的两张验证贴图（`test-texture.png`、`grid.png`）与验证 JSON 已在阶段 2 删除，不再存在于仓库与构建产物中。
+>
+> 说明（ER-005c）：`game-engine/public/vendor/uni.webview.js`（构建后位于 `hybrid/html/game/vendor/`）是 DCloud 官方 uni-app JSSDK 1.5.8 第三方代码（Apache-2.0），**不是本项目创作的素材**，仅用于 App 端 `postMessage` 宿主通信，已在 `docs/THIRD_PARTY_NOTICES.md` 第 2.1 节登记、许可证全文见 `docs/licenses/Apache-2.0.txt`。
 
 ## 2. AI 生成素材
 

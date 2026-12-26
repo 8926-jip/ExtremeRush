@@ -257,7 +257,7 @@
     .btn-brake {
       width: 82px;
       height: 82px;
-      font-size: 17px;
+      font-size: 13px;
       border-color: rgba(255, 110, 110, 0.45);
       background: rgba(60, 14, 16, 0.42);
       color: #ffd2d2;
@@ -574,7 +574,7 @@
 
   <!-- 触屏按钮：右下刹车 / 油门 -->
   <div id="pad-pedals" class="pad">
-    <button type="button" class="btn btn-brake" data-hold="brake" aria-label="刹车">刹车</button>
+    <button type="button" class="btn btn-brake" data-hold="brake" aria-label="刹车（停稳后继续按住倒车）">刹车<br />倒车</button>
     <button type="button" class="btn btn-throttle" data-hold="throttle" aria-label="油门">油门</button>
   </div>
 
@@ -591,7 +591,7 @@
   <div id="pause-overlay" class="overlay hidden">
     <div class="overlay-card">
       <strong>已暂停</strong>
-      <p id="pause-info">点击「继续游戏」或按 ESC 返回赛道</p>
+      <p id="pause-info">点击「继续游戏」或按 ESC 返回赛道 · 停稳后按住刹车可倒车</p>
       <div class="overlay-actions">
         <button type="button" id="btn-resume" class="btn-resume">继续游戏</button>
         <button type="button" id="btn-restart" class="btn-ghost">重新开始</button>
@@ -656,6 +656,17 @@
         }
       }, 8000)
     })()
+  </script>
+  <!--
+    uni-app web-view 通信 SDK（官方 uni.webview.js v0.0.3，Apache-2.0，本地打包不经 CDN）。
+    App / H5 的 web-view 默认不会向页面注入 uni 通道，必须由页面自己加载该 SDK，
+    之后 window.uni.postMessage 才能把 exit / result 消息送到宿主 uni-app 页面。
+    若宿主（或自动化测试）已预先注入 window.uni，则保留注入版本不覆盖。
+  -->
+  <script>
+    if (!(window.uni && typeof window.uni.postMessage === 'function')) {
+      document.write('<script src="./vendor/uni.webview.js"><\/script>')
+    }
   </script>
   <!-- 经典脚本（IIFE），相对路径；由 game-engine 构建生成 -->
   <script src="./assets/game.js"></script>

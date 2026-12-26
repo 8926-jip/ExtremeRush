@@ -4,6 +4,7 @@
 //   - 坡度：上坡减速、下坡加速（重力沿坡分量）；跳台离地时按坡度获得竖直初速度，落地判定需从上方接近路面
 //   - 移动平台：站立时被平台横向带动（carry 速度）
 //   - 漂移：高速时「刹车 + 转向」进入甩尾漂移（横向抓地上限放宽、适度降速），直踩刹车仍是全力制动
+//   - 倒车：停稳后继续按住刹车（或键盘 S）自动倒车（限速 32 km/h），踩油门即刹停并恢复前进；倒车时转向自然反向
 import type { TrackQueryResult } from '../track/TrackModel'
 
 export interface VehicleSpec {
@@ -44,6 +45,9 @@ const SLOPE_GRAVITY_FACTOR = 0.8
 const DRIFT_GRIP_FACTOR = 1.5
 /** 贴护栏时车头被护栏带向赛道切线的最大角速度（rad/s） */
 const WALL_ALIGN_RATE = 8.0
+/** 倒车限速（m/s，约 32 km/h）与倒车加速度（m/s²） */
+const REVERSE_MAX_SPEED = 9
+const REVERSE_ACCEL = 6.5
 
 export interface VehicleState {
   x: number
@@ -51,7 +55,7 @@ export interface VehicleState {
   z: number
   /** 车头朝向（弧度）：0 表示朝 -Z；正值向左转 */
   heading: number
-  /** 沿车头方向的速度（m/s，>= 0） */
+  /** 沿车头方向的速度（m/s）：正 = 前进，负 = 倒车（倒车限速 REVERSE_MAX_SPEED） */
   speed: number
   /** 前轮视觉转角 */
   steerAngle: number
@@ -173,7 +177,7 @@ export class VehiclePhysics {
     s.drifting = drifting
 
     // ---------- 2. 转向：速度越高，允许的前轮转角越小（防止高速一打方向就甩尾） ----------
-    const steerLimit = spec.maxSteerAngle / (1 + s.speed * spec.steerFalloff)
+    const steerLimit = spec.maxSteerAngle / (1 + Math.abs(s.speed) * spec.steerFalloff)
     const steerTarget = clamp(input.steer, -1, 1) * steerLimit
     const maxSteerDelta = spec.steerRate * dt
     s.steerAngle += clamp(steerTarget - s.steerAngle, -maxSteerDelta, maxSteerDelta)
@@ -181,12 +185,14 @@ export class VehiclePhysics {
 
     // ---------- 3. 偏航：自行车模型 + 横向抓地上限（漂移时抓地上限放宽；腾空时失去转向） ----------
     let omega = 0
-    if (grounded && s.speed > 0.05) {
+    const speedAbs = Math.abs(s.speed)
+    if (grounded && speedAbs > 0.05) {
+      // 倒车时 speed < 0：同样咬合方向角，车头偏航方向自然反向（倒车打左舵 = 车尾向左、车头向右）
       const raw = (s.speed / spec.wheelbase) * Math.tan(s.steerAngle)
-      const gripLimit = (spec.maxLatAccel * (drifting ? DRIFT_GRIP_FACTOR : 1)) / Math.max(s.speed, 4)
+      const gripLimit = (spec.maxLatAccel * (drifting ? DRIFT_GRIP_FACTOR : 1)) / Math.max(speedAbs, 4)
       omega = clamp(raw, -gripLimit, gripLimit)
       // 极低速时转向效果线性衰减，静止时不能原地旋转
-      omega *= Math.min(1, s.speed / 3)
+      omega *= Math.min(1, speedAbs / 3)
     }
     s.yawRate = omega
     s.heading += omega * dt
@@ -199,20 +205,40 @@ export class VehiclePhysics {
         if (drifting) {
           // 手刹漂移：减速比全力制动温和得多，保留车速完成甩尾
           accel = -(6.5 + s.speed * 0.05)
+        } else if (s.speed <= 0.6) {
+          // 已停稳（或正在倒车）仍按住刹车：自动倒车（触屏「刹车/倒车」与键盘 S 相同）
+          accel = -REVERSE_ACCEL
         } else {
           // 刹车优先级高于油门（同时按下时以刹车为准）
           accel = -(spec.brakeDecel + s.speed * 0.15)
         }
       } else if (input.throttle) {
-        // 加速度随速度线性衰减，到达 maxSpeed 时自然为 0
-        accel = spec.accel * (1 - s.speed / spec.maxSpeed)
-      } else {
+        if (s.speed < -0.3) {
+          // 倒车中踩油门：先全力刹停，停稳后下一帧转为前进
+          accel = spec.brakeDecel
+        } else {
+          // 加速度随速度线性衰减，到达 maxSpeed 时自然为 0
+          accel = spec.accel * (1 - Math.max(0, s.speed) / spec.maxSpeed)
+        }
+      } else if (s.speed > 0) {
         accel = -(spec.coastDecel + s.speed * 0.035)
+      } else if (s.speed < 0) {
+        // 倒车滑行：阻力朝 0 方向
+        accel = spec.coastDecel + Math.abs(s.speed) * 0.035
       }
-      // 坡度：上坡（grade > 0）减速，下坡（grade < 0）加速
-      const sinSlope = s.grade / Math.sqrt(1 + s.grade * s.grade)
-      accel -= spec.gravity * SLOPE_GRAVITY_FACTOR * sinSlope
-      s.speed = clamp(s.speed + accel * dt, 0, spec.maxSpeed)
+      // 坡度：上坡（grade > 0）减速，下坡（grade < 0）加速。
+      // 静止且未按任何方向键时不自动溜坡（街机手感：停在坡上不会无缘无故后滑）
+      if (!(s.speed === 0 && !input.throttle && !input.brake)) {
+        const sinSlope = s.grade / Math.sqrt(1 + s.grade * s.grade)
+        accel -= spec.gravity * SLOPE_GRAVITY_FACTOR * sinSlope
+      }
+      const next = s.speed + accel * dt
+      // 除「停稳后按住刹车倒车」外，前进速度不会被刹车 / 滑行 / 坡度直接推成负值
+      if (s.speed >= 0 && next < 0 && !(input.brake && s.speed <= 0.6)) {
+        s.speed = 0
+      } else {
+        s.speed = clamp(next, -REVERSE_MAX_SPEED, spec.maxSpeed)
+      }
     }
 
     // ---------- 5. 水平位移：移动平台带动 + 自身前进 + 护栏碰撞 ----------

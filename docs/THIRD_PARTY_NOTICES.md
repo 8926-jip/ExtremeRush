@@ -1,6 +1,6 @@
 # 第三方组件与许可证清单（THIRD_PARTY_NOTICES）
 
-- 维护时间：2026-12-26（阶段 4；阶段 4 未新增任何第三方依赖，未引入物理引擎，仅使用 Three.js 已有几何体 / 材质 / InstancedMesh 与浏览器内置 Web Audio API）
+- 维护时间：2026-12-26（阶段 4；阶段 4 未新增任何 npm 依赖、未引入物理引擎，仅使用 Three.js 已有几何体 / 材质 / InstancedMesh 与浏览器内置 Web Audio API；**ER-005c 新增随 APK 分发的官方 `uni.webview.js` 1.5.8（Apache-2.0），见第 2.1 节**）
 - 维护规则：**每次新增 npm 依赖、原生插件、SDK 或第三方素材，必须同步更新本文件与 `ASSET_LICENSES.md`**。正式发布 APK 前须完整复核。
 - 范围：本文件只记录「第三方」；本项目自研代码与自研素材见 `ASSET_LICENSES.md`。
 
@@ -31,6 +31,14 @@
 
 完整依赖树以 `game-engine/package-lock.json` 为准。
 
+## 2.1 随产物分发的第三方 SDK（非 npm，ER-005c 新增）
+
+| 名称 | 版本 | 用途 | 来源 | 许可证 | 允许商用 | 需署名 | 允许修改 | 其他限制 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| uni.webview.js（uni-app JSSDK，web-view 页面与 App 通信） | 1.5.8 | App 端 `uni.postMessage({data})` 经 `plus.webview` 把 `exit` / `result` 消息回传给宿主页面（`@message`） | DCloud 官方 uni-app 仓库（`uni-app-vue2-dev` 分支 `dist/uni.webview.1.5.8.js`，https://github.com/dcloudio/uni-app） | Apache-2.0 | 是 | 是（保留版权与许可声明） | 是（须标注修改） | 文件随仓库存放于 `game-engine/public/vendor/` 与 `hybrid/html/game/vendor/`，构建产物内仅加注来源横幅、未改逻辑；许可证全文见 `docs/licenses/Apache-2.0.txt` |
+
+> 该 SDK 只在 `index.html` 检测到 `window.uni` 不存在时经本地相对路径 `./vendor/uni.webview.js` 同步加载，不经 CDN、不发起网络请求；H5 / 普通 iframe 环境不使用它（直接 `window.parent.postMessage`）。
+
 ## 3. 开发工具与平台（非 npm 依赖）
 
 | 名称 | 来源 / 发布方 | 说明 |
@@ -40,22 +48,26 @@
 | Node.js 22.23.4 / npm 10.9.9 | OpenJS Foundation | 开发机构建环境，不进入产物 |
 | Google Chrome 159 | Google | 阶段 1 桌面自动化验证用浏览器，不进入产物 |
 
-## 4. MIT 署名保留事项（发布前检查）
+## 4. 许可证署名保留事项（发布前检查）
 
-three.js 的 MIT 许可证要求分发时保留版权声明与许可声明。正式 APK 发布前需在「关于 / 开源许可」页面（阶段 3 设置页仅含音效与画质，尚未加入许可展示，最迟阶段 7 正式打包前补齐）或随 APK 的 `THIRD_PARTY_NOTICES` 中附上以下内容：
+three.js 的 MIT 许可证与 `uni.webview.js` 的 Apache-2.0 许可证均要求分发时保留版权声明与许可声明。正式 APK 发布前需在「关于 / 开源许可」页面（阶段 3 设置页仅含音效与画质，尚未加入许可展示，最迟阶段 7 正式打包前补齐）或随 APK 的 `THIRD_PARTY_NOTICES` 中附上以下内容：
 
 ```
 three.js
 Copyright © 2010-2026 three.js authors
 Licensed under the MIT License — https://github.com/mrdoob/three.js/blob/dev/LICENSE
+
+uni.webview.js (uni-app JSSDK) 1.5.8
+Copyright DCloud (https://www.dcloud.io)
+Licensed under the Apache License, Version 2.0 — 许可证全文见 docs/licenses/Apache-2.0.txt
 ```
 
-## 5. 明确未引入的依赖（截至阶段 4）
+## 5. 明确未引入的依赖（截至阶段 4 / ER-005c）
 
 - 未引入任何广告 SDK（符合「第一版不接入广告」）
 - 未引入网络请求库 / 后端 SDK / 数据分析 SDK
 - 未引入物理引擎（阶段 1–4 均未使用；阶段 4 四种玩法所需坡度 / 跳台 / 移动平台 / 碰撞全部在自研街机物理中实现；后续如引入 Rapier 等须先复核）
 - 未使用任何 CDN 资源
 - 未使用任何商业游戏素材或来源不明素材
-- 阶段 2、3、4 均未新增任何 npm 依赖（仅使用已锁定的 three / vite / typescript / @types/three）
+- 阶段 2、3、4 均未新增任何 npm 依赖（仅使用已锁定的 three / vite / typescript / @types/three）；ER-005c 新增的 `uni.webview.js` 是官方单文件 SDK（非 npm、Apache-2.0），已登记于第 2.1 节
 - 未引入字体文件、图标库、图片素材、音乐 / 音效文件：阶段 2 起全部贴图为运行时 Canvas 绘制（阶段 4 新增桥板 / 黄黑警示条贴图与 4 套天空主题，同为 Canvas 绘制）；**阶段 3 起音效由浏览器内置 Web Audio API 程序化合成（振荡器 + 噪声缓冲 + 滤波器），阶段 4 新增金币音效，仍不含任何音频文件与第三方音频库**

@@ -20,7 +20,9 @@ const coast: TrackSpec = {
   fallY: -18
 }
 
-/** 2. A 特技飞车「云端回环」：高空悬浮赛道 + 爬升弯道 + 360° 螺旋环塔 + 两座巨型跳台 + 空中金币 */
+/** 2. A 特技飞车「云端回环」：高空悬浮赛道 + 爬升弯道 + 360° 螺旋环塔 + 两座巨型跳台 + 空中金币
+ *  设计约束（失误后可恢复）：每个检查点到下一座跳台的「助跑距离」必须够从静止满油门加到起跳速度。
+ *  实测从静止到 160 km/h 约需 159 m，因此两座跳台前的直道都留 160 m；落地后 50 m 处设检查点。 */
 const stunt: TrackSpec = {
   kind: 'stunt',
   baseY: 60,
@@ -30,8 +32,8 @@ const stunt: TrackSpec = {
     { length: 60, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
     { length: 60, rise: 9, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
     { length: 150, turn: 95 * DEG, rise: 7, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
-    // 出弯后的加速直道（76m）：让过弯偏慢的玩家也有足够距离提速到跳台所需车速（约 150 km/h）
-    { length: 76, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    // 出弯后的加速直道（160m）：检查点 1 在弯道出口，失误后从这里重生也需要够长的助跑
+    { length: 160, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
     // 巨型跳台（34m 爬升 8.5m，坡度 0.25）→ 32m 空中缺口
     { length: 34, rise: 8.5, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
     { length: 32, surface: 'none', guard: 'none', zone: 'sky', surfaceStyle: 'sky' },
@@ -41,8 +43,8 @@ const stunt: TrackSpec = {
     // 螺旋环塔：整 1 圈（360°），半径约 73.2m（18 m/s² 横向抓地下约 131 km/h 可满舵通过），上升 22m
     // 路面加宽到 7.0m 并留出护栏缓冲：玩家全油门冲环塔时先被外侧护栏擦挂降速（×0.72），再沿环塔前进
     { length: 460, turn: 360 * DEG, rise: 22, halfWidth: 7.0, guard: 'both', guardInner: 6.0, zone: 'sky', surfaceStyle: 'sky' },
-    // 环塔出口加速段（70m）
-    { length: 70, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
+    // 环塔出口加速段（160m）：检查点 4 在出口后 10m，给第二座跳台留足助跑
+    { length: 160, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
     // 第二座跳台（30m 爬升 7m）→ 28m 缺口 → 终点平台
     { length: 30, rise: 7, guard: 'both', zone: 'sky', surfaceStyle: 'sky' },
     { length: 28, surface: 'none', guard: 'none', zone: 'sky', surfaceStyle: 'sky' },
@@ -50,25 +52,25 @@ const stunt: TrackSpec = {
   ],
   spawnS: 24,
   startLineS: 34,
-  // 累计弧长：0 | 24 | 84 | 144 | 294(出 95° 弯) | 370(直道末) | 404(跳台顶) | 436(缺口末) | 540(落地平台末)
-  //          | 680(出 -90° 弯) | 1140(环塔出口) | 1210(直道末) | 1240(跳台顶) | 1268(缺口末) | 1368(终点平台末)
-  finishS: 1342,
-  checkpointsS: [294, 486, 682, 1150, 1296],
+  // 累计弧长：0 | 24 | 84 | 144 | 294(出 95° 弯/CP1) | 454(直道末) | 488(跳台顶) | 520(缺口末) | 624(落地平台末)
+  //          | 764(出 -90° 弯) | 1224(环塔出口) | 1384(直道末) | 1414(跳台顶) | 1442(缺口末) | 1542(终点平台末)
+  finishS: 1516,
+  checkpointsS: [294, 570, 766, 1234, 1470],
   fallY: 40,
   coins: [
     // 起步与爬升段（路面 + 1.55m）
     { s: 46, d: 0 }, { s: 60, d: 1.6 }, { s: 74, d: -1.6 },
     { s: 96, d: 1.5 }, { s: 112, d: 0 }, { s: 128, d: -1.5 }, { s: 140, d: 0 },
     // 第一座跳台的空中金币（按 42 m/s 起跳轨迹计算，y 为世界绝对高度）
-    { s: 418.7, d: 0, y: 86.6 }, { s: 433.4, d: 0, y: 85.8 }, { s: 448, d: 0 },
+    { s: 502.7, d: 0, y: 86.6 }, { s: 517.4, d: 0, y: 85.8 }, { s: 532, d: 0 },
     // 落地平台 → 转弯
-    { s: 470, d: 1.8 }, { s: 492, d: 0 }, { s: 514, d: -1.8 }, { s: 536, d: 0 },
-    // 螺旋环塔中心线（682..1142）
-    { s: 760, d: 0 }, { s: 830, d: 0 }, { s: 900, d: 0 }, { s: 970, d: 0 }, { s: 1040, d: 0 }, { s: 1100, d: 0 },
+    { s: 554, d: 1.8 }, { s: 576, d: 0 }, { s: 598, d: -1.8 }, { s: 620, d: 0 },
+    // 螺旋环塔中心线（766..1224）
+    { s: 844, d: 0 }, { s: 914, d: 0 }, { s: 984, d: 0 }, { s: 1054, d: 0 }, { s: 1124, d: 0 }, { s: 1184, d: 0 },
     // 环塔出口 → 第二座跳台
-    { s: 1160, d: 1.4 }, { s: 1178, d: -1.4 }, { s: 1196, d: 0 },
-    { s: 1254.7, d: 0, y: 123.3 }, { s: 1269.4, d: 0, y: 122.2 },
-    { s: 1284, d: 0 }, { s: 1304, d: 0 }, { s: 1328, d: 0 }
+    { s: 1244, d: 1.4 }, { s: 1262, d: -1.4 }, { s: 1280, d: 0 },
+    { s: 1428.7, d: 0, y: 123.3 }, { s: 1443.4, d: 0, y: 122.2 },
+    { s: 1458, d: 0 }, { s: 1478, d: 0 }, { s: 1502, d: 0 }
   ]
 }
 
@@ -190,7 +192,8 @@ const highway: TrackSpec = {
   }
 }
 
-/** 5. D 物理挑战「峡谷试炼」：陡坡 + 下行惯性 + 平衡桥 + 窄道 + 两次跳跃 + 路障桶 + 坡道冲刺 */
+/** 5. D 物理挑战「峡谷试炼」：陡坡 + 下行惯性 + 平衡桥 + 窄道 + 两次跳跃 + 路障桶 + 坡道冲刺
+ *  跳台前直道取 160m：检查点 3 在直道起点，失误重生后从静止也能加到 160 km/h 以上越过缺口。 */
 const physics: TrackSpec = {
   kind: 'physics',
   defaultHalfWidth: 7.0,
@@ -208,7 +211,8 @@ const physics: TrackSpec = {
     { length: 60, turn: -22 * DEG, halfWidth: 2.4, guard: 'none', zone: 'canyon', surfaceStyle: 'bridge' },
     // 狭窄道路延续
     { length: 60, halfWidth: 3.0, guard: 'none', zone: 'canyon', surfaceStyle: 'bridge' },
-    { length: 40, halfWidth: 7.0, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
+    // 跳台前加速直道（160m，检查点 3 在此段起点 540）
+    { length: 160, halfWidth: 7.0, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
     // 第一座跳台：28m 爬升 7m（坡度 0.25）→ 26m 缺口 → 落地平台
     { length: 28, rise: 7, guard: 'both', zone: 'canyon', surfaceStyle: 'canyon' },
     { length: 26, surface: 'none', guard: 'none', zone: 'canyon', surfaceStyle: 'canyon' },
@@ -223,15 +227,17 @@ const physics: TrackSpec = {
   ],
   spawnS: 24,
   startLineS: 34,
-  finishS: 938,
-  checkpointsS: [200, 350, 540, 642, 874],
+  // 累计弧长：0 | 60 | 120 | 200(陡坡顶) | 240 | 310(下坡底) | 350 | 420 | 480 | 540(桥末/直道起点 CP3) | 700(直道末)
+  //          | 728(跳台顶) | 754(缺口末) | 838(落地平台末) | 888(路障区末) | 928 | 962(坡道顶) | 986(缺口末) | 1096(终点平台末)
+  finishS: 1058,
+  checkpointsS: [200, 350, 540, 762, 994],
   fallY: -7,
   barrels: [
-    { s: 726, d: -2.2 },
-    { s: 736, d: 1.8 },
-    { s: 746, d: -1.2 },
-    { s: 756, d: 2.4 },
-    { s: 762, d: 0.2 }
+    { s: 846, d: -2.2 },
+    { s: 856, d: 1.8 },
+    { s: 866, d: -1.2 },
+    { s: 876, d: 2.4 },
+    { s: 882, d: 0.2 }
   ]
 }
 

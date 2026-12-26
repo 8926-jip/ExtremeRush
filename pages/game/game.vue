@@ -27,7 +27,7 @@ const LEVEL_MAP = {
 
 export default {
   data() {
-    return { gameUrl: '/hybrid/html/game/index.html' }
+    return { gameUrl: '/hybrid/html/game/index.html', h5MessageHandler: null }
   },
   onLoad(options) {
     const rawLevel = String((options && options.level) || '1')
@@ -51,6 +51,24 @@ export default {
       '&sound=' + (settings.sound ? '1' : '0') +
       '&quality=' + encodeURIComponent(settings.quality)
     this.gameUrl = '/hybrid/html/game/index.html' + query
+
+    // #ifdef H5
+    // uni-app H5 端的 web-view（iframe）不支持 @message（官方文档：H5 仅支持 load 事件），
+    // 引擎在 H5 里改用 window.parent.postMessage 发送 { er: true, kind, ... }，这里监听并复用同一处理逻辑
+    this.h5MessageHandler = (e) => {
+      const msg = e && e.data
+      if (msg && msg.er === true) this.handleEngineMessage(msg)
+    }
+    window.addEventListener('message', this.h5MessageHandler)
+    // #endif
+  },
+  onUnload() {
+    // #ifdef H5
+    if (this.h5MessageHandler) {
+      window.removeEventListener('message', this.h5MessageHandler)
+      this.h5MessageHandler = null
+    }
+    // #endif
   },
   methods: {
     onWebMessage(e) {

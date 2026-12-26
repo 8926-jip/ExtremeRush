@@ -363,7 +363,8 @@ export class GameApp {
     const wall = v.wallContact ? ' · 擦墙' : ''
     const brake = v.braking ? ' · 刹车' : ''
     const drift = v.drifting ? ' · 漂移' : ''
-    return `${v.speedKmh} km/h · s=${v.s.toFixed(1)} d=${v.d.toFixed(1)} · ${state}${wall}${brake}${drift} · 跌落${r.falls} 重置${r.resets}`
+    const rev = v.reversing ? ' · 倒车' : ''
+    return `${v.speedKmh} km/h · s=${v.s.toFixed(1)} d=${v.d.toFixed(1)} · ${state}${wall}${brake}${drift}${rev} · 跌落${r.falls} 重置${r.resets}`
   }
 
   private describePauseInfo(): string {
@@ -410,15 +411,12 @@ export class GameApp {
     this.syncUiNow()
   }
 
-  /** 返回主菜单：通知宿主页面退出游戏页；若没有宿主（桌面直接打开）则重新开始本关 */
+  /** 返回主菜单：通知宿主页面退出游戏页；仅当确认没有任何宿主通道（桌面直接打开）时才重新开始本关 */
   private exitToMenu(): void {
     this.input?.clearAll()
     this.touch?.resetVisual()
     this.deps.sfx.setEngine(0, false, false)
-    if (this.deps.bridge.hosted) {
-      this.deps.bridge.exit()
-      return
-    }
+    if (this.deps.bridge.exit()) return
     this.restart()
   }
 

@@ -15,7 +15,7 @@
     "id": "H03",
     "name": "5 关全部可从外壳进入：web-view iframe 携带 level=<id> & sound=1 & quality=high，引擎诊断 race.kind 与关卡一一对应",
     "pass": true,
-    "detail": "[{\"n\":1,\"id\":\"coast-straight\",\"ok\":true,\"got\":{\"kind\":\"coast\",\"len\":940,\"q\":\"level=coast-straight&sound=1&quality=high\"}},{\"n\":2,\"id\":\"stunt-skyway\",\"ok\":true,\"got\":{\"kind\":\"stunt\",\"len\":1368,\"q\":\"level=stunt-skyway&sound=1&quality=high\"}},{\"n\":3,\"id\":\"obstacle-foundry\",\"ok\":true,\"got\":{\"kind\":\"obstacle\",\"len\":728,\"q\":\"level=obstacle-foundry&sound=1&quality=high\"}},{\"n\":4,\"id\":\"highway-riviera\",\"ok\":true,\"got\":{\"kind\":\"highway\",\"len\":1800,\"q\":\"level=highway-riviera&sound=1&quality=high\"}},{\"n\":5,\"id\":\"physics-canyon\",\"ok\":true,\"got\":{\"kind\":\"physics\",\"len\":976,\"q\":\"level=physics-canyon&sound=1"
+    "detail": "[{\"n\":1,\"id\":\"coast-straight\",\"ok\":true,\"got\":{\"kind\":\"coast\",\"len\":940,\"q\":\"level=coast-straight&sound=1&quality=high\"}},{\"n\":2,\"id\":\"stunt-skyway\",\"ok\":true,\"got\":{\"kind\":\"stunt\",\"len\":1542,\"q\":\"level=stunt-skyway&sound=1&quality=high\"}},{\"n\":3,\"id\":\"obstacle-foundry\",\"ok\":true,\"got\":{\"kind\":\"obstacle\",\"len\":728,\"q\":\"level=obstacle-foundry&sound=1&quality=high\"}},{\"n\":4,\"id\":\"highway-riviera\",\"ok\":true,\"got\":{\"kind\":\"highway\",\"len\":1800,\"q\":\"level=highway-riviera&sound=1&quality=high\"}},{\"n\":5,\"id\":\"physics-canyon\",\"ok\":true,\"got\":{\"kind\":\"physics\",\"len\":1096,\"q\":\"level=physics-canyon&sound="
   },
   {
     "id": "H04",
@@ -28,6 +28,12 @@
     "name": "设置生效回路：再次进入关卡时引擎收到 sound=0 & quality=low（诊断 settings 对应），且关卡仍为所选障碍关",
     "pass": true,
     "detail": "{\"src\":\"level=obstacle-foundry&sound=0&quality=low\",\"diag\":\"{\\\"kind\\\":\\\"obstacle\\\",\\\"levelId\\\":\\\"obstacle-foundry\\\",\\\"settings\\\":{\\\"sound\\\":false,\\\"quality\\\":\\\"low\\\"}}\"}"
+  },
+  {
+    "id": "H07",
+    "name": "返回主菜单（真实 uni-app H5 宿主）：引擎诊断 host.hosted=true → 暂停菜单点「返回主菜单」→ host 通过 window.postMessage 收到 exit 并 reLaunch 回主菜单页",
+    "pass": true,
+    "detail": "{\"host\":{\"hasUni\":false,\"hosted\":true,\"appWebview\":false},\"pauseShownH5\":true,\"backHome\":true,\"hash\":\"#/\"}"
   },
   {
     "id": "H06",

@@ -43,12 +43,21 @@ function bootstrap(): void {
     'settings',
     `音效${settings.sound ? '开' : '关'} · 画质${settings.quality === 'high' ? '高' : settings.quality === 'medium' ? '中' : '低'} · 关卡 ${level.name}`
   )
-  // 宿主通道状态（真机验证 uni.postMessage 是否被 App 端 web-view 注入；独立打开 index.html 时正常显示无宿主）
-  hud.setStatic(
-    'host',
-    bridge.hasUni ? 'uni 通道 ✓' : bridge.hosted ? 'iframe 兜底（未见 uni）' : '未见 uni 注入（独立页面或仅 plus 兜底）',
-    bridge.hasUni ? 'ok' : 'warn'
-  )
+  // 宿主通道状态（真机验证 uni.postMessage 是否可用；独立打开 index.html 时正常显示无宿主）
+  // App 端 window.plus 可能晚于脚本加载才注入（plusready），因此每次状态变化都重新读取
+  const refreshHost = (): void => {
+    const text = bridge.hasUni
+      ? 'uni 通道 ✓'
+      : bridge.hosted
+        ? 'H5 iframe 通道 ✓（window.postMessage）'
+        : bridge.hasAppWebview
+          ? 'App web-view（uni SDK 未生效，走关闭兜底）'
+          : '未见 uni 注入（独立页面）'
+    hud.setStatic('host', text, bridge.hasUni ? 'ok' : 'warn')
+  }
+  refreshHost()
+  window.addEventListener('plusready', refreshHost)
+  document.addEventListener('UniAppJSBridgeReady', refreshHost)
 
   // 诊断基础数据：随运行快照一起写入 #diag-json
   const diagBase: Record<string, unknown> = {
@@ -62,7 +71,17 @@ function bootstrap(): void {
     glRenderer: support.renderer,
     settings,
     level: { id: level.id, index: level.index, name: level.name },
-    host: { hasUni: bridge.hasUni, hosted: bridge.hosted }
+    host: {
+      get hasUni() {
+        return bridge.hasUni
+      },
+      get hosted() {
+        return bridge.hosted
+      },
+      get appWebview() {
+        return bridge.hasAppWebview
+      }
+    }
   }
 
   if (!support.webgl2) {

@@ -16,6 +16,8 @@ if (!existsSync(resolve(outDir, 'assets/game.js'))) {
 
 mkdirSync(outDir, { recursive: true })
 cpSync(resolve(publicDir, 'index.html'), resolve(outDir, 'index.html'))
+// 复制官方 uni.webview.js（uni-app web-view 通信 SDK，本地加载，不经 CDN）
+cpSync(resolve(publicDir, 'vendor'), resolve(outDir, 'vendor'), { recursive: true })
 
 // 清理阶段 1 遗留的验证资源目录（如果存在）
 for (const legacy of ['data', 'textures']) {

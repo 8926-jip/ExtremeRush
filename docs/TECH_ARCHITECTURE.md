@@ -371,21 +371,24 @@ game-engine/src/track/
 | 移动平台 | 着地时叠加 `carryX/carryZ·dt` |
 | 护栏 | 位置钳制到护栏内限；首次撞击 `speed ×= 0.72`，持续刮擦 `1.2/s` 比例减速；**导向**：贴护栏时车头以 8 rad/s 转向 `q.heading`（赛道切线），避免减速后转向半径骤减导致横穿路面 / 打转 |
 | 漂移 | `grounded && brake && |steer| > 0.3 && speed > 10` → `drifting=true`：横向抓地上限 ×1.5，减速改为手刹式 `-(6.5 + 0.05·speed)`；普通刹车仍为全力制动 |
+| 倒车 | 着地且按住刹车 / `S` 且 `speed <= 0.6` → 以 6.5 m/s² 反向加速，限速 9 m/s（≈32 km/h）；倒车时转向按 `speed/wheelbase·tan(steer)` 负值自然反向；倒车中踩油门以 32 m/s² 先刹停再前进；静止且无输入时不自动溜坡；除「停稳后按住刹车」外，刹车 / 滑行 / 坡度不会把前进速度直接推成负值 |
 | 车体俯仰 | 着地 `atan(grade)·0.9`，腾空 `clamp(atan(vY/speed)·0.8, ±0.45)`，指数平滑（CarModel） |
 
-`VehicleState` 新增 `s / d / grade / drifting`；`SupportQuery` 接口保留（`TrackModel` 实现），便于单元测试注入假赛道。
+`VehicleState` 新增 `s / d / grade / drifting`（`speed` 可负 = 倒车）；`SupportQuery` 接口保留（`TrackModel` 实现），便于单元测试注入假赛道；快照新增 `vehicle.reversing`、`getSpeedKmh()` 返回速度绝对值。
 
 ### 9.4 关卡数据（levelSpecs.ts + Levels.ts）
 
 | 关卡 | id / kind | 总长 / 终点 | 检查点 | 主要机制 | 时限 / 跌落上限 | 评级 S / A / B |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 海景直道 | coast-straight / coast | 940 / 900 | 240,440,640,820 | 基础驾驶（与阶段 2/3 同几何） | 55s / 5 | 22 / 26 / 33 |
-| 2 云端回环 | stunt-skyway / stunt | 1368 / 1342 | 294,486,682,1150,1296 | y=60 高空；螺旋环塔 R≈73.2m 上升 22m；两座跳台（34m 升 8.5m → 32m 缺口；30m 升 7m → 28m 缺口）；28 枚金币（含空中金币） | 70s / 5 | 41 / 48 / 60 |
+| 2 云端回环 | stunt-skyway / stunt | 1542 / 1516 | 294,570,766,1234,1470 | y=60 高空；出弯直道 160m；第一跳台（34m 升 8.5m → 32m 缺口）→ 落地平台 → 螺旋环塔 R≈73.2m 上升 22m → 出口直道 160m → 第二跳台（30m 升 7m → 28m 缺口）；28 枚金币（含空中金币） | 75s / 5 | 43 / 52 / 66 |
 | 3 钢构回廊 | obstacle-foundry / obstacle | 728 / 706 | 180,384,518,628 | 5 个旋转巨锤；8 个移动挡板；两段断裂路面（右半缺 24m → 全宽 60m → 左半缺 24m；第二段镜像）；34m 移动平台（宽 6m、±3.6m 往复）；`fallY=-4.5` | 45s / 3 | 19 / 23 / 30 |
 | 4 山海长路 | highway-riviera / highway | 1800 / 1770 | 330,600,1210,1530 | 城市（60+120+150@45°+100+170@-55°）→ 盘山（150@70°+10、60、160@-65°+8、90@-8、150@-60°-10）→ 沿海（160@45°、160、150@-45°、120）；14 辆同向车流（4 车道，17–27 m/s，`fallY=-2`） | 70s / 5 | 42 / 50 / 62 |
-| 5 峡谷试炼 | physics-canyon / physics | 976 / 938 | 200,350,540,642,874 | 80m 爬升 24m 陡坡（grade 0.30）+ 对应下坡；22° 桥（半宽 2.4m 无护栏）与 -22° 回弯；半宽 3.0m 桥段；跳台 28m 升 7m → 26m 缺口；5 个路障桶（s=726–762）；坡道冲刺 34m 升 9m → 24m 缺口 | 55s / 4 | 23 / 28 / 36 |
+| 5 峡谷试炼 | physics-canyon / physics | 1096 / 1058 | 200,350,540,762,994 | 80m 爬升 24m 陡坡（grade 0.30）+ 对应下坡；22° 桥（半宽 2.4m 无护栏）与 -22° 回弯；半宽 3.0m 桥段；跳台前直道 160m；跳台 28m 升 7m → 26m 缺口；5 个路障桶（s=846–882）；坡道冲刺 34m 升 9m → 24m 缺口 | 58s / 4 | 25 / 30 / 38 |
 
 检查点判定：`state.s >= checkpointsS[checkpointPassed] && state.grounded`；终点 `s >= finishS && grounded`；跌落 `y < fallY`（各关独立）。
+
+**助跑设计约束（ER-005c）**：从静止满油门到 150 km/h 约需 125m、160 km/h 约需 159m；每个检查点（重生点）到下一座跳台缺口必须足够长，使车辆从静止起步即可越过缺口。stunt 两段跳台前直道与 physics 跳台前直道均为 160m，并由 `.tmp-test/sim/respawn.ts` 对全部出生点 / 检查点逐一验证。
 
 ### 9.5 交互实体（Entities.ts）
 
@@ -414,6 +417,8 @@ game-engine/src/track/
 | 位置 | 内容 |
 | --- | --- |
 | `?debug=1` → `window.__ER_DEBUG__` | `teleport(s, d, speedKmh)`、`forceFinish()`、`probe(s, d)`（返回中心线位姿 + 可通行带 + slide 参数，供自动化驾驶用）、`snapshot()` |
+| `diag.host` | `{ hasUni, hosted, appWebview }`（实时求值）；诊断 HUD「宿主」行随 `plusready` / `UniAppJSBridgeReady` 刷新 |
+| `racing.vehicle` | 新增 `reversing`（倒车中为 true）；`speedKmh` 为速度大小 |
 | `#diag-json.race` | 新增 `kind`、`coins`、`coinTotal`；`vehicle` 新增 `s / d / grade / drifting` |
 | `#diag-json.track` | `kind / totalLength / spawnS / startLineS / finishS / checkpointsS / fallY / pieces` |
 | `#diag-json.entities` | `coins{collected,total} / hammers / sliders / barrels / traffic[]` |
@@ -421,3 +426,16 @@ game-engine/src/track/
 | `result` 消息 | 新增 `coins / coinTotal` |
 
 > 阶段 4 未新增任何第三方依赖（`package.json` 未变）；未引入物理引擎（街机物理已足够支撑四种玩法）。
+
+### 9.8 宿主通信桥（ER-005c 修正）
+
+`game-engine/src/core/PlatformBridge.ts` 负责引擎 → uni-app 的消息（`exit` / `result`）：
+
+| 运行环境 | 通道 | 说明 |
+| --- | --- | --- |
+| Android App（uni-app `<web-view>` 本地页面） | 本地 `uni.webview.js` v1.5.8 → `uni.postMessage({data})` → `plus.webview` → 宿主 `@message` → `game.vue` 处理 | App 的 web-view 不注入 `window.uni`，必须由页面加载 SDK；`index.html` 在 `window.uni` 缺失时用 `document.write` 同步引入 `./vendor/uni.webview.js`（`public/vendor/` 经 `copy-html.mjs` 复制；Apache-2.0，许可见 `docs/licenses/Apache-2.0.txt`）。SDK 需 `window.plus`（`plusready` 之后可用），因此桥的检测全部是实时函数，`hasUni = 注入uni 或 (SDK && plus)` |
+| uni-app H5（`<web-view>` 实为 iframe，官方不支持 `@message`）与普通 iframe | `window.parent.postMessage({er:true, kind, ...}, '*')` → `game.vue`（`#ifdef H5` 条件编译的 `window.message` 监听）→ 同一个 `handleEngineMessage` | `result` 最佳成绩保存、`exit` 返回主菜单在 H5 同样可用；App 构建时该监听被条件编译剔除（已在 `app-service.js` 核对） |
+| 注入 `window.uni`（自动化测试 / 特殊宿主） | 直接 `uni.postMessage({data})` | 若 `window.uni` 已存在，`index.html` 不再加载 SDK，保留注入版本 |
+| 桌面直接打开 `index.html`（无宿主） | 无通道 | `hosted=false`；`exit()` 返回 false，`GameApp.exitToMenu()` 重开本关；诊断「宿主」行显示「未见 uni 注入（独立页面）」 |
+
+`exit()` 顺序：`hasUni()` 或 `inIframe` → 发 `exit` 并返回 `true`；否则若存在 `plus.webview.currentWebview()` → 关闭当前 web-view 并返回 `true`（App 端 SDK 未生效时的最后兜底）；否则返回 `false`。
