@@ -1,6 +1,6 @@
 # 技术架构说明（TECH_ARCHITECTURE）
 
-- 版本：阶段 1（2026-12-26）
+- 版本：阶段 1（2026-12-26）；阶段 2 实际实现见第 7 节
 - 适用工程：`D:\ExtremeRush`（HBuilderX 4.87 + uni-app Vue 3 + Three.js r188）
 
 ## 1. 架构总览
@@ -85,7 +85,7 @@ D:\ExtremeRush\
 | 资源方式 | `http://` | `file://` | 结论 |
 | --- | --- | --- | --- |
 | 内联贴图（`import url from './x.png?inline'` → data URI） | ✓ | ✓ | **阶段 2 起贴图默认内联** |
-| 相对路径贴图（`TextureLoader.load('./textures/grid.png')`） | ✓ | ✗（CORS 拦截） | 本地页面不可依赖 |
+| 相对路径贴图（`TextureLoader.load('./textures/grid.png')`） | ✓ | 桌面 ✗（CORS 拦截）；Android 真机 WebView ✓（阶段 1 真机实测） | 不可依赖（平台行为不一致） |
 | 相对路径 JSON（`fetch('./data/xxx.json')`） | ✓ | ✗（CORS 拦截） | 关卡配置等**随 JS 打包** |
 
 约定（阶段 2 起执行）：
@@ -156,3 +156,77 @@ D:\ExtremeRush\
 2. Android WebView 版本差异：Android 7.0+ 系统 WebView 通常支持 WebGL 2；低版本或定制 ROM 需检测并提示升级。
 3. `manifest.json` 当前 `minSdkVersion 24 / targetSdkVersion 34`；只打包了 arm64-v8a（云打包默认未勾选 x86），模拟器兼容性后续阶段 7 再评估。
 4. 桌面 headless 的 FPS 数值只能验证渲染循环存活，**不能代表 Android 真机性能**。
+
+---
+
+## 7. 阶段 2 实际实现（基础赛车原型）
+
+### 7.1 实际目录结构
+
+```
+game-engine/src/
+├── main.ts                     入口：WebGL2 检测 → GameApp → 诊断写入
+├── core/
+│   ├── Diagnostics.ts          WebGL 能力检测 + FPS 统计（沿用阶段 1）
+│   ├── GameApp.ts              渲染器生命周期 / 渲染循环 / 暂停 / 切后台 / dispose
+│   └── ProceduralTextures.ts   Canvas 程序化贴图（天空 / 路面 / 护栏 / 横幅 / 格子旗 / 环境图）
+├── input/
+│   └── InputManager.ts         统一输入层（键盘 + 触屏 → HoldState + 单次动作边沿）
+├── vehicle/
+│   ├── VehiclePhysics.ts       街机式运动模型（纯逻辑，不依赖 Three.js / DOM）
+│   └── CarModel.ts             程序化 GT 赛车 + 车轮 / 方向盘 / 刹车灯动画 + 驾驶舱可见性
+├── track/
+│   └── Track.ts                高架直道几何 / 护栏 / 路灯 / 龙门 / 检查点 + 物理查询接口
+├── camera/
+│   └── CameraSystem.ts         第三人称追尾 + 第一人称驾驶舱
+├── ui/
+│   ├── Hud.ts                  HUD / 速度表 / 提示 / 暂停遮罩 / 诊断面板控制
+│   └── TouchControls.ts        DOM 触屏按钮 ↔ InputManager 绑定
+└── gameplay/
+    └── RacingScene.ts          场景组装与每帧更新（输入→物理→检查点/跌落→外观→摄像机→阴影跟随）
+```
+
+### 7.2 数据流（单一方向，无环）
+
+```
+触屏按钮 / 键盘
+   ↓ (InputManager：来源集合计数，blur/visibility 清空)
+HoldState { throttle, brake, left, right, steer }
+   ↓
+VehiclePhysics.step(dt, input, track)  ←  Track.supportHeightAt / resolveBarrier
+   ↓  VehicleState { x, y, z, heading, speed, steerAngle, yawRate, grounded, wallContact, braking, wheelSpin }
+   ├─▶ CarModel.update(state, dt)          外观（位置 / 朝向 / 侧倾 / 俯仰 / 车轮 / 方向盘 / 刹车灯）
+   ├─▶ CameraSystem.update(dt, state, …)   追尾或驾驶舱（只读车辆状态，绝不回写）
+   └─▶ RacingScene 检查点 / 终点 / 跌落判定 → 必要时 resetTo(最近检查点)
+```
+
+### 7.3 关键设计决策
+
+| 主题 | 决策 | 理由 |
+| --- | --- | --- |
+| 赛车建模 | 侧面轮廓 `ExtrudeGeometry` + 倒角（车宽 1.90m、车长 4.48m、轴距 2.68m），其余部件用基础几何体，静态部件按材质 `mergeGeometries` 合并 | 不依赖外部模型文件；同材质合并降低 draw call |
+| 贴图 | 全部运行时 Canvas 绘制（`CanvasTexture`） | 真机 `fetch` 被拦、桌面 `file://` 相对贴图被拦；零文件请求、零版权风险 |
+| 环境反射 | `PMREMGenerator.fromEquirectangular(程序化渐变图)` → `scene.environment`（intensity 0.65） | 金属车漆 / 护栏 / 玻璃需要环境反光，否则金属发黑；一次性生成，dispose 释放 RenderTarget |
+| 垂直物理 | `supportHeightAt(x,z)` 返回路面高度或 `null`（悬空）；悬空时自由落体（g=24），`y < -18` 判定跌落 | 接口化设计，阶段 4 坡道 / 跳台可返回非零高度；桥面尽头无护栏形成真实跌落 |
+| 护栏碰撞 | `resolveBarrier(x,z,halfWidth)` 钳制横向位置；首次撞击速度 ×0.72，持续刮擦按 2.2/s 衰减 | 街机简单稳定；保证不穿墙；撞墙有明确代价 |
+| 转向模型 | 自行车模型 ω = v/wb·tan(δ)，受抓地上限 `maxLatAccel/v` 与低速衰减 `min(1, v/3)` 限制；转向角随速度衰减 | 低速灵活、高速稳定、静止不能原地打转 |
+| 摄像机 | 追尾：位置 λ=5.5、视线 λ=8.0 指数平滑 + 速度 FOV 62→76 + 防穿地；驾驶舱：取 `cockpitAnchor` 世界坐标，FOV 74，极轻微路感振动（≤5mm） | 平滑不抖、切换不改车辆状态 |
+| 输入 | 每个动作 `Set<sourceId>`；触屏 Pointer Events + `setPointerCapture`；edge 动作只在 pointerdown 触发 | 多点触控互不干扰、手指滑出仍能收到 up、不卡键 |
+| 暂停 | `GameApp.setPaused`：清输入 + 清按钮视觉 + 同步 UI + 冻结物理（只渲染）；恢复时重启 rAF | 暂停时诊断与画面一致，避免恢复后静止或「带油门」冲出 |
+| 驾驶舱可见性 | 车身外壳从内部因背面剔除自动不可见；头灯与前轮在驾驶舱模式隐藏；仪表台下加前隔板 | 避免从车内看到自己车灯 / 前轮穿帮 |
+
+### 7.4 性能画像（桌面浏览器实测，非手机数据）
+
+| 指标 | 数值 |
+| --- | --- |
+| draw calls | 47（赛道 + 车 + 天空/环境） |
+| 三角形 | ≈ 10,400 |
+| 阴影 | 1 个方向光，1024² 贴图，正交范围 ±24m 跟随车辆 |
+| 材质 / 贴图 | 无外部贴图；Canvas 贴图 5 张 + PMREM 环境 1 张 |
+| DOM 更新 | 速度表逐帧（仅整数变化时写 textContent）；HUD 4Hz；诊断 4Hz |
+
+### 7.5 调试与测试接口
+
+- `#diag-json`（隐藏 `<pre>`）：每 250ms 写入 `{ stage, ok, appVersion, three, protocol, userAgent, webgl, glRenderer, runtime, racing, input }`，供自动化与真机排查读取。
+- 状态胶囊 `#hud-chip`：点击展开 `#diag-panel`（含 WebGL、渲染器、Three.js、帧率、画面、车辆、环境）。
+- `index.html?spawn=final`：从最后检查点出发（自动化验证终点冲线 / 跌落重置用）。

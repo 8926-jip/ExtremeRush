@@ -162,3 +162,170 @@ cli pack --project D:/ExtremeRush --platform android --android.packagename com.e
 5. `src/input/`：统一输入层（触屏按钮 + 键盘），支持持续按住、多点触控、失焦清空。
 6. `src/ui/`：速度显示、视角切换、暂停、重置按钮。
 7. 构建后用桌面 Chrome 自动化回归；真机由用户在 HBuilderX 中运行验证。
+
+---
+
+# 阶段 2 测试报告：基础赛车原型（ER-002 / ER-003）
+
+- 报告日期：2026-12-26
+- 对应提交：`ER-002: basic racing prototype (car, track, physics, cameras, touch input)`；文档提交 `ER-003`
+- 结果状态：`PASS` 有实际测试证据；`FAIL` 测试失败；`BLOCKED` 受环境/外部条件阻塞；`NOT TESTED` 尚未执行。
+
+## S2-1. 本阶段目标
+
+在阶段 1 已验证的本地 web-view + Three.js 管线上，实现可驾驶的基础赛车原型：
+可见 3D 赛车（四轮）、基础赛道（地面 + 护栏）、加速 / 刹车 / 转向 / 限速 / 跌落检测 / 重置、第三人称与第一人称摄像机及视角切换、速度显示、手机触屏控制（键盘仅作调试），且全部建立在统一输入、统一物理、统一摄像机与统一赛中基础设施上。
+
+## S2-2. 修改的文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `game-engine/src/core/GameApp.ts` | 重写：挂载 `RacingScene`、统一暂停（ESC/按钮/遮罩继续）、输入生命周期、诊断数据含车辆状态、修复切后台恢复后 rAF 未重启问题 |
+| `game-engine/src/ui/Hud.ts` | 重写：速度表实时刷新、顶部状态胶囊、可折叠诊断面板、toast、暂停遮罩 |
+| `game-engine/src/main.ts` | 改为启动赛车场景；异常兜底保留 |
+| `game-engine/public/index.html` | 重写：横屏 HUD + 触屏按钮（转向 / 油门 / 刹车 / 视角 / 重置 / 暂停）+ 暂停遮罩 + 诊断面板 + 兜底脚本 |
+| `game-engine/scripts/copy-html.mjs` | 只复制 `index.html`；清理阶段 1 遗留 `data/`、`textures/`，移除贴图 / JSON 复制逻辑 |
+| `pages/index/index.vue` | 首页文案改为阶段 2「开始驾驶」 |
+| `pages.json` | 游戏页标题改为「极速狂飙：极限赛道」 |
+| `hybrid/html/game/*` | 重新构建产物（`assets/game.js` 609 KB，`index.html`） |
+
+## S2-3. 新增的文件
+
+**引擎源码**
+
+| 文件 | 职责 |
+| --- | --- |
+| `src/core/ProceduralTextures.ts` | Canvas 程序化贴图：天空渐变、路面（沥青 + 4 车道线 + 路肩）、护栏镀锌板、龙门横幅、格子旗、环境反射贴图 |
+| `src/input/InputManager.ts` | 统一输入层：键盘 + 触屏共用；来源集合计数；失焦 / 切后台清空；单次动作边沿触发 |
+| `src/vehicle/VehiclePhysics.ts` | 街机式车辆模型：加速 / 刹车 / 滑行阻力 / 速度相关转向 + 抓地上限 / 限速 / 护栏碰撞 / 路面支撑与自由落体 / 重置 |
+| `src/vehicle/CarModel.ts` | 程序化 GT 赛车：挤出车身 + 倒角、玻璃、饰件、头灯 / 刹车灯、四轮（前轮转向）、驾驶舱（仪表台、方向盘、A 柱、前后隔板）；驾驶舱视角可见性切换 |
+| `src/track/Track.ts` | 高架直道赛道：路面、纵梁、护栏梁 + 立柱（Instanced）、路灯（Instanced）、海面、远岛、起终点龙门、检查点拱门；`supportHeightAt` / `resolveBarrier` 物理查询 |
+| `src/camera/CameraSystem.ts` | 第三人称追尾（指数平滑 + 速度 FOV + 防穿地）与第一人称驾驶舱（锚点取车内世界坐标 + 极轻微速度振动） |
+| `src/gameplay/RacingScene.ts` | 场景组装与每帧更新：灯光 / 阴影跟随 / 天空 / 环境反射 / 检查点 / 终点 / 跌落 / 重置 / 快照 |
+| `src/ui/TouchControls.ts` | 触屏按钮绑定：Pointer Events + `setPointerCapture`，多点触控独立跟踪，单次动作按钮 |
+
+**测试证据（docs/evidence/）**：`stage2_desktop_chase_start.png`、`stage2_desktop_cockpit.png`、`stage2_desktop_turning.png`、`stage2_desktop_touch_multitouch.png`、`stage2_desktop_paused.png`、`stage2_desktop_wall.png`、`stage2_desktop_after_fall_reset.png`、`stage2_desktop_diag_open.png`、`stage2_file_protocol.png`、`stage2-results.json`（32 项自动化结果）
+
+**文档**：`docs/ANDROID_TEST_GUIDE_STAGE2.md`
+
+## S2-4. 删除的文件及原因
+
+| 文件 | 原因 |
+| --- | --- |
+| `game-engine/src/debug/ValidationScene.ts` | 阶段 1 验证场景（旋转立方体），已被 `RacingScene` 替换 |
+| `game-engine/src/core/ResourceChecker.ts` | 阶段 1 本地资源读取检测（外部贴图 / JSON），阶段 2 起零外部资源文件，不再适用 |
+| `game-engine/src/assets/test-texture.png`、`game-engine/scripts/gen-test-texture.mjs`、`game-engine/public/textures/grid.png`、`game-engine/public/data/local-asset-test.json` 及构建产物中的副本 | 阶段 1 验证用临时资源，阶段 2 全部改为运行时 Canvas 程序化贴图 |
+
+## S2-5. 构建命令
+
+```bash
+cd /d/ExtremeRush/game-engine
+npx tsc --noEmit      # 0 错误
+npm run build         # vite build + copy-html
+# → hybrid/html/game/index.html
+# → hybrid/html/game/assets/game.js  (622.11 kB / gzip 158.41 kB；磁盘 609 KB IIFE)
+```
+
+HBuilderX CLI 重新编译并导出 App 资源（验证新产物可入包）：
+
+```bash
+cli.exe publish app-android --type appResource --project "D:/ExtremeRush"
+# 导出成功；unpackage/resources/__UNI__1E11F29/www/hybrid/html/game/ 下仅 index.html + assets/game.js（623,614 字节）
+```
+
+## S2-6. 实际执行的测试与结果
+
+**测试环境**：Windows 10、Chrome 159 headless（CDP 驱动）、ANGLE D3D11 / GTX 1650、窗口 1280×720（画布 1262×624）、SwiftShader 可用；测试脚本 `.tmp-test/verify-stage2.mjs`（本地临时脚本，按 `.gitignore` 不入库，结果归档于 `docs/evidence/stage2-results.json`）。
+**输入注入方式**：`Input.dispatchKeyEvent` 真实键盘事件、`Input.dispatchTouchEvent` 真实触摸事件（非直接改状态），页面读取 `#diag-json` 诊断快照与 DOM 断言。
+
+| 编号 | 测试内容 | 结果 | 实测数据 |
+| --- | --- | --- | --- |
+| T01 | 页面启动 + 引擎初始化 | **PASS** | ready=true，stage=running，WebGL 2 可用，渲染器 ANGLE GTX 1650 |
+| T02 | 首帧渲染：FPS / draw calls / 三角形 | **PASS** | 51 FPS（headless），最慢帧 16.8ms，**47 draw calls，10,366 三角形**，画布 1262×624 |
+| T03 | 初始状态 | **PASS** | 追尾视角、x=0/y=0/z=0、速度 0、着地 |
+| T04 | 键盘 W 持续加速 | **PASS** | 1.8s 后 77 km/h，z=-20.26，heading=0，输入计数 throttle=1 |
+| T05 | 松开油门滑行减速 + 释放输入 | **PASS** | 77 → 61 km/h，throttle 计数归 0 |
+| T06 | W+A 左转 | **PASS** | heading=+1.02 rad，x=-5.18（向左），speed=55 km/h |
+| T07 | 键盘 S 刹车至停止 | **PASS** | 86 → 0 km/h，`braking` 标志被采样到 true |
+| T08 | C 切第一人称驾驶舱，不重置车辆 | **PASS** | camera chase→cockpit，z -10.17→-19.82（Δ9.7m，持续行驶中），速度 76 km/h 未归零 |
+| T09 | C 切回追尾 | **PASS** | camera=chase |
+| T10 | 触屏按钮布局（1280×720） | **PASS** | 油门 104px@(1192,556)、左转 94px@(65,561)、刹车 82px@(1085,567)，可见不重叠 |
+| T11 | 触屏按住油门 | **PASS** | 1.5s 后 66 km/h，throttle 计数 1，按钮 active 样式 |
+| T12 | 触屏松开油门 | **PASS** | 计数归 0，active 移除，速度回落 66→62 |
+| T13 | 多点触控（油门 + 左转） | **PASS** | 43 km/h，heading=+1.09，x=-6.55（左移并顶到护栏限位），两路计数同时为 1 |
+| T14 | 多点全部松开无残留 | **PASS** | 全部计数 0，无 active 按钮 |
+| T15 | 触屏按住时失焦（blur） | **PASS** | 输入立即清 0、按钮复位，速度 42→41→28 滑行减速 |
+| T16 | 键盘按住时失焦 | **PASS** | throttle 计数归 0 |
+| T17 | ESC 暂停 | **PASS** | 遮罩显示；两次快照 elapsed=23.6/23.6、z=-3.65/-3.65 完全冻结；诊断 paused=true |
+| T18 | 点击「继续游戏」恢复 | **PASS** | 遮罩隐藏，paused=false，物理继续（36→26 km/h 滑行） |
+| T19 | 触屏「暂停」按钮 | **PASS** | paused=true 且遮罩显示 |
+| T20 | 触屏「继续游戏」按钮 | **PASS** | paused=false |
+| T21 | 触屏「重置」按钮 | **PASS** | z -6.32→0，速度 0，resets 计数 +1 |
+| T22 | 触屏「视角」按钮 | **PASS** | camera=cockpit（截图 `stage2_desktop_cockpit.png`） |
+| T23 | HUD 速度数字与物理速度一致 | **PASS** | 暂停同步瞬间 HUD=57 / 物理=57 km/h |
+| T24 | 诊断面板展开 / 收起 | **PASS** | 点击状态胶囊切换显示，截图 `stage2_desktop_diag_open.png` |
+| T25 | 护栏碰撞不穿墙 | **PASS** | 持续右转加速后 x=6.55（= 7.5 护栏内面 − 0.95 半宽），wallContact=true |
+| T26 | 主页面无控制台错误 / 未捕获异常 | **PASS** | none |
+| T27 | `?spawn=final` 调试出生点 | **PASS** | z=-780，检查点已通过 4/4 |
+| T28 | 冲过终点线 | **PASS** | 4.2s 时 finished=true，最终 progress=100%（结束后回到检查点显示 85.5%） |
+| T29 | 冲出赛道尽头 → 跌落检测 → 重置 | **PASS** | falls=1，resets=1，重置到 z=-780，最终速度≈0（截图 `stage2_desktop_after_fall_reset.png`） |
+| T30 | 终点 / 跌落页面无控制台错误 | **PASS** | none |
+| T31 | `file://` 本地加载（同 WebView 场景） | **PASS** | ready=true，55 FPS，protocol=file:，键盘可驾驶（0→33 km/h） |
+| T32 | `file://` 页面无控制台错误 | **PASS** | none |
+
+**合计 32 项全部 PASS**（`docs/evidence/stage2-results.json`）。
+
+### 本阶段发现并修复的问题（均有复测）
+
+| # | 问题 | 根因 | 修复 |
+| --- | --- | --- | --- |
+| 1 | `?spawn=final` 出生在 z=-600（应为 -780） | 检查点索引 off-by-one（`checkpointPassed - 1` 多减了 1） | `RacingScene` 改为 `checkpoints[checkpoints.length - 1]`；T27–T29 复测通过 |
+| 2 | 暂停后诊断快照仍显示 `paused=false` | 暂停时循环只渲染不更新 UI，HUD / 诊断不刷新 | `GameApp.setPaused` 内同步调用 `syncUiNow()`（速度 + 诊断） |
+| 3 | 切后台（或暂停时切后台）恢复后画面可能静止 | `resumeLoop` 在 `paused` 时直接返回且不重启 rAF | `setPaused(false)` 在 rAF 停止时重新 `requestAnimationFrame` |
+| 4 | 第一人称看到漂浮的车头灯与前轮轮毂 | 车身外壳从内部因背面剔除不可见，但头灯 / 车轮是独立网格仍然渲染 | `CarModel.setCockpitView()` 在驾驶舱视角隐藏头灯与前轮；仪表台下加前隔板封缝 |
+| 5 | 第一人称左侧大片黑墙、车顶遮挡上半屏、仪表背光刺眼 | 侧门内衬离眼位过近；车顶内衬延伸到相机上方；仪表背光过大过亮 | 去掉侧门内衬、车顶内衬后移、仪表背光缩小降亮、调整眼位与俯仰（T08/T22 截图复检） |
+| 6 | 远景岛屿像巨大的橙色纸锥 | 锥体过大（高 200m）过近，被夕阳直射染成橙色 | 改为 14 座矮岛（高 46–110m）并外移到 560–1460m，颜色改灰蓝 |
+| 7 | 低速转向过于灵敏（60 km/h 时 1.3s 就转 65°） | 横向抓地上限偏高 | `maxLatAccel` 15 → 13；T06/T13 复测 |
+| 8 | 无环境反射时金属发黑 | 金属材质（车漆 / 护栏 / 玻璃）缺少环境贴图 | 启动时用 `PMREMGenerator` 从程序化渐变环境图生成 `scene.environment`（一次生成，`dispose` 释放） |
+
+> 另有 3 处为**测试脚本自身时序**问题（非产品缺陷），已修正测试逻辑：刹车标志采样窗口过短、松开油门 1.8s 尚未完全滑行到 0、重置前位移阈值过严。
+
+## S2-7. 尚未验证的内容
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| Android 真机运行阶段 2 | **NOT TESTED** | 代码与桌面自动化已通过；触屏手感、驾驶舱视角、真机帧率需用户按 `docs/ANDROID_TEST_GUIDE_STAGE2.md` 实测 |
+| Android 真机触屏（多点 / 失焦 / 长按） | **NOT TESTED** | 桌面已用 CDP 真实触摸事件验证，真机 WebView 行为待实测 |
+| H5 外壳回归（首页文案改动后） | **NOT TESTED** | 本阶段未重跑 `publish web` 与浏览器外壳验证；`pages/game/game.vue` 未改动 |
+| 阶段 2 的 APK 云打包 | **NOT TESTED** | 阶段 1 已验证云打包链路与本地产物入包；本阶段产物已通过 HBuilderX `appResource` 导出确认可入包，APK 在阶段 7 统一打包验证 |
+| 中低端 Android 机性能 | **NOT TESTED** | 仅阶段 1 在 Adreno 840 高端机有 120 FPS 数据；本阶段 47 draw calls / 1.04 万三角形预计不高，但**不宣称任何机型帧率** |
+| 断网启动 / 返回键 / 长时间稳定性 | **NOT TESTED** | 阶段 1 遗留项，随阶段 2 真机回归一并确认 |
+
+## S2-8. 已知问题与阶段 2 边界
+
+1. 赛车为**程序化占位模型**（非最终美术资产，阶段 6 替换）；碰撞为边界钳制 + 减速，不是刚体物理；无倒车档（刹车到 0 即停）。
+2. 赛道为直线高架原型，无弯道 / 坡道 / 跳台（地面高度查询接口 `supportHeightAt` 已预留，阶段 4 玩法接入）。
+3. 冲过终点仅记录 `finished=true` 并提示，无结算界面（阶段 3）。
+4. 无音效（阶段 3）。
+5. 顶部状态栏 / 手势条仍可见（沉浸式全屏留阶段 7）；暂停为简易遮罩（阶段 3 换正式暂停菜单）。
+6. `index.html?spawn=final` 为自动化测试调试入口（影响极小，已在 README 说明）。
+7. 触屏按钮只保证 1280×720 及常见横屏比例（媒体查询在窄屏缩小按钮）；极端分辨率待真机确认。
+
+## S2-9. 回滚方法
+
+- 阶段 2 代码与产物在 `ER-002` 提交中；文档在 `ER-003`。
+- 回到阶段 1：`git revert <ER-002 哈希> <ER-003 哈希>`，或 `git reset --hard <ER-001b 哈希>`（仅本地仓库，之后重新 `npm run build` 即可恢复阶段 1 产物）。
+- 仅回滚构建产物：`git checkout <ER-001b 哈希> -- hybrid/html/game` 或重新构建后覆盖。
+
+## S2-10. Git commit
+
+- `ER-002: basic racing prototype (car, track, physics, cameras, touch input)`
+- `ER-003: stage 2 test report, docs and android test guide`
+
+## S2-11. 下一阶段任务（阶段 3：游戏基础系统）
+
+1. 主菜单 / 关卡入口（uni-app 页面 + 引擎消息接口，按 TECH_ARCHITECTURE 第 5 节方案，不引 CDN）。
+2. 正式暂停菜单（继续 / 重新开始 / 返回主页）、结算界面（用时 / 检查点 / 铜银金评级雏形）。
+3. 关卡流程：倒计时开始 → 检查点计时 → 冲线判定 → 结算；失败条件（跌落次数上限 / 超时）。
+4. Web Audio 程序化合成基础音效：引擎声（随转速 / 速度变调）、碰撞、检查点、冲线（原创合成，无版权风险）。
+5. 设置页雏形（画质档位 / 音效开关 / 控制选项），进度保存（uni.setStorageSync）。

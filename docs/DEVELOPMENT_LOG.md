@@ -52,3 +52,12 @@
 - 实测：WebGL 2 可用、Adreno (TM) 840、Three.js r188、120/119 FPS、4 draw calls、1636×710、像素比 2.00、环境 file:// · Android WebView · dpr 3.25；资源「贴图(内联) ✓ 贴图(相对路径) ✓ JSON(fetch) ✗」。
 - 新结论：Android WebView file:// 下相对路径贴图可用，但 fetch 仍被拦截 → 阶段 2 起运行期资源一律内联或 Canvas 程序化生成，不依赖任何文件请求。
 - 未验证（保留 NOT TESTED）：断网启动、返回键、切后台恢复、长时间稳定性、APK 实际安装启动、中低端机性能；沉浸式全屏留阶段 7。
+
+## 2026-12-26 20:20 阶段 2 基础赛车原型完成（ER-002 / ER-003）
+- 新增引擎模块：core/ProceduralTextures、input/InputManager、vehicle/{VehiclePhysics,CarModel}、track/Track、camera/CameraSystem、ui/TouchControls、gameplay/RacingScene；重写 GameApp / Hud / main / index.html；删除阶段 1 验证场景、资源检测与测试贴图。
+- 全部贴图改为运行时 Canvas 程序化生成（零外部图片 / JSON）；金属材质通过 PMREM 程序化环境图获得环境反射。
+- 玩法原型：高架直道 4 车道（约 940m），4 检查点（-200/-400/-600/-780）、终点线 -860、桥面尽头 -900 后坠落；极速 202 km/h；护栏碰撞钳制 + 撞击减速；跌落重置最近检查点；追尾 / 驾驶舱双视角（C 键或触屏切换，不重置车辆）；触屏 转向 / 油门 / 刹车 / 视角 / 重置 / 暂停 + 速度表 + 进度条 + 可展开诊断。
+- 自动化验证（Chrome 159 headless + CDP 真实键盘 / 触摸事件）：32/32 PASS（docs/evidence/stage2-results.json）；桌面 47 draw calls、10,366 三角形、51 FPS（headless）；file:// 加载 PASS。
+- 过程中修掉：spawn=final 检查点下标 off-by-one、暂停时诊断未同步、恢复后 rAF 未重启、驾驶舱看到头灯 / 前轮穿帮、远岛过大过亮、低速转向过灵、无环境反射金属发黑。
+- HBuilderX appResource 导出成功：unpackage 资源包内 hybrid 仅 index.html + assets/game.js（623,614 字节）。
+- NOT TESTED：Android 真机阶段 2 回归（触屏手感 / 驾驶舱 / FPS）、H5 外壳回归、阶段 2 APK 云打包、中低端机性能。用户在真机按 docs/ANDROID_TEST_GUIDE_STAGE2.md 回传后再进阶段 3。

@@ -1,6 +1,6 @@
 # 第三方组件与许可证清单（THIRD_PARTY_NOTICES）
 
-- 维护时间：2026-12-26（阶段 1）
+- 维护时间：2026-12-26（阶段 2；阶段 2 未新增任何第三方依赖）
 - 维护规则：**每次新增 npm 依赖、原生插件、SDK 或第三方素材，必须同步更新本文件与 `ASSET_LICENSES.md`**。正式发布 APK 前须完整复核。
 - 范围：本文件只记录「第三方」；本项目自研代码与自研素材见 `ASSET_LICENSES.md`。
 
@@ -8,7 +8,7 @@
 
 | 名称 | 版本（锁定） | 用途 | 来源 | 许可证 | 允许商用 | 需署名 | 允许修改 | 其他限制 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| three | 0.188.0 | Three.js 3D 渲染库（**会被打包进 APK 产物**） | https://threejs.org / https://github.com/mrdoob/three.js | MIT（© 2010-2026 three.js authors） | 是 | 是（MIT 要求保留版权与许可声明） | 是 | 产物内须保留版权与许可声明（见第 4 节） |
+| three | 0.188.0 | Three.js 3D 渲染库（**会被打包进 APK 产物**）；阶段 2 另使用包内 `examples/jsm/utils/BufferGeometryUtils.js`（`mergeGeometries`），与核心库同属 MIT 许可 | https://threejs.org / https://github.com/mrdoob/three.js | MIT（© 2010-2026 three.js authors） | 是 | 是（MIT 要求保留版权与许可声明） | 是 | 产物内须保留版权与许可声明（见第 4 节） |
 | vite | 8.4.6 | 构建工具（仅开发机使用，不进入产物） | https://vite.dev | MIT | 是 | 是 | 是 | 无 |
 | typescript | 5.9.3 | 类型检查（仅开发机使用，不进入产物） | https://www.typescriptlang.org | Apache-2.0 | 是 | 是（含 NOTICE 要求） | 是 | 无 |
 | @types/three | 0.188.0 | three 的 TypeScript 类型声明（仅开发机使用，不进入产物） | https://github.com/DefinitelyTyped/DefinitelyTyped | MIT | 是 | 是 | 是 | 无 |
@@ -17,7 +17,7 @@
 
 ## 2. 传递依赖（由上述包自动安装，均为构建期/类型期使用，不进入 APK 产物）
 
-已核实运行时产物 `hybrid/html/game/assets/game.js` 中只包含 three 核心代码（Rapier、meshoptimizer、tween.js 等均未被打入，grep 结果为 0）。
+已核实运行时产物 `hybrid/html/game/assets/game.js` 中只包含 three 核心代码及包内工具 `BufferGeometryUtils`（Rapier、meshoptimizer、tween.js、GLTFLoader 等均未被打入，grep 结果为 0）。阶段 2 未修改 `package.json` 依赖。
 
 | 名称 | 许可证 | 用途 | 备注 |
 | --- | --- | --- | --- |
@@ -50,10 +50,12 @@ Copyright © 2010-2026 three.js authors
 Licensed under the MIT License — https://github.com/mrdoob/three.js/blob/dev/LICENSE
 ```
 
-## 5. 明确未引入的依赖（截至阶段 1）
+## 5. 明确未引入的依赖（截至阶段 2）
 
 - 未引入任何广告 SDK（符合「第一版不接入广告」）
 - 未引入网络请求库 / 后端 SDK / 数据分析 SDK
 - 未引入物理引擎（阶段 1 未使用；后续如引入 Rapier 等须先复核）
 - 未使用任何 CDN 资源
 - 未使用任何商业游戏素材或来源不明素材
+- 阶段 2 未新增任何 npm 依赖（仅使用已锁定的 three / vite / typescript / @types/three）
+- 未引入字体文件、图标库、图片素材、音乐 / 音效文件（阶段 2 全部贴图为运行时 Canvas 绘制）
