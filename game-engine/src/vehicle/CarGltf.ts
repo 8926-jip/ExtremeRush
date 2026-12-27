@@ -40,8 +40,8 @@ interface CarTemplate {
   bodyHiddenMat: THREE.MeshBasicMaterial
   /** 外观部件容器（Interior* 为内饰，其余为外观） */
   parts: THREE.Group
-  paint1: THREE.MeshStandardMaterial
-  paint2: THREE.MeshStandardMaterial
+  paint1: THREE.MeshPhysicalMaterial
+  paint2: THREE.MeshPhysicalMaterial
   interiorAccent: THREE.MeshStandardMaterial
   brake: THREE.MeshStandardMaterial | null
   glass: THREE.MeshPhysicalMaterial
@@ -138,10 +138,10 @@ async function buildTemplate(): Promise<CarTemplate> {
   })
   glass.name = 'ER Glass'
 
-  let paint1: THREE.MeshStandardMaterial | null = null
-  let paint2: THREE.MeshStandardMaterial | null = null
-  let interiorAccent: THREE.MeshStandardMaterial | null = null
-  let brake: THREE.MeshStandardMaterial | null = null
+  let paint1Src: THREE.MeshStandardMaterial | null = null
+  let paint2Src: THREE.MeshStandardMaterial | null = null
+  let interiorAccentSrc: THREE.MeshStandardMaterial | null = null
+  let brakeSrc: THREE.MeshStandardMaterial | null = null
   const glassMats = new Set<THREE.Material>()
   const seenNames: string[] = []
   // 车牌：换成本项目原创车牌贴图（原贴图是 Khronos 商标 Logo，不在 CC-BY 授权范围，不得随游戏分发显示）
@@ -160,10 +160,10 @@ async function buildTemplate(): Promise<CarTemplate> {
       return
     }
     // 注意：glTF 基础材质为 MeshStandardMaterial；只有带 clearcoat / iridescence 等扩展的才是 MeshPhysicalMaterial
-    if (name.startsWith('Paint 1') && mat instanceof THREE.MeshStandardMaterial && !paint1) paint1 = mat
-    else if (name.startsWith('Paint 2') && mat instanceof THREE.MeshStandardMaterial && !paint2) paint2 = mat
-    else if (name.startsWith('Interior 3') && mat instanceof THREE.MeshStandardMaterial && !interiorAccent) interiorAccent = mat
-    if (name === 'Brakelight' && mat instanceof THREE.MeshStandardMaterial) brake = mat
+    if (name.startsWith('Paint 1') && mat instanceof THREE.MeshStandardMaterial && !paint1Src) paint1Src = mat
+    else if (name.startsWith('Paint 2') && mat instanceof THREE.MeshStandardMaterial && !paint2Src) paint2Src = mat
+    else if (name.startsWith('Interior 3') && mat instanceof THREE.MeshStandardMaterial && !interiorAccentSrc) interiorAccentSrc = mat
+    if (name === 'Brakelight' && mat instanceof THREE.MeshStandardMaterial) brakeSrc = mat
     if (name === 'License' && mat instanceof THREE.MeshStandardMaterial && !plateMat) plateMat = mat
   })
   glassMats.forEach((m) => m.dispose())
@@ -176,21 +176,75 @@ async function buildTemplate(): Promise<CarTemplate> {
     pm.metalness = 0.1
     pm.needsUpdate = true
   }
-  if (!paint1 || !paint2 || !interiorAccent) {
+  if (!paint1Src || !paint2Src || !interiorAccentSrc) {
     throw new Error('CarConcept 车漆 / 内饰材质缺失（已见材质：' + seenNames.join(', ') + '）')
   }
 
-  // 车漆：金属漆 + 清漆反射；轻微抬升环境反射以匹配影棚高光
-  const tunePaint = <T extends THREE.MeshStandardMaterial>(m: T, env: number): T => {
-    const c = m.clone() as T
-    c.envMapIntensity = env
-    c.side = THREE.DoubleSide
-    c.needsUpdate = true
-    return c
+  // 车漆升级：金属底漆 + 电介质清漆层（真实车漆的双层结构）。
+  // 底漆负责金属片的各向反射，清漆层（IOR 1.5，clearcoatRoughness 极低）负责那层"镜面高光"。
+  // 只靠 MeshStandardMaterial 时车漆看着像塑料，就是缺这一层。
+  const toClearcoat = (src: THREE.MeshStandardMaterial, env: number, coat: number): THREE.MeshPhysicalMaterial => {
+    const p = new THREE.MeshPhysicalMaterial({
+      name: src.name,
+      color: src.color.clone(),
+      map: src.map,
+      normalMap: src.normalMap,
+      normalScale: src.normalScale.clone(),
+      roughnessMap: src.roughnessMap,
+      metalnessMap: src.metalnessMap,
+      roughness: src.roughness,
+      metalness: src.metalness,
+      aoMap: src.aoMap,
+      aoMapIntensity: src.aoMapIntensity,
+      emissive: src.emissive.clone(),
+      emissiveMap: src.emissiveMap,
+      emissiveIntensity: src.emissiveIntensity,
+      transparent: src.transparent,
+      opacity: src.opacity,
+      alphaTest: src.alphaTest,
+      clearcoat: coat,
+      clearcoatRoughness: 0.035,
+      envMapIntensity: env,
+      side: THREE.DoubleSide
+    })
+    p.userData = { ...src.userData }
+    return p
   }
-  paint1 = tunePaint(paint1, 1.35)
-  paint2 = tunePaint(paint2, 1.1)
-  interiorAccent = tunePaint(interiorAccent, 0.9)
+  // TS 控制流不跟踪闭包内的赋值，traverse 回调里的赋值收窄不到这里，用断言接住
+  const srcPaint1 = paint1Src as THREE.MeshStandardMaterial
+  const srcPaint2 = paint2Src as THREE.MeshStandardMaterial
+  const srcAccent = interiorAccentSrc as THREE.MeshStandardMaterial
+  const paint1 = toClearcoat(srcPaint1, 1.25, 1.0)
+  const paint2 = toClearcoat(srcPaint2, 1.05, 0.85)
+  const interiorAccent = srcAccent.clone()
+  interiorAccent.envMapIntensity = 0.9
+  interiorAccent.side = THREE.DoubleSide
+  interiorAccent.needsUpdate = true
+  const brake = brakeSrc
+
+  // 关键：升级后的材质必须真正换到模板网格上。
+  // 实例化时 GltfCarModel 用 tpl.paint1 做 Map 键去替换克隆体的材质，若模板网格仍挂着原始材质，
+  // 键匹配不上 → 换色静默失效（车辆颜色会一直停在模型原始色）。
+  {
+    const swap = new Map<THREE.Material, THREE.Material>([
+      [srcPaint1, paint1],
+      [srcPaint2, paint2],
+      [srcAccent, interiorAccent]
+    ])
+    model.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh) return
+      const mat = m.material as THREE.Material | THREE.Material[]
+      if (Array.isArray(mat)) m.material = mat.map((x) => swap.get(x) || x)
+      else {
+        const next = swap.get(mat)
+        if (next) m.material = next
+      }
+    })
+    srcPaint1.dispose()
+    srcPaint2.dispose()
+    srcAccent.dispose()
+  }
 
   // ---------- 2. 阴影标记（外观投影；内饰 / 玻璃 / 灯组不投影，控制阴影通道开销） ----------
   model.traverse((o) => {
