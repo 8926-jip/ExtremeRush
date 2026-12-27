@@ -12,6 +12,7 @@
 // 游戏页：把设置 / 关卡 / 车辆与升级拼进 web-view 的 query；
 // 接收引擎消息（exit 返回主菜单、result 回传成绩：最佳成绩、通关评级、金币入账）
 import { loadProgress, saveProgress, applyResult } from '../../common/progress.js'
+import { adSupported, hasRealAdpid, preloadInterstitial, showInterstitialAd } from '../../common/ad.js'
 const SETTINGS_KEY = 'er_settings'
 const BEST_KEY_PREFIX = 'er_best_'
 const LEVEL_MAP = {
@@ -87,6 +88,9 @@ export default {
       '&upg=' + upg.join(',')
     this.gameUrl = '/hybrid/html/game/index.html' + query
 
+    // 结算插屏预载：比赛要跑几十秒，进页时先加载好，结算时才不用等
+    if (adSupported() && hasRealAdpid('interstitial')) preloadInterstitial()
+
     // #ifdef H5
     // uni-app H5 端的 web-view（iframe）不支持 @message（官方文档：H5 仅支持 load 事件），
     // 引擎在 H5 里改用 window.parent.postMessage 发送 { er: true, kind, ... }，
@@ -144,6 +148,16 @@ export default {
           } catch (err) {
             console.warn('[game] 进度结算失败', err)
           }
+        }
+        // 结算插屏：原生广告窗口层级高于 web-view，会盖在引擎的结算界面上。
+        // 延迟 1.2 秒让玩家先看到成绩；加载失败一律静默（showInterstitialAd 内部已吞掉错误），
+        // 不阻塞结算与返回主菜单。
+        if (adSupported() && hasRealAdpid('interstitial')) {
+          setTimeout(() => {
+            showInterstitialAd().then((shown) => {
+              if (shown) console.log('[game] 结算插屏已展示')
+            })
+          }, 1200)
         }
       }
     }

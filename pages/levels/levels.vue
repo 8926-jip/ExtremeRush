@@ -12,13 +12,19 @@
         <text class="lv-title">赛事选择</text>
         <text class="lv-sub">SELECT EVENT · 闯关解锁</text>
       </view>
-      <view class="lv-wallet">
-        <view class="coin" />
-        <text class="wallet-num">{{ progress.coins }}</text>
+      <view class="lv-top-right">
+        <view v-if="adOn" class="lv-reward" id="btn-watch-ad" hover-class="tap" @click="watchAd">
+          <text class="rw-main">看广告 +{{ rewardCoins }}</text>
+          <text class="rw-sub">今日剩 {{ rewardLeft }} 次</text>
+        </view>
+        <view class="lv-wallet">
+          <view class="coin" />
+          <text class="wallet-num">{{ progress.coins }}</text>
+        </view>
       </view>
     </view>
 
-    <view class="lv-main">
+    <view class="lv-main" :class="{ 'with-ad': adOn && bannerAdpid }">
       <!-- 左侧：当前选中赛事的信息 -->
       <view class="lv-hero">
         <view class="hero-badges">
@@ -85,6 +91,11 @@
         </view>
       </view>
     </view>
+
+    <!-- 底部 Banner（仅 App 端有广告模块时渲染；H5 / 小程序端 adOn 为 false 不显示） -->
+    <view v-if="adOn && bannerAdpid" class="lv-ad">
+      <ad style="width: 100%" :adpid="bannerAdpid" @error="onBannerError"></ad>
+    </view>
   </view>
 </template>
 
@@ -93,7 +104,16 @@
 // - 背景与卡片使用 static/previews/*.jpg（由真实引擎在 5 关现场渲染的截图，见 docs/ER008_VISUAL_REDESIGN.md）
 // - 左侧展示所选赛事的玩法 / 难度 / 时限 / 跌落上限 / 金币 / 评级线 / 最佳成绩 / 解锁状态
 // - 右侧 5 条赛道缩略图列表可直接点选；未解锁赛事可查看详情但「开始比赛」按钮锁定并提示
-import { loadProgress, levelUnlocked } from '../../common/progress.js'
+import { loadProgress, saveProgress, levelUnlocked } from '../../common/progress.js'
+import {
+  adSupported,
+  hasRealAdpid,
+  adpidOf,
+  preloadRewarded,
+  showRewardedAd,
+  rewardLeft,
+  REWARD_COINS
+} from '../../common/ad.js'
 
 const BEST_KEY_PREFIX = 'er_best_'
 
@@ -185,7 +205,13 @@ export default {
     return {
       progress: { coins: 0, cleared: {} },
       selectedId: 'coast-straight',
-      levels: []
+      levels: [],
+      // 广告入口：仅 App 端 + 已填正式 adpid 才渲染（未填时整块不出现，避免点了弹报错窗）
+      adOn: adSupported() && hasRealAdpid('rewarded'),
+      bannerAdpid: hasRealAdpid('banner') ? adpidOf('banner') : '',
+      rewardCoins: REWARD_COINS,
+      rewardLeft: 0,
+      adBusy: false
     }
   },
   computed: {
@@ -198,8 +224,38 @@ export default {
   },
   onShow() {
     this.refresh()
+    if (this.adOn) {
+      this.rewardLeft = rewardLeft()
+      preloadRewarded()
+    }
   },
   methods: {
+    /** 看激励视频领金币：只有完整播完（isEnded）才发奖，中途退出不发 */
+    async watchAd() {
+      if (this.adBusy) return
+      this.adBusy = true
+      try {
+        const ended = await showRewardedAd()
+        if (ended) {
+          const p = loadProgress()
+          p.coins = (Number(p.coins) || 0) + REWARD_COINS
+          saveProgress(p)
+          this.progress = p
+          uni.showToast({ title: '金币 +' + REWARD_COINS, icon: 'none' })
+        } else {
+          uni.showToast({ title: '未看完广告，未发放奖励', icon: 'none' })
+        }
+      } catch (err) {
+        console.warn('[levels] 激励视频不可用', err)
+        uni.showToast({ title: (err && err.message) || '广告加载失败', icon: 'none' })
+      } finally {
+        this.adBusy = false
+        this.rewardLeft = rewardLeft()
+      }
+    },
+    onBannerError(err) {
+      console.warn('[levels] Banner 加载失败', err && err.detail && err.detail.errCode)
+    },
     refresh() {
       let p = { coins: 0, cleared: {} }
       try {
@@ -318,6 +374,33 @@ export default {
 .lv-heading { display: flex; align-items: baseline; gap: 10px; }
 .lv-title { font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: 3px; color: #fff; }
 .lv-sub { font-size: 10px; letter-spacing: 2px; color: #7e8ea9; }
+.lv-top-right { display: flex; align-items: center; gap: 10px; }
+.lv-reward {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  background: linear-gradient(160deg, rgba(255, 138, 60, 0.92), rgba(255, 90, 31, 0.92));
+  border: 1px solid rgba(255, 220, 180, 0.55);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.lv-reward .rw-main { font-size: 12px; font-weight: 900; font-style: italic; color: #fff; letter-spacing: 0.5px; line-height: 1.15; }
+.lv-reward .rw-sub { font-size: 9px; color: rgba(255, 255, 255, 0.86); line-height: 1.1; }
+.lv-main.with-ad { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+
+/* 底部 Banner：App 端 <ad> 是原生组件，层级高于页面内容，必须给主区留出高度 */
+.lv-ad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 54px;
+  z-index: 4;
+  background: rgba(5, 7, 11, 0.92);
+  border-top: 1px solid rgba(150, 200, 255, 0.18);
+}
 .lv-wallet {
   display: flex;
   align-items: center;
