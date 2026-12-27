@@ -1,0 +1,278 @@
+{
+  "review": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "logs": [],
+    "data": {
+      "paint": "orange",
+      "view": "frontleft",
+      "stats": {
+        "fps": 60,
+        "drawCalls": 326,
+        "triangles": 623482,
+        "carId": "review-orange",
+        "yaw": 0,
+        "viewMode": "studio"
+      },
+      "detail": {
+        "carTriangles": 213347,
+        "carMeshes": 109,
+        "carMaterials": 23
+      },
+      "model": {
+        "source": "Khronos glTF-Sample-Assets CarConcept (CC-BY 4.0)",
+        "triangles": 213347,
+        "meshes": 109,
+        "materials": 23,
+        "length": 4.55,
+        "width": 2.84,
+        "height": 1.37,
+        "wheelRadius": 0.558,
+        "wheelPivots": 4
+      },
+      "accent": 15985366,
+      "color": 16734751
+    }
+  },
+  "menu": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "logs": [],
+    "data": {
+      "mode": "menu",
+      "previewId": "starter",
+      "equipped": "starter",
+      "coins": 0,
+      "cars": [
+        "starter"
+      ],
+      "upg": {
+        "starter": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "stats": {
+        "fps": 46,
+        "drawCalls": 327,
+        "triangles": 623494,
+        "carId": "starter",
+        "yaw": -0.508,
+        "viewMode": "menu"
+      }
+    }
+  },
+  "garage": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "logs": [],
+    "data": {
+      "mode": "garage",
+      "previewId": "starter",
+      "equipped": "starter",
+      "coins": 0,
+      "cars": [
+        "starter"
+      ],
+      "upg": {
+        "starter": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "stats": {
+        "fps": 52,
+        "drawCalls": 327,
+        "triangles": 623494,
+        "carId": "starter",
+        "yaw": -0.508,
+        "viewMode": "garage"
+      }
+    }
+  },
+  "race": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "logs": [],
+    "data": {
+      "display": {
+        "fps": 51,
+        "worstFrameMs": 17,
+        "drawCalls": 289,
+        "triangles": 600003,
+        "canvasWidth": 1366,
+        "canvasHeight": 720,
+        "pixelRatio": 1,
+        "elapsedSeconds": 1.4,
+        "shadows": true
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -40,
+          "heading": 0,
+          "speedKmh": 0,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 40,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 0,
+        "finished": false,
+        "falls": 0,
+        "resets": 0,
+        "phase": "countdown",
+        "countdown": 2,
+        "raceTime": 0,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 0,
+        "coinTotal": 12,
+        "simTime": 1.45,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 0,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    }
+  },
+  "missing": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "logs": [
+      "Failed to load resource: net::ERR_FAILED",
+      "[engine] CarConcept 模型加载失败，将回退程序化模型 Error: 缺少赛车模型数据（assets/carconcept-data.js 未加载）\n    at f8 (file:///D:/ExtremeRush/hybrid/html/game/assets/game.js:4434:100160)\n    at p8 (file:///D:/ExtremeRush/hybr",
+      "[car] CarConcept 模板未就绪，回退程序化模型"
+    ],
+    "data": {
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 148,
+        "triangles": 230394,
+        "canvasWidth": 1366,
+        "canvasHeight": 720,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.1,
+        "shadows": true
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -40,
+          "heading": 0,
+          "speedKmh": 0,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 40,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 0,
+        "finished": false,
+        "falls": 0,
+        "resets": 0,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 1.08,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 0,
+        "coinTotal": 12,
+        "simTime": 4.1,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 0,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    }
+  }
+}
