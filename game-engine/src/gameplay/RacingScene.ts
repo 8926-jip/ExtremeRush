@@ -220,7 +220,7 @@ export class RacingScene {
   private readonly camSystem: CameraSystem
   private readonly fx: SceneFx
   private readonly skyTexture: THREE.Texture
-  private readonly envRT: THREE.WebGLRenderTarget
+  private envRT: THREE.WebGLRenderTarget
   private readonly sun: THREE.DirectionalLight
 
   private phase: RacePhase = 'countdown'
@@ -320,6 +320,13 @@ export class RacingScene {
     scene.add(this.track.group)
     // ER-008：海景示范赛道覆盖场景大气（天空穹顶取代纯背景贴图 + 暖色海雾）
     this.track.applySceneAtmosphere(scene)
+    // ER-008f：海岸关用场景真实天空烘焙环境反射（清漆里映出的就是这片晚霞），其余关卡沿用通用环境贴图
+    const bakedEnv = this.track.createSceneEnvironment(renderer)
+    if (bakedEnv) {
+      this.envRT.dispose()
+      this.envRT = bakedEnv
+      scene.environment = bakedEnv.texture
+    }
 
     // ---------- 赛车与物理 ----------
     this.car = createCarModel(options.carColor ?? 0xff5a1f)

@@ -8,6 +8,7 @@ import { InputManager } from '../input/InputManager'
 import { Hud } from '../ui/Hud'
 import { TouchControls } from '../ui/TouchControls'
 import { FpsMeter } from './Diagnostics'
+import { PostPipeline, type PostQuality } from '../fx/PostPipeline'
 import type { HostBridge } from './PlatformBridge'
 import { formatTime, QUALITY_PROFILES, type GameSettings } from './Settings'
 import type { VehicleQuery } from '../vehicle/Vehicles'
@@ -39,6 +40,12 @@ export class GameApp {
   private racing: RacingScene | null = null
   private input: InputManager | null = null
   private touch: TouchControls | null = null
+  private post: PostPipeline | null = null
+  /** ?post=high|low|off 显式指定档位时锁定，不再自适应降级（自动化截图 / 排查用） */
+  private postLocked = false
+  /** 自适应降级：连续慢帧计数与已降档级（0 未降 / 1 关 Bloom+MSAA / 2 完全关闭后期） */
+  private slowFrames = 0
+  private degradeLevel = 0
 
   private readonly fps = new FpsMeter()
   private readonly container: HTMLElement
@@ -100,6 +107,30 @@ export class GameApp {
       onFinish: (result) => this.handleFinish(result)
     })
     this.touch = new TouchControls(this.input)
+
+    // ---------- ER-008f：后期处理链（HDR → Bloom → ACES → 暗角 / 色差 / 颗粒 / 径向速度模糊） ----------
+    const postParam = new URLSearchParams(location.search).get('post')
+    this.postLocked = postParam === 'high' || postParam === 'low' || postParam === 'off'
+    const postQuality: PostQuality = this.postLocked
+      ? (postParam as PostQuality)
+      : this.deps.settings.quality === 'high'
+        ? 'high'
+        : this.deps.settings.quality === 'medium'
+          ? 'low'
+          : 'off'
+    this.post = new PostPipeline(this.renderer, this.scene, this.racing.camera, {
+      bloomStrength: 0.38,
+      bloomRadius: 0.6,
+      bloomThreshold: 0.9,
+      maxLuma: 2.0,
+      vignette: 0.26,
+      chromatic: 0.0012,
+      grain: 0.018,
+      msaaSamples: 4,
+      quality: postQuality
+    })
+    // 后期链一帧会渲染多次（场景 + 若干全屏 Pass），自动重置会把 draw call 统计成最后一个 Pass 的 1 次
+    this.renderer.info.autoReset = false
 
     // 暂停由应用层统一管理：冻结物理更新、清空持续输入、显示暂停遮罩
     this.unsubscribePause = this.input.onEdge('pause', () => this.togglePause())
@@ -247,6 +278,8 @@ export class GameApp {
 
     this.racing?.dispose()
     this.racing = null
+    this.post?.dispose()
+    this.post = null
 
     this.deps.sfx.dispose()
 
@@ -271,15 +304,14 @@ export class GameApp {
     if (this.contextLost) return
     if (this.paused) {
       // 暂停期间只渲染不动物理，保留最后一帧画面
-      if (this.scene && this.racing && this.renderer) {
-        this.renderer.render(this.scene, this.racing.camera)
-      }
+      this.renderFrame(0)
       return
     }
 
     // 限制单帧步长，避免切后台恢复后出现大跨度跳变
     const delta = Math.min(Math.max(rawDelta, 0), 0.1)
     this.elapsed += delta
+    this.adaptQuality(delta)
 
     const racing = this.racing as RacingScene
     this.fps.update(delta)
@@ -291,7 +323,7 @@ export class GameApp {
       const ratio = racing.getSpeedKmh() / Math.max(1, racing.getMaxSpeedKmh())
       this.deps.sfx.setEngine(ratio, hold.throttle, true)
     }
-    this.renderer!.render(this.scene as THREE.Scene, racing.camera)
+    this.renderFrame(delta)
 
     // 速度表逐帧刷新（内部只在整数变化时写 DOM）；同时驱动速度氛围（暗角 / 漂移染色）
     this.hud.updateSpeed(racing.getSpeedKmh(), racing.getMaxSpeedKmh(), racing.getSpeedRatio(), racing.isDrifting())
@@ -308,6 +340,40 @@ export class GameApp {
       this.hudTimer = 0
       this.updateHud()
     }
+  }
+
+  /**
+   * 渲染一帧：走后期链，或在最低档直接渲染（省掉全部全屏 Pass）。
+   * 径向速度模糊按速度比开方增长——低速没有、极速时边缘明显拖影而画面中心保持清晰。
+   */
+  private renderFrame(dt: number): void {
+    const renderer = this.renderer
+    const scene = this.scene
+    const racing = this.racing
+    if (!renderer || !scene || !racing) return
+    renderer.info.reset()
+    const post = this.post
+    if (post && post.currentQuality !== 'off') {
+      const ratio = racing.getSpeedRatio()
+      const boost = Math.max(0, (ratio - 0.62) / 0.38)
+      post.setRadialBlur(boost * boost * 0.055)
+      post.render(dt)
+    } else {
+      renderer.render(scene, racing.camera)
+    }
+  }
+
+  /**
+   * 运行时熔断：比赛是常驻高负载画面，中低端机开满后期会持续掉帧。
+   * 连续约 1.5 秒平均帧耗时 > 24ms 降一档；只降不升，避免在阈值附近来回抖动。
+   */
+  private adaptQuality(dt: number): void {
+    if (this.postLocked || this.degradeLevel >= 2 || !this.post) return
+    this.slowFrames = dt > 0.024 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 2)
+    if (this.slowFrames < 90) return
+    this.slowFrames = 0
+    this.degradeLevel++
+    this.post.setQuality(this.degradeLevel === 1 ? 'low' : 'off')
   }
 
   /** 立即把速度、计时与诊断数据刷新到 DOM（暂停 / 恢复 / 结算时调用） */
@@ -467,6 +533,7 @@ export class GameApp {
     const pixelRatio = Math.min(window.devicePixelRatio || 1, QUALITY_PROFILES[this.deps.settings.quality].pixelRatioCap)
     this.renderer.setPixelRatio(pixelRatio)
     this.renderer.setSize(width, height, false)
+    this.post?.setSize(width, height, pixelRatio)
     // 粒子点尺寸按绘制缓冲实际像素高度换算（CSS 尺寸 × 像素比）
     this.racing.resize(width, height, this.renderer.domElement.height)
   }

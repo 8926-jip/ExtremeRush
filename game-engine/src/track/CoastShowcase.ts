@@ -211,13 +211,17 @@ function createGlowTexture(inner = 'rgba(255,255,255,1)', mid = 'rgba(255,214,16
   return canvasTex(canvas)
 }
 
-/** 天空穹顶贴图（等距柱状 1024×512）：晚霞渐变 + 层云 + 地平线暖光 */
+/**
+ * 天空穹顶贴图（等距柱状 2048×1024）：晚霞渐变 + 层云 + 地平线暖光。
+ * 绘制仍按 1024×512 的逻辑坐标写，画布放大 2 倍、上下文 scale(2) —— 云边缘在 1080p 屏上不再发糊。
+ */
 function createSkyDomeTexture(): THREE.CanvasTexture {
   const W = 1024
   const H = 512
-  const c = makeCanvas(W, H)
+  const c = makeCanvas(W * 2, H * 2)
   if (!c) return new THREE.CanvasTexture(document.createElement('canvas'))
   const { canvas, ctx } = c
+  ctx.scale(2, 2)
   const g = ctx.createLinearGradient(0, 0, 0, H)
   g.addColorStop(0.0, '#0a1836')
   g.addColorStop(0.2, '#14325f')
@@ -456,6 +460,146 @@ function createBillboardTexture(kind: 0 | 1 | 2): THREE.CanvasTexture {
   return tex
 }
 
+// ---- 可平铺（周期）噪声：细节贴图必须无缝，否则地形上会出现规则接缝 ----
+function hashP(ix: number, iy: number, seed: number): number {
+  const v = Math.sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453
+  return v - Math.floor(v)
+}
+function pnoise(x: number, y: number, period: number, seed: number): number {
+  const xi = Math.floor(x)
+  const yi = Math.floor(y)
+  const xf = x - xi
+  const yf = y - yi
+  const u = xf * xf * (3 - 2 * xf)
+  const v = yf * yf * (3 - 2 * yf)
+  const x0 = ((xi % period) + period) % period
+  const y0 = ((yi % period) + period) % period
+  const x1 = (x0 + 1) % period
+  const y1 = (y0 + 1) % period
+  const a = hashP(x0, y0, seed)
+  const b = hashP(x1, y0, seed)
+  const c = hashP(x0, y1, seed)
+  const d = hashP(x1, y1, seed)
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+}
+/** 周期 fbm：u,v ∈ [0,1)，返回 0..1 */
+function pfbm(u: number, v: number, basePeriod: number, seed: number, oct: number): number {
+  let amp = 0.5
+  let sum = 0
+  let norm = 0
+  let period = basePeriod
+  for (let i = 0; i < oct; i++) {
+    sum += pnoise(u * period, v * period, period, seed + i * 17) * amp
+    norm += amp
+    period *= 2
+    amp *= 0.5
+  }
+  return sum / norm
+}
+
+/**
+ * 地形细节贴图（可平铺）：
+ * - albedo：近白色的明暗斑驳 + 细颗粒，与顶点色相乘（只改明暗、不改色相），把「塑料感纯色」打散
+ * - normal：由同一张高度场求导的法线贴图，给低角度夕阳一个可读的受光面
+ */
+export function createTerrainDetailTextures(maxAnisotropy: number): {
+  albedo: THREE.CanvasTexture
+  normal: THREE.CanvasTexture
+} {
+  const S = 512
+  const heights = new Float32Array(S * S)
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = x / S
+      const v = y / S
+      const coarse = pfbm(u, v, 4, 3, 4)
+      const fine = pfbm(u, v, 32, 11, 2)
+      heights[y * S + x] = coarse * 0.72 + fine * 0.28
+    }
+  }
+  const a = makeCanvas(S, S)
+  const n = makeCanvas(S, S)
+  if (!a || !n) {
+    const blank = new THREE.CanvasTexture(document.createElement('canvas'))
+    return { albedo: blank, normal: blank }
+  }
+  const aImg = a.ctx.createImageData(S, S)
+  const nImg = n.ctx.createImageData(S, S)
+  const at = (x: number, y: number): number => heights[((y + S) % S) * S + ((x + S) % S)]
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const i = (y * S + x) * 4
+      const h = heights[y * S + x]
+      // 反照率：0.74 ~ 1.0（sRGB 字节），另加细颗粒
+      const grain = (hashP(x, y, 91) - 0.5) * 0.03
+      const lum = Math.max(0, Math.min(1, 0.74 + h * 0.26 + grain))
+      const byte = Math.round(lum * 255)
+      aImg.data[i] = byte
+      aImg.data[i + 1] = byte
+      aImg.data[i + 2] = byte
+      aImg.data[i + 3] = 255
+      // 法线：中心差分（周期边界）
+      const dx = (at(x + 1, y) - at(x - 1, y)) * 3.0
+      const dy = (at(x, y + 1) - at(x, y - 1)) * 3.0
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1)
+      nImg.data[i] = Math.round((-dx * inv * 0.5 + 0.5) * 255)
+      nImg.data[i + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255)
+      nImg.data[i + 2] = Math.round((inv * 0.5 + 0.5) * 255)
+      nImg.data[i + 3] = 255
+    }
+  }
+  a.ctx.putImageData(aImg, 0, 0)
+  n.ctx.putImageData(nImg, 0, 0)
+  const albedo = canvasTex(a.canvas)
+  const normal = canvasTex(n.canvas, false)
+  for (const t of [albedo, normal]) {
+    t.wrapS = THREE.RepeatWrapping
+    t.wrapT = THREE.RepeatWrapping
+    t.anisotropy = Math.min(4, maxAnisotropy)
+  }
+  return { albedo, normal }
+}
+
+/**
+ * 海岸沥青路面粗糙度贴图（与 createShowcaseRoadTexture 同一 UV 布局：u 横向 17.2m，v 纵向 23.5m）。
+ * 轮迹被磨得更光滑 → 低角度夕阳在路面上拉出一条条反光带；这是「路面有光泽」和「路面像哑光塑料」的分界线。
+ */
+export function createShowcaseRoadRoughness(): THREE.CanvasTexture {
+  const S = 512
+  const c = makeCanvas(S, S)
+  if (!c) return new THREE.CanvasTexture(document.createElement('canvas'))
+  const { canvas, ctx } = c
+  const img = ctx.createImageData(S, S)
+  const laneCenters = [0.199, 0.4, 0.6, 0.801]
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = x / S
+      const v = y / S
+      let rough = 0.8 + (pfbm(u, v, 8, 5, 3) - 0.5) * 0.16
+      for (const lc of laneCenters) {
+        for (const off of [-0.036, 0.036]) {
+          const d = Math.abs(u - (lc + off)) / 0.03
+          if (d < 1) rough -= (1 - d * d) * 0.3
+        }
+      }
+      // 修补块 / 油渍：局部更光滑
+      const patch = pfbm(u, v, 3, 23, 2)
+      if (patch > 0.62) rough -= (patch - 0.62) * 0.55
+      const byte = Math.round(Math.max(0.34, Math.min(1, rough)) * 255)
+      const i = (y * S + x) * 4
+      img.data[i] = byte
+      img.data[i + 1] = byte
+      img.data[i + 2] = byte
+      img.data[i + 3] = 255
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  const tex = canvasTex(canvas, false)
+  tex.wrapS = THREE.ClampToEdgeWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  return tex
+}
+
 /** 灯塔 / 航标 */
 function createLampPoolTexture(): THREE.CanvasTexture {
   const c = makeCanvas(128, 128)
@@ -671,10 +815,15 @@ function buildSailboatGeometry(): THREE.BufferGeometry {
 export interface CoastShowcaseHandle {
   update(time: number, camera?: THREE.Camera): void
   applyAtmosphere(scene: THREE.Scene): void
+  /**
+   * 用本场景的真实天空 + 太阳烘焙环境反射（PMREM）。
+   * 通用环境贴图和晚霞天空对不上，车漆里映出来的是「另一片天」；换成真实天空后清漆反射才可信。
+   */
+  createEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget
   dispose(): void
 }
 
-export function buildCoastShowcase(group: THREE.Group, model: TrackModel): CoastShowcaseHandle {
+export function buildCoastShowcase(group: THREE.Group, model: TrackModel, maxAnisotropy = 4): CoastShowcaseHandle {
   const disposables: Array<{ dispose(): void }> = []
   const totalS = model.totalLength
   const zAt = (s: number): number => 40 - s
@@ -802,6 +951,10 @@ export function buildCoastShowcase(group: THREE.Group, model: TrackModel): Coast
   group.add(sea)
   disposables.push(seaGeo, seaMat)
 
+  // ---------------- 地形细节贴图（反照率斑驳 + 法线），地形与远山共用 ----------------
+  const detail = createTerrainDetailTextures(maxAnisotropy)
+  disposables.push(detail.albedo, detail.normal)
+
   // ---------------- 地形：右侧灌木丘陵 ----------------
   const buildTerrain = (
     x0: number,
@@ -815,6 +968,7 @@ export function buildCoastShowcase(group: THREE.Group, model: TrackModel): Coast
     const nz = segZ + 1
     const positions = new Float32Array(nx * nz * 3)
     const colors = new Float32Array(nx * nz * 3)
+    const uvs = new Float32Array(nx * nz * 2)
     const indices: number[] = []
     for (let iz = 0; iz < nz; iz++) {
       const z = zStart + (zEnd - zStart) * (iz / segZ)
@@ -829,6 +983,9 @@ export function buildCoastShowcase(group: THREE.Group, model: TrackModel): Coast
         colors[i * 3] = col[0]
         colors[i * 3 + 1] = col[1]
         colors[i * 3 + 2] = col[2]
+        // 世界坐标平铺：细节贴图不随网格密度变化，近处 9m 一个周期
+        uvs[i * 2] = x / 9
+        uvs[i * 2 + 1] = z / 9
       }
     }
     for (let iz = 0; iz < segZ; iz++) {
@@ -844,9 +1001,18 @@ export function buildCoastShowcase(group: THREE.Group, model: TrackModel): Coast
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
     geo.setIndex(indices)
     geo.computeVertexNormals()
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0.02 })
+    const mat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      map: detail.albedo,
+      normalMap: detail.normal,
+      normalScale: new THREE.Vector2(0.6, 0.6),
+      roughness: 0.93,
+      metalness: 0.0,
+      envMapIntensity: 0.35
+    })
     const mesh = new THREE.Mesh(geo, mat)
     mesh.receiveShadow = true
     group.add(mesh)
@@ -922,6 +1088,7 @@ export function buildCoastShowcase(group: THREE.Group, model: TrackModel): Coast
     const nz = segZ + 1
     const positions = new Float32Array(nx * nz * 3)
     const colors = new Float32Array(nx * nz * 3)
+    const uvs = new Float32Array(nx * nz * 2)
     const indices: number[] = []
     for (let iz = 0; iz < nz; iz++) {
       const v = iz / segZ
@@ -929,6 +1096,8 @@ export function buildCoastShowcase(group: THREE.Group, model: TrackModel): Coast
       for (let ix = 0; ix < nx; ix++) {
         const u = ix / segX
         const x = cx + (u - 0.5) * w
+        uvs[(iz * nx + ix) * 2] = x / 55
+        uvs[(iz * nx + ix) * 2 + 1] = z / 55
         const env = Math.pow(Math.sin(Math.PI * clamp(u, 0, 1)), 0.55) * Math.pow(Math.sin(Math.PI * clamp(v, 0, 1)), 0.5)
         const ridged = 1 - Math.abs(fbm(x * 0.0045 + seed, z * 0.0045 + seed * 2, 4) * 2 - 1)
         const peaks = ridged * ridged * 0.9 + fbm(x * 0.012 + seed, z * 0.012, 3) * 0.35
@@ -955,9 +1124,18 @@ export function buildCoastShowcase(group: THREE.Group, model: TrackModel): Coast
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
     geo.setIndex(indices)
     geo.computeVertexNormals()
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, flatShading: false })
+    const mat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      map: detail.albedo,
+      normalMap: detail.normal,
+      normalScale: new THREE.Vector2(0.6, 0.6),
+      roughness: 1,
+      metalness: 0,
+      envMapIntensity: 0.25
+    })
     const mesh = new THREE.Mesh(geo, mat)
     mesh.frustumCulled = false
     group.add(mesh)
@@ -1456,6 +1634,32 @@ export function buildCoastShowcase(group: THREE.Group, model: TrackModel): Coast
         sunSprite.position.copy(camera.position).addScaledVector(sunDir, 900)
         sunCore.position.copy(camera.position).addScaledVector(sunDir, 895)
       }
+    },
+    createEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+      const envScene = new THREE.Scene()
+      const dome = new THREE.Mesh(skyGeo, skyMat)
+      envScene.add(dome)
+      // 地面半球：路面 / 海面的平均色，避免车漆下半部映出一片橙色天空
+      const groundGeo = new THREE.CircleGeometry(900, 24)
+      groundGeo.rotateX(-Math.PI / 2)
+      const groundMat = new THREE.MeshBasicMaterial({ color: 0x2b2f38 })
+      const ground = new THREE.Mesh(groundGeo, groundMat)
+      ground.position.y = -6
+      envScene.add(ground)
+      // 太阳：HDR 小亮球（PMREM 用半浮点缓冲，>1 的亮度能保留下来），给清漆一个真实的太阳高光
+      const sunGeo = new THREE.SphereGeometry(26, 12, 8)
+      const sunEnvMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6.4, 3.8) })
+      const sunBall = new THREE.Mesh(sunGeo, sunEnvMat)
+      sunBall.position.copy(sunDir).multiplyScalar(880)
+      envScene.add(sunBall)
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      const rt = pmrem.fromScene(envScene, 0, 1, 2000)
+      pmrem.dispose()
+      groundGeo.dispose()
+      groundMat.dispose()
+      sunGeo.dispose()
+      sunEnvMat.dispose()
+      return rt
     },
     applyAtmosphere(scene: THREE.Scene): void {
       scene.background = null

@@ -1083,3 +1083,17 @@ cli.exe publish web --project "D:/ExtremeRush"
 ## R2-5. 回滚
 
 - `git reset --hard e7da1dc`（回到本轮之前 ER-008c），随后 `cd game-engine && npm run build` 并重新 `publish web` / `publish app-android --type appResource`。存档结构未变。
+
+## R3. ER-008g 赛道环境 + 比赛后期（2026-12-27）
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| `tsc --noEmit` / `npm run build` | **PASS** | — |
+| 引擎自动化 `verify-stage4.mjs`（44 项，含低画质 `post=off` 直通路径） | **PASS 44/44** | — |
+| H5 外壳 + 展厅 `verify-h5-er008.mjs`（12 项） | **PASS 12/12** | — |
+| 比赛画面实拍（headless Chrome，桌面） | **PASS**：零控制台错误；260 draw calls / 599k 三角形 / 50 FPS（软件渲染） | `docs/evidence/er008_race/*.png` |
+| 5 张赛事预览图重生成 | **PASS** | `static/previews/*.jpg` |
+| Android 真机（后期链帧率 / 发热 / 内存 / 半浮点支持） | **NOT TESTED** | 本机无 adb 设备 |
+| 其余 4 关场景视觉升级 | **未开始** | 仅吃到后期链，环境仍为原型级 |
+
+说明见 `docs/ER008_RACE_LOOK.md`。

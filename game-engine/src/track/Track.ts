@@ -17,7 +17,12 @@ import {
   createWaterTexture
 } from '../core/ProceduralTextures'
 import { TrackEntities } from './Entities'
-import { buildCoastShowcase, createShowcaseRoadTexture, type CoastShowcaseHandle } from './CoastShowcase'
+import {
+  buildCoastShowcase,
+  createShowcaseRoadRoughness,
+  createShowcaseRoadTexture,
+  type CoastShowcaseHandle
+} from './CoastShowcase'
 import { TrackModel, type TrackSample, type TrackSpec } from './TrackModel'
 
 interface PlatformRuntime {
@@ -58,6 +63,7 @@ export class Track {
   private readonly animatedTextures: Array<{ tex: THREE.Texture; sx: number; sy: number }> = []
   // ER-008：海景示范赛道（仅 coast）的专项高细节场景
   private readonly isCoastShowcase: boolean
+  private roadRoughTex: THREE.CanvasTexture | null = null
   private coastFx: CoastShowcaseHandle | null = null
 
   constructor(spec: TrackSpec, maxAnisotropy: number) {
@@ -87,7 +93,20 @@ export class Track {
     this.animatedTextures.push({ tex: this.waterTex, sx: 0.004, sy: 0.012 })
     this.animatedTextures.push({ tex: this.cloudTex, sx: 0.0022, sy: 0.0016 })
 
-    this.roadMatAsphalt = new THREE.MeshStandardMaterial({ map: this.roadTex, roughness: this.isCoastShowcase ? 0.82 : 0.88, metalness: 0.06, color: 0xffffff })
+    // ER-008f：海岸路面带粗糙度贴图（轮迹更光滑），低角度夕阳才能在沥青上拉出反光带
+    if (this.isCoastShowcase) {
+      this.roadRoughTex = createShowcaseRoadRoughness()
+      this.roadRoughTex.anisotropy = Math.min(4, maxAnisotropy)
+      this.disposables.push(this.roadRoughTex)
+    }
+    this.roadMatAsphalt = new THREE.MeshStandardMaterial({
+      map: this.roadTex,
+      roughnessMap: this.roadRoughTex,
+      roughness: this.isCoastShowcase ? 1.0 : 0.88,
+      metalness: this.isCoastShowcase ? 0.0 : 0.06,
+      color: 0xffffff,
+      envMapIntensity: this.isCoastShowcase ? 0.5 : 1.0
+    })
     this.roadMatCanyon = new THREE.MeshStandardMaterial({ map: this.roadTex, roughness: 0.92, metalness: 0.04, color: 0xd7b396 })
     this.roadMatSky = new THREE.MeshStandardMaterial({ color: 0x1c2b48, roughness: 0.48, metalness: 0.42, emissive: 0x091726, emissiveIntensity: 0.5 })
     this.roadMatBridge = new THREE.MeshStandardMaterial({ map: plankTex, roughness: 0.86, metalness: 0.05, color: 0xffffff })
@@ -121,7 +140,7 @@ export class Track {
     this.entities = new TrackEntities(this.model)
     this.group.add(this.entities.group)
     if (this.isCoastShowcase) {
-      this.coastFx = buildCoastShowcase(this.group, this.model)
+      this.coastFx = buildCoastShowcase(this.group, this.model, maxAnisotropy)
     }
     this.updateDynamic(0)
   }
@@ -165,6 +184,11 @@ export class Track {
   /** ER-008：海景示范赛道的大气覆盖（天空穹顶 + 暖色海雾），其余关卡不做处理 */
   applySceneAtmosphere(scene: THREE.Scene): void {
     if (this.coastFx) this.coastFx.applyAtmosphere(scene)
+  }
+
+  /** ER-008f：用场景真实天空烘焙环境反射（仅海岸示范赛道有；其余关卡返回 null，沿用通用环境贴图） */
+  createSceneEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget | null {
+    return this.coastFx ? this.coastFx.createEnvironment(renderer) : null
   }
 
   dispose(): void {
