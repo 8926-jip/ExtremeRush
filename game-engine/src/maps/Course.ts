@@ -118,6 +118,12 @@ export class RoadBook {
     for(const d of c.devices){
       if(d.s-d.length/2<0||d.s+d.length/2>=this.s||d.period<=0)throw Error('Invalid device '+d.s)
     }
+    // Sparse collectible racing line, clear of gaps and machinery.
+    for(let s=162,i=0;s<c.spec.finishS-80;s+=246,i++){
+      if(c.forks.some(f=>contains(f,s))||c.devices.some(d=>Math.abs(d.s-s)<d.length/2+18)||
+         c.flights.some(j=>Math.abs(j.lip-s)<115))continue
+      c.spec.coins!.push({s,d:[0,2.4,-2.4,0][i%4]})
+    }
     return c
   }
 }

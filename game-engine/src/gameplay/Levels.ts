@@ -1,6 +1,7 @@
 // 关卡配置（阶段 3 起集中管理；阶段 4 扩展为 5 个关卡：基础驾驶 + A/B/C/D 四种玩法）
 // 所有关卡共用同一套车辆数据（DEFAULT_SPEC）、输入、摄像机与流程状态机；
 // 差异全部来自 LevelConfig（目标 / 时限 / 评级 / 失败条件）与 track/levelSpecs.ts 的赛道定义。
+import { courses } from '../maps/Catalog'
 import type { LevelKind } from '../track/TrackModel'
 
 export interface LevelConfig {
@@ -86,7 +87,8 @@ export const LEVELS: LevelConfig[] = [
     rankS: 25,
     rankA: 30,
     rankB: 38
-  }
+  },
+  ...courses.map(c=>c.level)
 ]
 
 /** 按 query 的 level 参数匹配关卡（支持序号 "1" 或 id "coast-straight"），无法匹配时回退第一关 */

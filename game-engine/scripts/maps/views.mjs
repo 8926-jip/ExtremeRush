@@ -1,0 +1,27 @@
+import {arg,folder,session} from './browser.mjs'
+import {strict as assert} from 'node:assert'
+
+const id=process.argv[2]
+const scenarios={
+ 'sky-ring':{grid:32,city:187,flyover:485,islands:2180,fork:2944,highway:3488,ring:4788,apex:5410,
+ rift:7100,tunnel:7510,canyon:8052,bridge:8324,ramp:9770,landing:9898,split:10504,stadium:12974,finish:14380}
+}
+const params=arg('at','')
+const views=params?Object.fromEntries(params.split(',').map(v=>['s'+v,+v])):scenarios[id]
+const dir=folder(id,arg('folder','views'))
+await session(id,dir,async({p,shot,read,warp,test})=>{
+  test.method='Stationed via debug position. Independent of the continuous drive.'
+  test.views={}
+  await p.waitForFunction(()=>window.__ER_DEBUG__.snapshot().racing.phase==='racing')
+  for (const [key,s] of Object.entries(views)){
+    await warp(s)
+    await p.waitForTimeout(490)
+    const {display,track,racing,resources}=await read()
+    assert(Math.abs(racing.vehicle.s-s)<.2,'Unexpected station at '+s)
+    assert(racing.vehicle.grounded,'Unstable support '+s)
+    test.views[key]={s,display,resources,world:track.world,vehicle:racing.vehicle}
+    await shot(key)
+    console.log(key,display.drawCalls,display.triangles,track.world.stream.active)
+  }
+  test.tests.stationaryViews='PASS'
+},arg('quality','high'))

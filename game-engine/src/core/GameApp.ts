@@ -122,7 +122,7 @@ export class GameApp {
 
     // ---------- ER-008f：后期处理链（HDR → Bloom → ACES → 暗角 / 色差 / 颗粒 / 径向速度模糊） ----------
     this.post = new PostPipeline(this.renderer, this.scene, this.racing.camera, {
-      bloomStrength: this.deps.level.kind === 'coast' ? 0.16 : 0.38,
+      bloomStrength: this.racing.getRouteNote() ? .105 : this.deps.level.kind === 'coast' ? 0.16 : 0.38,
       bloomRadius: 0.6,
       bloomThreshold: 0.9,
       maxLuma: 2.0,
@@ -171,6 +171,8 @@ export class GameApp {
       this.deps.sfx.setDrift(false)
       this.deps.sfx.setPaused(true)
       this.hud.setPaused(true, this.describePauseInfo())
+      const atlas=document.getElementById('route-atlas')
+      if(atlas instanceof HTMLCanvasElement)this.racing?.drawRoute(atlas)
     } else {
       this.input?.clearAll()
       this.deps.sfx.setPaused(false)
@@ -411,6 +413,8 @@ export class GameApp {
     if (!this.racing) return
     const snapshot = this.getSnapshot()
     const racing = this.racing.getSnapshot()
+    const note=this.racing.getRouteNote()
+    if(note)this.hud.updateRoute(note)
     this.hud.updateRun({
       fps: snapshot.fps,
       worstFrameMs: snapshot.worstFrameMs,

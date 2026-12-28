@@ -80,6 +80,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-l
 .overlay{z-index:5;background:linear-gradient(90deg,#040914fa,#06111ee6 32%,#07101b59 69%,#04071350);display:flex;align-items:center;padding:var(--t) var(--r) var(--b) max(var(--l),6.5vw)}
 .overlay h1{font:900 min(6vw,10vh)/1.25 var(--font);letter-spacing:.01em;transform:skew(-10deg);margin:0 0 0 .07em}
 .pause-view h1{width:fit-content}
+#route-atlas{position:absolute;right:max(4vw,var(--r));width:min(50vw,104vh);height:auto}
+#route-atlas:not(.hidden) + .pause-view{max-width:37vw}
+#race-ui:has(#navigator:not(.hidden)) #toast{top:calc(var(--t) + max(15vh,60px))}
 .mode{font:italic 800 max(16px,3.25vh)/1 var(--number);letter-spacing:.045em;margin-bottom:3.1vh}
 .pause-view p{font-size:clamp(12px,2.22vh,26px);margin:2.2vh 0 6vh;color:#d5dfed}
 .actions{display:flex;flex-direction:column;gap:max(6px,1.35vh)}
@@ -120,6 +123,12 @@ svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-l
 .ok{color:#b2ffcb}.warn{color:#ffcd89}.fail{color:#ff8973}
 .boot-status{background:#08101b;display:grid;gap:1em;place-content:center;z-index:10;font-size:clamp(14px,2.66vh,28px);padding:5vw;text-align:center;overflow-wrap:anywhere}
 .boot-status.error strong{color:#ff7650}
+#navigator{position:absolute;top:calc(var(--t) + max(5.4vh,20px));left:50%;transform:translateX(-50%);font:700 clamp(11px,2.12vh,22px)/1.4 var(--font);text-align:center;white-space:nowrap;letter-spacing:.05em}
+#district{display:block;color:#edf8ff;text-shadow:0 1px 4px #020d19,0 1px 7px #03091c}
+#pace:not(:empty){display:inline-block;padding:.18em .8em;margin-top:.33em;background:#091727d9;border-left:3px solid #ff732b}
+#result-splits.long{display:grid;grid-template-columns:repeat(4,1fr);max-height:21vh;overflow:auto;touch-action:pan-y;gap:.5vh .6vw}
+#result-splits.long .split-item{font-size:clamp(10px,2.5vh,24px);touch-action:pan-y}
+@media(max-width:700px){#result-splits.long .split-item{font-size:10px}#navigator{font-size:10px}}
 @media(max-height:500px){
   :root{--t:max(2.2vh,env(safe-area-inset-top,0px));--b:max(5vh,calc(env(safe-area-inset-bottom,0px) + 6px))}
   #pad-menu{gap:5px}

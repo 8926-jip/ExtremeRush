@@ -17,6 +17,10 @@ import type { InputManager } from '../input/InputManager'
 import { getTrackSpec } from '../track/levelSpecs'
 import { COAST_LIGHT } from '../track/CoastMaps'
 import { Track } from '../track/Track'
+import { findCourse } from '../maps/Catalog'
+import { World } from '../maps/World'
+import { drawAtlas } from '../maps/Atlas'
+import { crossed, fell, mayFinish, recovery } from '../maps/Rules'
 import type { LevelKind, TrackSpec } from '../track/TrackModel'
 import { createCarModel, type CarModelApi } from '../vehicle/GTAdapter'
 import { createGTContact } from '../vehicle/GTContact'
@@ -215,7 +219,8 @@ export class RacingScene {
   private readonly onCountdown: (n: number) => void
   private readonly onFinish: (result: RaceResult) => void
 
-  private readonly track: Track
+  private readonly track: Track | World
+  private readonly world?: World
   private readonly spec: TrackSpec
   private readonly car: CarModelApi
   private readonly physics: VehiclePhysics
@@ -267,7 +272,8 @@ export class RacingScene {
     this.timeLimitOverride = params.has('timeLimit') && Number.isFinite(tl) && tl > 0 ? tl : null
 
     // ---------- 赛道定义（按关卡 id 选择） ----------
-    this.spec = getTrackSpec(this.level.id)
+    const course=findCourse(this.level.id)
+    this.spec = course?.spec ?? getTrackSpec(this.level.id)
     // 调试参数 ?notraffic=1（仅用于自动化验证护栏等与车流无关的项目，正常游玩不传）
     if (params.get('notraffic') === '1' && this.spec.traffic) {
       this.spec = { ...this.spec, traffic: undefined }
@@ -275,7 +281,7 @@ export class RacingScene {
     const theme = THEMES[this.spec.kind] ?? THEMES.coast
 
     // ---------- 天空与雾 ----------
-    this.skyTexture = this.spec.kind === 'coast' ? null : createSkyTexture(theme.sky)
+    this.skyTexture = course || this.spec.kind === 'coast' ? null : createSkyTexture(theme.sky)
     scene.background = this.skyTexture
     scene.fog = new THREE.Fog(theme.fogColor, theme.fogNear, theme.fogFar)
 
@@ -307,12 +313,15 @@ export class RacingScene {
     scene.add(this.sun)
     scene.add(this.sun.target)
 
+    if(course)this.sun.shadow.camera.far=190
     const rim = new THREE.DirectionalLight(0x5c8dff, 0.75)
     rim.position.set(-30, 22, -28)
     scene.add(rim)
 
     // ---------- 赛道与交互实体 ----------
-    this.track = new Track(this.spec, renderer.capabilities.getMaxAnisotropy())
+    const aniso=renderer.capabilities.getMaxAnisotropy()
+    if(course)this.world=new World(course,aniso,options.fxQuality==='low')
+    this.track = this.world ?? new Track(this.spec,aniso)
     scene.add(this.track.group)
     this.track.applySceneAtmosphere(scene)
     const bakedEnv = this.track.createSceneEnvironment(renderer)
@@ -337,7 +346,7 @@ export class RacingScene {
 
     // 自动化测试调试入口：?spawn=final 直接从最后一个检查点出发，便于快速验证冲线与结算
     const spawnFinal = params.get('spawn') === 'final'
-    if (spawnFinal && this.spec.checkpointsS.length > 0) {
+    if (!course && spawnFinal && this.spec.checkpointsS.length > 0) {
       const cps = this.spec.checkpointsS
       this.checkpointPassed = cps.length - 1
       this.placeVehicleAt(cps[cps.length - 1])
@@ -438,7 +447,8 @@ export class RacingScene {
     // 倒计时 / 已结算阶段不允许重置（否则会破坏计时与结算状态）
     if (this.phase !== 'racing') return
     const cps = this.spec.checkpointsS
-    const s = this.checkpointPassed > 0 ? cps[this.checkpointPassed - 1] : this.spec.spawnS
+    const s = this.world ? recovery(this.world.course,this.checkpointPassed) :
+      this.checkpointPassed > 0 ? cps[this.checkpointPassed - 1] : this.spec.spawnS
     this.placeVehicleAt(s)
     this.trafficTouch = false
     this.prevGrounded = true
@@ -468,6 +478,13 @@ export class RacingScene {
   debugProbe(s: number, d = 0): Record<string, unknown> {
     const clamped = Math.max(0, Math.min(this.track.model.totalLength, s))
     const p = this.track.model.pointAt(clamped, d)
+    if(this.world){
+      const model=this.world.model
+      const r=model.section(clamped,model.lane,this.simTime)
+      const point=model.pointAt(clamped,d,model.lane,this.simTime)
+      return {s:clamped,...point,halfWidth:r.half,hasSurface:!r.gap,bandMin:-r.half,bandMax:r.half,
+        lane:model.lane,main:model.guide(clamped,0),alternate:model.guide(clamped,1)}
+    }
     const piece = this.track.model.pieceAt(clamped)
     const sp = this.track.model.sampleAt(clamped)
     const slide = piece.spec.slide
@@ -538,7 +555,14 @@ export class RacingScene {
     this.physics.step(dt, { throttle: hold.throttle, brake: hold.brake, steer: hold.steer }, this.track.model, this.simTime)
 
     // 车流阻挡（顶住前车 / 被前车顶住）：接触期间把车辆压在前车保险杠后，速度被限制为前车速度，不能穿过
-    this.resolveTraffic(prevS)
+    if(this.world){
+      const hit=this.world.step(this.physics,prevS,this.simTime,dt,this.onEvent)
+      if(hit){
+        if(hit==='hammer')this.sfx?.hammer()
+        else this.sfx?.impact(.7)
+        this.fx.emitSparks(state.x,state.y+.44,state.z,14,[1,.62,.28])
+      }
+    }else this.resolveTraffic(prevS)
 
     // 撞墙音效 + 火花：墙接触上升沿触发一次撞击与火花，持续擦墙期间按频率迸发小火花
     if (state.wallContact) {
@@ -564,7 +588,8 @@ export class RacingScene {
     // 检查点推进 + 分段计时（需着地：跳跃中的检查点落地后才算通过，即「落地检查点」）
     const cps = this.spec.checkpointsS
     const nextCpS = this.checkpointPassed < cps.length ? cps[this.checkpointPassed] : null
-    if (nextCpS !== null && state.s >= nextCpS && state.grounded) {
+    if (nextCpS !== null && (this.world ? crossed(prevS,state.s,nextCpS,state.grounded)
+      : state.s >= nextCpS && state.grounded)) {
       this.checkpointPassed++
       this.splits.push(round2(this.raceTimeSeconds))
       this.track.markCheckpointPassed(this.checkpointPassed - 1)
@@ -587,9 +612,10 @@ export class RacingScene {
     if (this.hazardCooldown <= 0) this.applyHazards(dt)
 
     // 通关 / 失败判定（互斥，命中后本帧继续刷新外观后返回）
-    if (state.s >= this.spec.finishS && state.grounded) {
+    if (state.s >= this.spec.finishS && state.grounded &&
+        (!this.world || mayFinish(this.world.course,this.checkpointPassed))) {
       this.finishRace()
-    } else if (state.y < this.spec.fallY) {
+    } else if (this.world ? fell(this.world.model,state.s,state.y) : state.y < this.spec.fallY) {
       this.falls++
       if (this.falls >= this.level.maxFalls) {
         this.failRace('falls')
@@ -651,6 +677,11 @@ export class RacingScene {
   }
 
   /** 赛道结构摘要（写进诊断数据，便于自动化测试核对关卡配置） */
+  drawRoute(canvas:HTMLCanvasElement){
+    if(this.world)drawAtlas(canvas,this.world.model,this.physics.state.s)
+  }
+  getRouteNote(){return this.world?.note(this.physics.state.s)}
+
   getTrackInfo(): Record<string, unknown> {
     return {
       kind: this.spec.kind,
@@ -660,7 +691,8 @@ export class RacingScene {
       finishS: this.spec.finishS,
       checkpointsS: this.spec.checkpointsS.slice(),
       fallY: this.spec.fallY,
-      pieces: this.track.model.pieces.length
+      pieces: this.track.model.pieces.length,
+      world:this.world?.stats()
     }
   }
 
@@ -682,7 +714,9 @@ export class RacingScene {
     const segmentEnd = nextS ?? this.spec.finishS
     const span = Math.max(1e-6, segmentEnd - segmentStart)
     const within = Math.max(0, Math.min(1, (s.s - segmentStart) / span))
-    const progress = Math.max(0, Math.min(1, (this.checkpointPassed + within) / (total + 1)))
+    const progress = this.world
+      ? Math.max(0, Math.min(1,(s.s-this.spec.spawnS)/(this.spec.finishS-this.spec.spawnS)))
+      : Math.max(0, Math.min(1, (this.checkpointPassed + within) / (total + 1)))
     return {
       vehicle: {
         x: round2(s.x),
@@ -768,6 +802,7 @@ export class RacingScene {
   // ---------------- 内部：流程 ----------------
 
   private placeVehicleAt(s: number, d = 0): void {
+    this.world?.restore(s)
     const p = this.track.model.pointAt(s, d)
     this.physics.resetTo(p.x, p.z, p.heading, p.y, s, d, p.grade)
   }
@@ -960,7 +995,7 @@ export class RacingScene {
 
   /** 阴影光源跟随车辆，保证阴影贴图始终覆盖车辆附近；海景赛道使用前方偏左的低角度夕阳 */
   private updateSun(state: { x: number; y: number; z: number }): void {
-    if (this.spec.kind === 'coast') {
+    if (this.spec.kind === 'coast' || this.world) {
       this.sun.position.set(state.x, state.y, state.z).add(COAST_LIGHT)
     } else {
       this.sun.position.set(state.x + 22, state.y + 34, state.z + 16)

@@ -1,0 +1,1599 @@
+{
+  "id": "sky-ring",
+  "quality": "high",
+  "engine": "94349442be0421e3779c11ed47a9f537cbd77f37dac7656c913fa7db95544c17",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T04:24:22.250Z",
+  "tests": {
+    "load": "PASS",
+    "stationaryViews": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "observedMs": 3275,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 0,
+      "drawCalls": 147,
+      "triangles": 390916,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 2,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 64,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 117,
+      "textures": 33,
+      "programs": 34
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 278,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 16,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 12,
+      "coins": 0,
+      "coinTotal": 49,
+      "simTime": 0.1,
+      "kind": "stunt",
+      "trackLength": 14548,
+      "finishS": 14438,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "stunt",
+      "totalLength": 14548,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14438,
+      "checkpointsS": [
+        750,
+        1374,
+        2124,
+        2952,
+        3952,
+        4622,
+        5518,
+        6284,
+        7098,
+        7926,
+        8654,
+        9522,
+        10538,
+        11540,
+        12526,
+        13666
+      ],
+      "fallY": 178,
+      "pieces": 45,
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "未来天空城",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.8,
+          "drawableBatches": 42,
+          "meanBuildMs": 7.67,
+          "p95BuildMs": 11.6,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 49
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Stationed via debug position. Independent of the continuous drive.",
+  "views": {
+    "grid": {
+      "s": 32,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 147,
+        "triangles": 390916,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 3.5,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 197,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 117,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "未来天空城",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.8,
+          "drawableBatches": 42,
+          "meanBuildMs": 7.67,
+          "p95BuildMs": 11.6,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 17,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 0,
+        "y": 278,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "city": {
+      "s": 187,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 17.5,
+        "drawCalls": 147,
+        "triangles": 399694,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.2,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 234,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 117,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "未来天空城",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.8,
+          "drawableBatches": 42,
+          "meanBuildMs": 7.67,
+          "p95BuildMs": 11.6,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 14,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 0,
+        "y": 278,
+        "z": -187,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 187,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "flyover": {
+      "s": 485,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 157,
+        "triangles": 427330,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 272,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 127,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "未来天空城",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 2,
+          "active": 9,
+          "near": 5,
+          "pending": 0,
+          "peak": 9,
+          "built": 12,
+          "disposed": 3,
+          "geometryMiB": 8.54,
+          "drawableBatches": 55,
+          "meanBuildMs": 6.87,
+          "p95BuildMs": 11.6,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 11,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": -41.06,
+        "y": 284.88,
+        "z": -476.68,
+        "heading": 0.6,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 485,
+        "d": 0,
+        "grade": 0.049,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "islands": {
+      "s": 2180,
+      "display": {
+        "fps": 46,
+        "worstFrameMs": 18.1,
+        "drawCalls": 154,
+        "triangles": 380608,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 5.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 299,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 135,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "浮空群岛",
+          "index": 2,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 10,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 20,
+          "disposed": 10,
+          "geometryMiB": 7.2,
+          "drawableBatches": 65,
+          "meanBuildMs": 5.65,
+          "p95BuildMs": 11.6,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 9,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": -147.56,
+        "y": 346.26,
+        "z": -1974.19,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 2180,
+        "d": 0,
+        "grade": 0.112,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "fork": {
+      "s": 2944,
+      "display": {
+        "fps": 46,
+        "worstFrameMs": 18.1,
+        "drawCalls": 152,
+        "triangles": 361522,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 335,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 130,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "浮空群岛",
+          "index": 2,
+          "total": 6,
+          "hint": "群岛长弯  ↖    ↗  风帆捷径"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 14,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 29,
+          "disposed": 19,
+          "geometryMiB": 6.69,
+          "drawableBatches": 68,
+          "meanBuildMs": 4.86,
+          "p95BuildMs": 11.5,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 9,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 73.48,
+        "y": 381.19,
+        "z": -2660.96,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 2944,
+        "d": 0,
+        "grade": -0.018,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "highway": {
+      "s": 3488,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 145,
+        "triangles": 356042,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 371,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 128,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "浮空群岛",
+          "index": 2,
+          "total": 6,
+          "hint": "群岛长弯"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 17,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 37,
+          "disposed": 27,
+          "geometryMiB": 6.49,
+          "drawableBatches": 66,
+          "meanBuildMs": 4.36,
+          "p95BuildMs": 11.5,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 8,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": -43.02,
+        "y": 381,
+        "z": -3204.96,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 3488,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "ring": {
+      "s": 4788,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18,
+        "drawCalls": 134,
+        "triangles": 348854,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.3,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 408,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 110,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "巨型环形轨道",
+          "index": 3,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 23,
+          "active": 14,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 50,
+          "disposed": 36,
+          "geometryMiB": 5.68,
+          "drawableBatches": 65,
+          "meanBuildMs": 3.72,
+          "p95BuildMs": 8.9,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 8,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": -78.59,
+        "y": 356.93,
+        "z": -4467.12,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4788,
+        "d": 0,
+        "grade": 0.032,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "apex": {
+      "s": 5410,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 122,
+        "triangles": 340184,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.9,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 444,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 102,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "巨型环形轨道",
+          "index": 3,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 27,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 56,
+          "disposed": 46,
+          "geometryMiB": 4.49,
+          "drawableBatches": 42,
+          "meanBuildMs": 3.56,
+          "p95BuildMs": 8.9,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 8,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": -511.98,
+        "y": 396.95,
+        "z": -4581.17,
+        "heading": 2.67,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5410,
+        "d": 0,
+        "grade": 0.065,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "rift": {
+      "s": 7100,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 157,
+        "triangles": 351926,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 8.6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 482,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 133,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "云层峡谷",
+          "index": 4,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 35,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 64,
+          "disposed": 54,
+          "geometryMiB": 6.11,
+          "drawableBatches": 64,
+          "meanBuildMs": 3.58,
+          "p95BuildMs": 7.2,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 157.72,
+        "y": 427.07,
+        "z": -5247.31,
+        "heading": 6.283,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7100,
+        "d": 0,
+        "grade": -0.123,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "tunnel": {
+      "s": 7510,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 17.8,
+        "drawCalls": 149,
+        "triangles": 356804,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 9.2,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 518,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 130,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "云层峡谷",
+          "index": 4,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 37,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 70,
+          "disposed": 60,
+          "geometryMiB": 6.65,
+          "drawableBatches": 71,
+          "meanBuildMs": 3.52,
+          "p95BuildMs": 7.2,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 236.08,
+        "y": 384.36,
+        "z": -5634.84,
+        "heading": 5.443,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7510,
+        "d": 0,
+        "grade": -0.081,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "canyon": {
+      "s": 8052,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.2,
+        "drawCalls": 152,
+        "triangles": 353512,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 9.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 554,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 129,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "云层峡谷",
+          "index": 4,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 40,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 78,
+          "disposed": 68,
+          "geometryMiB": 6.74,
+          "drawableBatches": 68,
+          "meanBuildMs": 3.5,
+          "p95BuildMs": 7.2,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 188.61,
+        "y": 371.53,
+        "z": -6097.52,
+        "heading": 6.184,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8052,
+        "d": 0,
+        "grade": 0.062,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "bridge": {
+      "s": 8324,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 153,
+        "triangles": 356710,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 10.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 589,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 132,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "云层峡谷",
+          "index": 4,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 41,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 81,
+          "disposed": 71,
+          "geometryMiB": 6.5,
+          "drawableBatches": 70,
+          "meanBuildMs": 3.48,
+          "p95BuildMs": 7.2,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 242.62,
+        "y": 389.1,
+        "z": -6361.2,
+        "heading": 6.283,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8324,
+        "d": 0,
+        "grade": -0.117,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "ramp": {
+      "s": 9770,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 151,
+        "triangles": 345098,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 11.1,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 627,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 135,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "空中断桥",
+          "index": 5,
+          "total": 6,
+          "hint": "飞跃 44 m   ·   135 km/h +"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 48,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 89,
+          "disposed": 79,
+          "geometryMiB": 5.84,
+          "drawableBatches": 72,
+          "meanBuildMs": 3.46,
+          "p95BuildMs": 6.9,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 583.23,
+        "y": 387,
+        "z": -7676.28,
+        "heading": 6.283,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 9770,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "landing": {
+      "s": 9898,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18,
+        "drawCalls": 150,
+        "triangles": 343030,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 11.7,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 663,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 135,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "空中断桥",
+          "index": 5,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 49,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 92,
+          "disposed": 82,
+          "geometryMiB": 5.85,
+          "drawableBatches": 71,
+          "meanBuildMs": 3.45,
+          "p95BuildMs": 6.9,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 583.23,
+        "y": 391.61,
+        "z": -7804.28,
+        "heading": 6.283,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 9898,
+        "d": 0,
+        "grade": -0.07,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "split": {
+      "s": 10504,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18,
+        "drawCalls": 152,
+        "triangles": 359702,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 12.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 700,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 131,
+        "textures": 36,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "空中断桥",
+          "index": 5,
+          "total": 6,
+          "hint": "飞跃近道  ↖    ↗  环岛保险线"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 52,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 100,
+          "disposed": 90,
+          "geometryMiB": 6.32,
+          "drawableBatches": 69,
+          "meanBuildMs": 3.48,
+          "p95BuildMs": 7.2,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 583.23,
+        "y": 387,
+        "z": -8410.28,
+        "heading": 6.283,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 10504,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "stadium": {
+      "s": 12974,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 129,
+        "triangles": 349096,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 13,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 736,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 99,
+        "textures": 37,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "天空竞技场",
+          "index": 6,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 64,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 14,
+          "built": 110,
+          "disposed": 100,
+          "geometryMiB": 5.93,
+          "drawableBatches": 61,
+          "meanBuildMs": 3.41,
+          "p95BuildMs": 7.2,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 5,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 717.33,
+        "y": 393.09,
+        "z": -10601.26,
+        "heading": 4.974,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 12974,
+        "d": 0,
+        "grade": 0.064,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "finish": {
+      "s": 14380,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 116,
+        "triangles": 318022,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 13.6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 771,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 88,
+        "textures": 37,
+        "programs": 36
+      },
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273.7,
+        "region": {
+          "zone": "天空竞技场",
+          "index": 6,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 71,
+          "active": 5,
+          "near": 3,
+          "pending": 0,
+          "peak": 14,
+          "built": 113,
+          "disposed": 108,
+          "geometryMiB": 2.77,
+          "drawableBatches": 28,
+          "meanBuildMs": 3.4,
+          "p95BuildMs": 7.2,
+          "peakBuildMs": 13.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 5,
+          "peakUpdateMs": 0.4
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 475.6,
+        "y": 354,
+        "z": -11735.48,
+        "heading": 6.283,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 14380,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    }
+  },
+  "ended": "2026-12-28T04:24:39.437Z"
+}

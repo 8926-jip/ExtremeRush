@@ -137,6 +137,13 @@ export class Hud {
   }
 
   /** 刷新运行期 HUD（由 GameApp 以约 4Hz 调用，避免频繁操作 DOM） */
+  updateRoute(note:{zone:string;index:number;total:number;hint:string}):void {
+    document.getElementById('navigator')?.classList.remove('hidden')
+    const label=document.getElementById('district'),pace=document.getElementById('pace')
+    if(label)label.textContent=String(note.index).padStart(2,'0')+' / '+note.total+'   ·   '+note.zone
+    if(pace)pace.textContent=note.hint
+  }
+
   updateRun(data: RunHudData): void {
     if (this.chipFps) {
       this.chipFps.textContent = (data.fps > 0 ? data.fps : '--') + ' FPS'
@@ -339,6 +346,7 @@ export class Hud {
     const splitsEl = document.getElementById('result-splits')
     if (splitsEl) {
       splitsEl.textContent = ''
+      splitsEl.classList.toggle('long',view.splits.length>6)
       if (view.splits.length > 0) {
         view.splits.forEach((t, i) => {
           const item = document.createElement('span')

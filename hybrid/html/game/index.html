@@ -22,6 +22,7 @@
       <div id="progress"><div id="progress-fill"></div></div>
       <span id="progress-text">0%</span>
     </div>
+    <div id="navigator" class="hidden"><span id="district"></span><b id="pace"></b></div>
     <div id="countdown" class="countdown hidden">3</div>
     <div id="speedo">
       <div class="reading"><span id="speed-value">0</span><span class="speed-unit">KM/H</span></div>
@@ -61,6 +62,7 @@
 
   <!-- 顶部进度条 -->
   <div id="pause-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="赛事暂停">
+    <canvas id="route-atlas" class="hidden" aria-label="当前地图路线、当前位置、支线和高度变化"></canvas>
     <div class="pause-view">
       <div class="mode"><i class="logo"></i>EXTREME RUSH</div>
       <h1>赛事暂停</h1>

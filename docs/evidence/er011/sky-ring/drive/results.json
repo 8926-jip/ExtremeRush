@@ -1,0 +1,702 @@
+{
+  "id": "sky-ring",
+  "quality": "high",
+  "engine": "dba6e61489aa0a892751fb08b3c4a935f65299762f22fc3f90ba0d0d35b11875",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T04:11:08.396Z",
+  "tests": {
+    "load": "PASS",
+    "completeRun": "PASS",
+    "routeChoice": "PASS",
+    "idle": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "observedMs": 3101,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 0,
+      "drawCalls": 147,
+      "triangles": 390916,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 2,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 107,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 117,
+      "textures": 33,
+      "programs": 34
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 278,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 16,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 12,
+      "coins": 0,
+      "coinTotal": 49,
+      "simTime": 0.1,
+      "kind": "stunt",
+      "trackLength": 14548,
+      "finishS": 14438,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "stunt",
+      "totalLength": 14548,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14438,
+      "checkpointsS": [
+        750,
+        1374,
+        2124,
+        2952,
+        3952,
+        4622,
+        5518,
+        6284,
+        7098,
+        7926,
+        8654,
+        9522,
+        10538,
+        11540,
+        12526,
+        13666
+      ],
+      "fallY": 178,
+      "pieces": 45,
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273,
+        "region": {
+          "zone": "未来天空城",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.8,
+          "drawableBatches": 42,
+          "meanBuildMs": 7.1,
+          "p95BuildMs": 8.6,
+          "peakBuildMs": 13.1
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 49
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Real-time keyboard events from a course follower. No warp, forced result, clock change or game state writes.",
+  "pace": "conservative",
+  "lane": 0,
+  "heapStart": {
+    "usedMiB": 14.97,
+    "backingMiB": 30.97
+  },
+  "shots": {
+    "km-00": {
+      "time": 4.07,
+      "s": 105.14,
+      "zone": "未来天空城",
+      "kmh": 82,
+      "hint": ""
+    },
+    "km-01": {
+      "time": 45.02,
+      "s": 1035.04,
+      "zone": "未来天空城",
+      "kmh": 82,
+      "hint": ""
+    },
+    "km-02": {
+      "time": 89.14,
+      "s": 2036.22,
+      "zone": "未来天空城",
+      "kmh": 82,
+      "hint": ""
+    },
+    "km-03": {
+      "time": 133.17,
+      "s": 3035.1,
+      "zone": "浮空群岛",
+      "kmh": 82,
+      "hint": "群岛长弯"
+    },
+    "km-04": {
+      "time": 179.38,
+      "s": 4034.81,
+      "zone": "浮空群岛",
+      "kmh": 81,
+      "hint": ""
+    },
+    "km-05": {
+      "time": 223.3,
+      "s": 5032.12,
+      "zone": "巨型环形轨道",
+      "kmh": 82,
+      "hint": ""
+    },
+    "km-06": {
+      "time": 267.53,
+      "s": 6038.27,
+      "zone": "巨型环形轨道",
+      "kmh": 81,
+      "hint": ""
+    },
+    "km-07": {
+      "time": 311.26,
+      "s": 7032.28,
+      "zone": "巨型环形轨道",
+      "kmh": 82,
+      "hint": ""
+    },
+    "km-08": {
+      "time": 355.38,
+      "s": 8037.6,
+      "zone": "云层峡谷",
+      "kmh": 82,
+      "hint": ""
+    },
+    "km-09": {
+      "time": 399.03,
+      "s": 9032.04,
+      "zone": "云层峡谷",
+      "kmh": 81,
+      "hint": ""
+    },
+    "air-9817": {
+      "time": 429.97,
+      "s": 9817.07,
+      "zone": "空中断桥",
+      "kmh": 162,
+      "hint": ""
+    },
+    "km-10": {
+      "time": 437.66,
+      "s": 10032.96,
+      "zone": "空中断桥",
+      "kmh": 82,
+      "hint": ""
+    },
+    "air-10299": {
+      "time": 445.64,
+      "s": 10299.1,
+      "zone": "空中断桥",
+      "kmh": 162,
+      "hint": ""
+    },
+    "km-11": {
+      "time": 477.48,
+      "s": 11032.63,
+      "zone": "空中断桥",
+      "kmh": 81,
+      "hint": "环岛保险线"
+    },
+    "km-12": {
+      "time": 522.81,
+      "s": 12033.78,
+      "zone": "空中断桥",
+      "kmh": 99,
+      "hint": "飞跃 186 m   ·   135 km/h +"
+    },
+    "air-12231": {
+      "time": 527.75,
+      "s": 12231.6,
+      "zone": "空中断桥",
+      "kmh": 162,
+      "hint": ""
+    },
+    "km-13": {
+      "time": 561.41,
+      "s": 13035.36,
+      "zone": "天空竞技场",
+      "kmh": 82,
+      "hint": "↖  左弯"
+    },
+    "km-14": {
+      "time": 605.45,
+      "s": 14037.57,
+      "zone": "天空竞技场",
+      "kmh": 82,
+      "hint": ""
+    }
+  },
+  "final": {
+    "display": {
+      "fps": 57,
+      "worstFrameMs": 18,
+      "drawCalls": 113,
+      "triangles": 317142,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 626.1,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 35886,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 107,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": -1.5302470329966886,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 89,
+      "textures": 37,
+      "programs": 37
+    },
+    "racing": {
+      "vehicle": {
+        "x": 475.67,
+        "y": 354,
+        "z": -11793.77,
+        "heading": 6.283,
+        "speedKmh": 82,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 14438.29,
+        "d": 0.07,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 16,
+      "checkpointTotal": 16,
+      "progressPercent": 100,
+      "finished": true,
+      "falls": 0,
+      "resets": 0,
+      "phase": "finished",
+      "countdown": 0,
+      "raceTime": 623.12,
+      "splits": [
+        32.5,
+        59.97,
+        93.02,
+        129.49,
+        175.75,
+        205.24,
+        244.66,
+        278.36,
+        314.16,
+        350.5,
+        382.53,
+        420.64,
+        454.35,
+        501.18,
+        538.97,
+        589.11
+      ],
+      "rank": "B",
+      "failReason": null,
+      "bestTime": 623.12,
+      "timeLimit": 1200,
+      "maxFalls": 12,
+      "coins": 25,
+      "coinTotal": 49,
+      "simTime": 626.13,
+      "kind": "stunt",
+      "trackLength": 14548,
+      "finishS": 14438,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "stunt",
+      "totalLength": 14548,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14438,
+      "checkpointsS": [
+        750,
+        1374,
+        2124,
+        2952,
+        3952,
+        4622,
+        5518,
+        6284,
+        7098,
+        7926,
+        8654,
+        9522,
+        10538,
+        11540,
+        12526,
+        13666
+      ],
+      "fallY": 178,
+      "pieces": 45,
+      "world": {
+        "id": "sky-ring",
+        "setupMs": 273,
+        "region": {
+          "zone": "天空竞技场",
+          "index": 6,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [
+          {
+            "fork": "风帆捷径",
+            "lane": 0
+          },
+          {
+            "fork": "飞跃近道",
+            "lane": 0
+          }
+        ],
+        "stream": {
+          "index": 72,
+          "active": 4,
+          "near": 2,
+          "pending": 0,
+          "peak": 16,
+          "built": 217,
+          "disposed": 213,
+          "geometryMiB": 2.03,
+          "drawableBatches": 21,
+          "meanBuildMs": 4.07,
+          "p95BuildMs": 6.9,
+          "peakBuildMs": 13.8
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 2,
+          "peakUpdateMs": 0.3
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 25,
+        "total": 49
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "timing": {
+    "wallSeconds": 623.2,
+    "frames": 35718,
+    "interval": {
+      "min": 16.9,
+      "p50": 17.3,
+      "p95": 18.1,
+      "p99": 18.2,
+      "max": 178.8
+    },
+    "averageFPS": 57.32,
+    "over50ms": 2
+  },
+  "distributions": {
+    "calls": {
+      "min": 113,
+      "p50": 149,
+      "p95": 157,
+      "p99": 159,
+      "max": 163
+    },
+    "triangles": {
+      "min": 317142,
+      "p50": 354398,
+      "p95": 416104,
+      "p99": 422580,
+      "max": 427730
+    },
+    "textures": {
+      "min": 33,
+      "p50": 36,
+      "p95": 37,
+      "p99": 37,
+      "max": 37
+    },
+    "geometries": {
+      "min": 89,
+      "p50": 131,
+      "p95": 137,
+      "p99": 139,
+      "max": 143
+    },
+    "programs": {
+      "min": 34,
+      "p50": 36,
+      "p95": 37,
+      "p99": 37,
+      "max": 37
+    },
+    "active": {
+      "min": 4,
+      "p50": 10,
+      "p95": 14,
+      "p99": 16,
+      "max": 16
+    },
+    "geometryMiB": {
+      "min": 2.03,
+      "p50": 6.15,
+      "p95": 8.68,
+      "p99": 9,
+      "max": 9
+    },
+    "heapMiB": {
+      "min": 27.4,
+      "p50": 43,
+      "p95": 55.3,
+      "p99": 58,
+      "max": 60.3
+    }
+  },
+  "changes": [
+    [
+      0,
+      32,
+      "未来天空城"
+    ],
+    [
+      93.02,
+      2124.29,
+      "浮空群岛"
+    ],
+    [
+      202.6,
+      4562.11,
+      "巨型环形轨道"
+    ],
+    [
+      312.82,
+      7068.01,
+      "云层峡谷"
+    ],
+    [
+      419.31,
+      9492.12,
+      "空中断桥"
+    ],
+    [
+      536.86,
+      12478.08,
+      "天空竞技场"
+    ]
+  ],
+  "flights": [
+    [
+      429.92,
+      9814.75,
+      396.17,
+      162,
+      "air"
+    ],
+    [
+      430.97,
+      9862.13,
+      393.77,
+      162,
+      "ground"
+    ],
+    [
+      445.5,
+      10292.75,
+      396.17,
+      162,
+      "air"
+    ],
+    [
+      446.55,
+      10339.79,
+      393.95,
+      162,
+      "ground"
+    ],
+    [
+      527.5,
+      12220.68,
+      376.16,
+      162,
+      "air"
+    ],
+    [
+      528.55,
+      12267.5,
+      373.88,
+      162,
+      "ground"
+    ]
+  ],
+  "heapEnd": {
+    "usedMiB": 12.1,
+    "backingMiB": 14.29
+  },
+  "heapAfterGC": {
+    "usedMiB": 9.88,
+    "backingMiB": 13.17
+  },
+  "ended": "2026-12-28T04:21:38.901Z"
+}

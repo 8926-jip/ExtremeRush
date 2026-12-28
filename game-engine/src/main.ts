@@ -6,6 +6,7 @@ import { detectWebGLSupport } from './core/Diagnostics'
 import { GameApp } from './core/GameApp'
 import { createPlatformBridge } from './core/PlatformBridge'
 import { parseSettingsFromQuery } from './core/Settings'
+import { findCourse } from './maps/Catalog'
 import { findLevel } from './gameplay/Levels'
 import { prepareCoast, releaseCoastImages } from './track/CoastMaps'
 import { Hud } from './ui/Hud'
@@ -29,6 +30,11 @@ async function bootstrap(): Promise<void> {
   const params = new URLSearchParams(location.search)
   const settings = parseSettingsFromQuery(location.search)
   const level = findLevel(params.get('level'))
+  const course=findCourse(level.id)
+  if(course){
+    const status=document.getElementById('boot-status')
+    if(status)status.textContent='正在载入 '+level.name+' · '+course.zones[0].title
+  }
   const vehicle = parseVehicleQuery(location.search)
   const bridge = createPlatformBridge()
   // 背景音乐默认开启；可用 ?music=0 单独关闭（设置页仍只有音效总开关）
@@ -124,7 +130,7 @@ async function bootstrap(): Promise<void> {
   // ---------- 3. 初始化渲染器与赛车场景 ----------
   let app: GameApp
   try {
-    if (level.kind === 'coast') diagBase.coastMaps = await prepareCoast(settings.quality)
+    if (level.kind === 'coast'||course) diagBase.coastMaps = await prepareCoast(settings.quality)
     const container = document.getElementById('game-root')
     if (!container) throw new Error('缺少 #game-root 容器节点')
     app = new GameApp(container, hud, diagBase, { settings, level, bridge, sfx, vehicle })
