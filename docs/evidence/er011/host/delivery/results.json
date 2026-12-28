@@ -1,0 +1,21 @@
+{
+  "tests": {
+    "references": "PASS",
+    "courseAndRunRecords": "PASS",
+    "buildHashes": "PASS"
+  },
+  "totals": {
+    "pavedMetres": 40732.918,
+    "zones": 20,
+    "branches": 6,
+    "checkpoints": 43,
+    "simulated": 144,
+    "drives": 16,
+    "gallery": 219,
+    "links": 260
+  },
+  "engine": "1c605f225deaf2094eaaf6bfc2a7328de1c1660b69c0459c0c3003d047b882cf",
+  "apk": "8be0cc06fa91e39fce4eb4585196d8e507f74e2cbc08eac1bfbe8e8d2ed33049",
+  "android": "NOT TESTED",
+  "note": "Evidence validation only. This script does not operate an Android device."
+}

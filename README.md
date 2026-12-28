@@ -1,15 +1,27 @@
 # ExtremeRush《极速狂飙：极限赛道》
 
-单人 3D 赛车闯关游戏（Android 首发）。开发方式：HBuilderX + uni-app Vue 3（外壳）+ Three.js（独立本地 3D 引擎页面）。
+单人 3D 赛车游戏，使用 HBuilderX、uni-app Vue 3 和 Three.js，在 Android WebView 中运行。
+
+## ER-011 长途挑战
+
+从主菜单选择「开始游戏 → 长途挑战」，可直接进入天空之环、机械炼狱和海岸狂飙。三条主线合计 40.73 km，覆盖 20 个区域、6 处分流和 43 个检查点。原五关保留在「经典闯关」。
+
+[交付与复测](docs/ER011_DELIVERY.md) · [地图架构](docs/ER011_MAP_ARCHITECTURE.md) · [桌面性能](docs/ER011_PERFORMANCE.md) · [Android 测试包](docs/ER011_ANDROID.md) · [资源许可](docs/ASSET_LICENSES.md)
+
+![实跑图册预览](docs/evidence/er011/host/gallery/1440.jpg)
+
+下载仓库后，直接在本地浏览器打开 [ER011_GALLERY.html](docs/ER011_GALLERY.html)，切换地图和赛段查看 219 张实拍。桌面完整驾驶与独立测试 APK 打包 **PASS**。Android 真机 **NOT TESTED**，正式 uni-app 发行包 **BLOCKED**。
+
+## 工程与既有资产
 
 - 项目目录：`D:\ExtremeRush`
 - DCloud AppID：`__UNI__1E11F29`
-- 当前版本为 [ER-008 GT 视觉整改](docs/ER008_CODEX_FINAL.md)。主菜单、车库和比赛使用同一辆 CC BY 4.0 授权改编车，195,763 个三角面，带可转动方向盘、实时仪表、四轮独立轴心。已更新海景直道和七个界面。Android 真机及长时间稳定性 **NOT TESTED**。
+- 车辆沿用 [ER-008 GT 视觉整改](docs/ER008_CODEX_FINAL.md)。主菜单、车库和比赛使用同一辆 CC BY 4.0 授权改编车，195,763 个三角面，带可转动方向盘、实时仪表、四轮独立轴心。已更新海景直道和七个界面。Android 真机及长时间稳定性 **NOT TESTED**。
 - 在浏览器直接打开 [独立展车](hybrid/html/game/carviewer.html)。在 HBuilderX 中打开项目根目录可运行完整游戏。另见[接管审计](docs/ER008_CODEX_ASSET_AUDIT.md)、[最新独立验收](docs/ER008_CODEX_INTERIOR.md)及[模型许可](game-engine/assets/car/ER008-GT.md)。下方历史阶段中的旧车、素材和测试数据只适用于各自版本。
 - 上一阶段：阶段 6 视觉与音效完善（已归档）（高品质程序化赛车、水面/云海/灯光/弯道箭头环境、速度线 + 漂移烟雾 + 碰撞火花 + 金币闪光、多挡位引擎声 + 漂移胎噪 + 风噪 + 撞击/巨锤音效 + 程序化背景音乐、HUD 速度暗角与结算/提示动效；引擎自动化 **44/44 PASS**、阶段 3 回归 **29/29 PASS**、uni-app 外壳 H5 **12/12 PASS**；**阶段 6 以及阶段 3/4/5 遗留的 Android 真机验证待用户实测**，清单 `docs/ANDROID_TEST_GUIDE_STAGE6.md`）
 - 引擎版本锁定：`three@0.188.0`（r188）、`vite@8.4.6`、`typescript@5.9.3`
 
-## 当前进度
+## 早期阶段记录
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
@@ -23,7 +35,7 @@
 
 详细记录见 `docs/DEVELOPMENT_LOG.md`，测试结果见 `docs/TEST_REPORT.md`，审计见 `docs/STAGE0_AUDIT.md`，真机验证清单见 **`docs/ANDROID_TEST_GUIDE_STAGE6.md`**（阶段 5 / 4 / 3 / 2 留档：`docs/ANDROID_TEST_GUIDE_STAGE5.md`、`STAGE4`、`STAGE3`、`STAGE2`）。
 
-## ER-008 视觉整改（进行中，见专项报告）
+## ER-008 视觉整改（历史记录）
 
 - **主菜单 / 车库 → 真 3D 展厅**：`showroom.html` + `showroom.js`（独立性能影棚：PMREM 反射 / 灯架 / 墙灯带 / 品牌墙 / 转台 / 三灯位 / 接触阴影 / 浮尘 / 拖拽旋转 / 换车 / 升级扣费）；`pages/index`、`pages/garage` 改为 web-view 宿主，经 `common/showroomBridge.js` 回传进度。
 - **海景示范赛道**：`game-engine/src/track/CoastShowcase.ts`（仅 `coast`）：天空穹顶 + 太阳、海面着色器（深浅/波光/浪花/雾化）、左右噪声地形与岬角、远山、W 型护栏、震动带、弯臂路灯+光池、3 座指路龙门、3 块原创广告牌、旗阵、灯塔、帆船、棕榈/礁石/灌木（实例化）、高清沥青贴图；其余 4 关未批量套用。
