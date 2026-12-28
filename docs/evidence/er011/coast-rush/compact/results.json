@@ -1,0 +1,719 @@
+{
+  "id": "coast-rush",
+  "quality": "low",
+  "engine": "51d87914a88d5a5ed55f5126743c5506747de97cf84c6f6cd19954420101cd62",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T08:40:42.408Z",
+  "tests": {
+    "load": "PASS",
+    "completeRun": "PASS",
+    "routeChoice": "PASS",
+    "idle": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "apk": "12a53cde9c947d706dc40041ad61eed0249c4cc14112babd8cc2818729104879",
+  "observedMs": 3224,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 16.7,
+      "drawCalls": 143,
+      "triangles": 313231,
+      "canvasWidth": 844,
+      "canvasHeight": 390,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": false,
+      "shadowMapSize": 0,
+      "frames": 3,
+      "post": {
+        "quality": "off",
+        "bloom": false,
+        "hdr": false,
+        "radialBlur": 0,
+        "sceneSamples": 0,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 0
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 61,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 135,
+      "textures": 20,
+      "programs": 29
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 9.25,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0.008,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 14,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 8,
+      "coins": 0,
+      "coinTotal": 52,
+      "simTime": 0.12,
+      "kind": "highway",
+      "trackLength": 14530,
+      "finishS": 14420,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "highway",
+      "totalLength": 14530,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14420,
+      "checkpointsS": [
+        826,
+        1642,
+        2690,
+        3638,
+        4492,
+        5394,
+        6346,
+        7502,
+        8306,
+        9724,
+        10664,
+        11546,
+        12498,
+        13398
+      ],
+      "fallY": -91,
+      "pieces": 42,
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 128.5,
+        "region": {
+          "zone": "滨海城市",
+          "index": 1,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 3,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.47,
+          "drawableBatches": 53,
+          "meanBuildMs": 9.23,
+          "p95BuildMs": 11.7,
+          "peakBuildMs": 27.5
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0,
+          "meanAnimationUs": 200,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 0.117,
+          "total": 110,
+          "visible": [
+            {
+              "id": 0,
+              "s": 56.833,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 1,
+              "s": 204.658,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 2,
+              "s": 294.577,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 3,
+              "s": 442.403,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 4,
+              "s": 591.722,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 26.83,
+        "materials": 14
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 52
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Real-time keyboard events from a course follower. No warp, forced result, clock change or game state writes.",
+  "pace": "fast",
+  "lane": 0,
+  "choices": [
+    0,
+    1
+  ],
+  "heapStart": {
+    "usedMiB": 16.06,
+    "backingMiB": 30.99
+  },
+  "shots": {
+    "km-00": {
+      "time": 3.52,
+      "s": 102.73,
+      "zone": "滨海城市",
+      "kmh": 124,
+      "hint": ""
+    },
+    "km-01": {
+      "time": 25.26,
+      "s": 1042.49,
+      "zone": "滨海城市",
+      "kmh": 168,
+      "hint": ""
+    },
+    "km-02": {
+      "time": 49.03,
+      "s": 2040.49,
+      "zone": "海滨高速",
+      "kmh": 168,
+      "hint": ""
+    },
+    "km-03": {
+      "time": 75.69,
+      "s": 3039.97,
+      "zone": "海滨高速",
+      "kmh": 168,
+      "hint": "观海大道"
+    },
+    "km-04": {
+      "time": 99.45,
+      "s": 4034.43,
+      "zone": "悬崖山路",
+      "kmh": 90,
+      "hint": ""
+    },
+    "km-05": {
+      "time": 129.47,
+      "s": 5038.84,
+      "zone": "悬崖山路",
+      "kmh": 144,
+      "hint": "右弯  ↗"
+    },
+    "km-06": {
+      "time": 154.35,
+      "s": 6036.82,
+      "zone": "跨海大桥",
+      "kmh": 168,
+      "hint": ""
+    },
+    "km-07": {
+      "time": 175.67,
+      "s": 7034.37,
+      "zone": "跨海大桥",
+      "kmh": 168,
+      "hint": ""
+    },
+    "km-08": {
+      "time": 197.25,
+      "s": 8044.21,
+      "zone": "海底隧道",
+      "kmh": 168,
+      "hint": ""
+    },
+    "km-09": {
+      "time": 218.53,
+      "s": 9040.31,
+      "zone": "海底隧道",
+      "kmh": 169,
+      "hint": ""
+    },
+    "km-10": {
+      "time": 239.85,
+      "s": 10037.13,
+      "zone": "港口工业区",
+      "kmh": 168,
+      "hint": ""
+    },
+    "km-11": {
+      "time": 269.81,
+      "s": 11032.49,
+      "zone": "山顶公路",
+      "kmh": 145,
+      "hint": "↖  左弯"
+    },
+    "branch-2": {
+      "time": 293.57,
+      "s": 11597.83,
+      "zone": "山顶公路",
+      "kmh": 133,
+      "hint": "崖壁近道"
+    },
+    "km-12": {
+      "time": 303.1,
+      "s": 12034.67,
+      "zone": "山顶公路",
+      "kmh": 168,
+      "hint": "崖壁近道"
+    },
+    "km-13": {
+      "time": 325.74,
+      "s": 13032.65,
+      "zone": "山顶公路",
+      "kmh": 169,
+      "hint": ""
+    },
+    "km-14": {
+      "time": 351.1,
+      "s": 14032.78,
+      "zone": "灯塔广场",
+      "kmh": 168,
+      "hint": ""
+    }
+  },
+  "final": {
+    "display": {
+      "fps": 60,
+      "worstFrameMs": 16.9,
+      "drawCalls": 98,
+      "triangles": 264195,
+      "canvasWidth": 844,
+      "canvasHeight": 390,
+      "pixelRatio": 1,
+      "elapsedSeconds": 362.4,
+      "shadows": false,
+      "shadowMapSize": 0,
+      "frames": 21674,
+      "post": {
+        "quality": "off",
+        "bloom": false,
+        "hdr": false,
+        "radialBlur": 0,
+        "sceneSamples": 0,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 0
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 61,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": -1.9286521600060045,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 100,
+      "textures": 20,
+      "programs": 30
+    },
+    "racing": {
+      "vehicle": {
+        "x": -825.88,
+        "y": 6.02,
+        "z": -12926.97,
+        "heading": 0.178,
+        "speedKmh": 169,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 14420.14,
+        "d": 0.01,
+        "grade": -0.002,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 14,
+      "checkpointTotal": 14,
+      "progressPercent": 100,
+      "finished": true,
+      "falls": 0,
+      "resets": 0,
+      "phase": "finished",
+      "countdown": 0,
+      "raceTime": 359.38,
+      "splits": [
+        19.91,
+        40.52,
+        64.59,
+        89.17,
+        111.43,
+        138.95,
+        160.96,
+        185.67,
+        202.85,
+        233.15,
+        257.1,
+        291.93,
+        314.09,
+        334.42
+      ],
+      "rank": "S",
+      "failReason": null,
+      "bestTime": 359.38,
+      "timeLimit": 1200,
+      "maxFalls": 8,
+      "coins": 25,
+      "coinTotal": 52,
+      "simTime": 362.39,
+      "kind": "highway",
+      "trackLength": 14530,
+      "finishS": 14420,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 12,
+        "lineOpacity": 0.16
+      }
+    },
+    "track": {
+      "kind": "highway",
+      "totalLength": 14530,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14420,
+      "checkpointsS": [
+        826,
+        1642,
+        2690,
+        3638,
+        4492,
+        5394,
+        6346,
+        7502,
+        8306,
+        9724,
+        10664,
+        11546,
+        12498,
+        13398
+      ],
+      "fallY": -91,
+      "pieces": 42,
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 128.5,
+        "region": {
+          "zone": "灯塔广场",
+          "index": 8,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [
+          {
+            "fork": "山腰快线",
+            "lane": 0
+          },
+          {
+            "fork": "崖壁近道",
+            "lane": 1
+          }
+        ],
+        "stream": {
+          "index": 72,
+          "active": 4,
+          "near": 2,
+          "pending": 0,
+          "peak": 10,
+          "built": 214,
+          "disposed": 210,
+          "geometryMiB": 3.92,
+          "drawableBatches": 31,
+          "meanBuildMs": 4.62,
+          "p95BuildMs": 8.4,
+          "peakBuildMs": 75.2
+        },
+        "rigs": {
+          "hits": {
+            "traffic": 14
+          },
+          "last": "traffic",
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.8,
+          "meanAnimationUs": 53,
+          "peakAnimationMs": 1.1,
+          "poses": []
+        },
+        "fleet": {
+          "time": 362.394,
+          "total": 110,
+          "visible": [
+            {
+              "id": 44,
+              "s": 14394.737,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 61,
+              "s": 14304.141,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 26.83,
+        "materials": 14
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 25,
+        "total": 52
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "timing": {
+    "wallSeconds": 359.38,
+    "frames": 21499,
+    "interval": {
+      "min": 4.2,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 17,
+      "max": 92
+    },
+    "averageFPS": 59.83,
+    "over50ms": 18
+  },
+  "distributions": {
+    "calls": {
+      "min": 98,
+      "p50": 125,
+      "p95": 143,
+      "p99": 146,
+      "max": 149
+    },
+    "triangles": {
+      "min": 264827,
+      "p50": 299097,
+      "p95": 326215,
+      "p99": 337387,
+      "max": 340761
+    },
+    "textures": {
+      "min": 20,
+      "p50": 20,
+      "p95": 20,
+      "p99": 20,
+      "max": 20
+    },
+    "geometries": {
+      "min": 109,
+      "p50": 130,
+      "p95": 143,
+      "p99": 144,
+      "max": 145
+    },
+    "programs": {
+      "min": 29,
+      "p50": 30,
+      "p95": 30,
+      "p99": 30,
+      "max": 30
+    },
+    "active": {
+      "min": 5,
+      "p50": 10,
+      "p95": 10,
+      "p99": 10,
+      "max": 10
+    },
+    "geometryMiB": {
+      "min": 4.37,
+      "p50": 6.35,
+      "p95": 8.9,
+      "p99": 9.58,
+      "max": 9.58
+    },
+    "heapMiB": {
+      "min": 30.5,
+      "p50": 52.7,
+      "p95": 71.4,
+      "p99": 77.8,
+      "max": 81.4
+    }
+  },
+  "changes": [
+    [
+      0,
+      32,
+      "滨海城市"
+    ],
+    [
+      40.14,
+      1624.33,
+      "海滨高速"
+    ],
+    [
+      94.77,
+      3894.2,
+      "悬崖山路"
+    ],
+    [
+      149.8,
+      5824.18,
+      "跨海大桥"
+    ],
+    [
+      185.42,
+      7490.44,
+      "海底隧道"
+    ],
+    [
+      222.56,
+      9228.77,
+      "港口工业区"
+    ],
+    [
+      256.56,
+      10640.24,
+      "山顶公路"
+    ],
+    [
+      334.2,
+      13388.2,
+      "灯塔广场"
+    ]
+  ],
+  "flights": [],
+  "heapEnd": {
+    "usedMiB": 35.7,
+    "backingMiB": 17.46
+  },
+  "heapAfterGC": {
+    "usedMiB": 9.64,
+    "backingMiB": 15.41
+  },
+  "ended": "2026-12-28T08:46:49.177Z"
+}
