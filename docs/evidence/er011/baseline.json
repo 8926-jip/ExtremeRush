@@ -1,0 +1,90 @@
+{
+  "commit": "dba9f52",
+  "method": "Instantiate original TrackModel for each TRACK_SPECS entry, metres in station coordinates",
+  "data": {
+    "coast-straight": {
+      "spawnS": 40,
+      "startLineS": 50,
+      "finishS": 900,
+      "stationSpan": 860,
+      "total": 940,
+      "sampleCount": 471,
+      "pieces": 3,
+      "cp": 4,
+      "height": [
+        0,
+        0
+      ],
+      "rampsGaps": []
+    },
+    "stunt-skyway": {
+      "spawnS": 24,
+      "startLineS": 34,
+      "finishS": 1516,
+      "stationSpan": 1492,
+      "total": 1542,
+      "sampleCount": 772,
+      "pieces": 14,
+      "cp": 5,
+      "height": [
+        60,
+        121.5
+      ],
+      "rampsGaps": [
+        32,
+        28
+      ]
+    },
+    "obstacle-foundry": {
+      "spawnS": 24,
+      "startLineS": 34,
+      "finishS": 706,
+      "stationSpan": 682,
+      "total": 728,
+      "sampleCount": 365,
+      "pieces": 9,
+      "cp": 4,
+      "height": [
+        0,
+        0
+      ],
+      "rampsGaps": [],
+      "sliders": 8,
+      "hammers": 5
+    },
+    "highway-riviera": {
+      "spawnS": 24,
+      "startLineS": 34,
+      "finishS": 1770,
+      "stationSpan": 1746,
+      "total": 1800,
+      "sampleCount": 901,
+      "pieces": 14,
+      "cp": 4,
+      "height": [
+        0,
+        18
+      ],
+      "rampsGaps": [],
+      "traffic": 14
+    },
+    "physics-canyon": {
+      "spawnS": 24,
+      "startLineS": 34,
+      "finishS": 1058,
+      "stationSpan": 1034,
+      "total": 1096,
+      "sampleCount": 549,
+      "pieces": 18,
+      "cp": 5,
+      "height": [
+        0,
+        24
+      ],
+      "rampsGaps": [
+        26,
+        24
+      ]
+    }
+  }
+}
