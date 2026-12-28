@@ -15,6 +15,8 @@ const lenses: Record<string,Lens> = {
   head: ['前灯', 28, 19, 1.5,-.635,.57,-2.109],
   tail: ['尾灯', 152, 7, 1.92,-.46,.66,2.209],
   wing: ['尾翼', 128, 22, 2.97,-.29,1.07,1.89],
+  driver: ['驾驶位', 180, 14, 1.22, 0,.852,-.929],
+  rim: ['方向盘', 166, 29, .63, 0,.696,-.77],
   top: ['俯视', 90, 89, 6.48],
   right: ['右侧', -90, 4, 6.27], starboard: ['右前', -45, 11, 6.4,0,.54], aft: ['右后', -135, 10, 6.42,0,.59]
 }
@@ -106,13 +108,23 @@ async function boot() {
     mark('paint',id)
   }
   function setSpin(on:boolean) {
+    if (on && (view==='driver' || view==='rim')) setView('hero')
     controls.autoRotate=on
     $('spin').setAttribute('aria-pressed',String(on))
   }
   function setView(id:string) {
     if (!lenses[id]) return
+    dirty = true
     view = id
     setSpin(false)
+    const cabin = id==='driver' || id==='rim'
+    camera.fov = id==='driver'?56:id==='rim'?44:27
+    camera.updateProjectionMatrix()
+    controls.minAzimuthAngle = -Infinity
+    controls.maxAzimuthAngle = Infinity
+    controls.minPolarAngle = 0
+    controls.maxPolarAngle = Math.PI*.499
+    controls.maxDistance = 23
     const [,a,b,w,x=0,y=.636,z=0] = lenses[id]
     const minHeight = (id==='front'||id==='back') ? .67 : id==='wheel' ? .58 : .47
     const d = Math.max(w / camera.aspect, w * minHeight) / (2*Math.tan(camera.fov*Math.PI/360))
@@ -120,9 +132,17 @@ async function boot() {
     controls.enableDamping = false
     controls.update()
     controls.target.set(x,y,z)
-    controls.minDistance = w>4 ? 2.92 : .75
-    camera.position.set(-Math.sin(angle)*Math.cos(elev), Math.sin(elev), -Math.cos(angle)*Math.cos(elev))
-      .multiplyScalar(d).add(controls.target)
+    controls.minDistance = cabin ? .405 : w>4 ? 2.92 : .75
+    if (cabin) {
+      controls.maxDistance = id==='driver' ? .855 : .59
+      controls.minAzimuthAngle = -.53
+      controls.maxAzimuthAngle = .53
+      controls.minPolarAngle = 1.01
+      controls.maxPolarAngle = 1.53
+    }
+    if (id==='driver') camera.position.copy(asset.scene.getObjectByName('DriverEye')!.position)
+    else camera.position.set(-Math.sin(angle)*Math.cos(elev), Math.sin(elev), -Math.cos(angle)*Math.cos(elev))
+      .multiplyScalar(id==='rim' ? .535 : d).add(controls.target)
     controls.update()
     controls.enableDamping = true
     mark('angles',id)

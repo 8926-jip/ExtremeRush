@@ -7,15 +7,25 @@ import { chromium } from 'playwright-core'
 import validator from 'gltf-validator'
 
 const src = s => new URL(s,import.meta.url)
-const out = fileURLToPath(src('../../docs/evidence/er008_codex/review'))
+const candidate = process.argv.includes('--candidate')
+const bin = readFileSync(src(candidate?'../dist/workshop/GT-candidate.glb':'../assets/car/ER008-GT.glb'))
+const out = fileURLToPath(src('../../docs/evidence/er008_codex/'+(bin.includes('SteeringRim')?'interior-review':'review')))
 mkdirSync(out,{recursive:true})
-const bin = readFileSync(src('../assets/car/ER008-GT.glb'))
 const checksum = data => createHash('sha256').update(data).digest('hex')
 const {issues} = await validator.validateBytes(new Uint8Array(bin))
 assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,3)))
 const report = {glb:checksum(bin), issues, tests:{}, cameras:{}, android:'NOT TESTED'}
 const doc = JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)))
 const node = name => doc.nodes.find(n => n.name===name)
+const column = node('Column')
+if (column) {
+  const children=column.children.map(i=>doc.nodes[i].name)
+  assert(children.includes('SteeringRim')&&children.includes('Paddles_Weave'))
+  assert(node('SteeringRim').children.every(i=>doc.nodes[i].name.startsWith('Handwheel_')))
+  assert(node('Console_Dash')&&node('DriverEye'))
+  report.steering={column:column.translation,eye:node('DriverEye').translation,children}
+  report.tests.steeringRig='PASS'
+}
 assert.ok(doc.images.every(t=>!t.uri))
 assert.ok(!doc.buffers[0].uri)
 const axis=[]
@@ -42,7 +52,9 @@ try {
   const p=await browser.newPage({viewport:{width:1600,height:900},hasTouch:true})
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,350))})
-  const url=src('../dist/review/index.html')
+  const url=src(candidate?'../dist/candidate/index.html':'../dist/review/index.html')
+  const packed=readFileSync(new URL('assets/gt-data.js',url),'utf8')
+  assert(Buffer.from(packed.split('window.__ER_GT__="')[1].split('"')[0],'base64').equals(bin))
   const started=Date.now()
   await p.goto(url.href)
   await p.waitForFunction(()=>window.__CARVIEW_DEBUG__?.info().frames>0)
@@ -62,6 +74,7 @@ try {
   await shot('studio')
   const hashes=new Set()
   const ids=await p.locator('nav button').evaluateAll(nodes=>nodes.map(n=>n.id))
+  if(column)assert(ids.includes('driver')&&ids.includes('rim'))
   for(const id of ids) {
     await p.evaluate(id=>{window.__CARVIEW_DEBUG__.setView(id); window.__CARVIEW_DEBUG__.clean(true)},id)
     const hash=await shot(id)

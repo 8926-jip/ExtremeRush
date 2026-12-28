@@ -99,4 +99,5 @@ const optimized = Buffer.concat([header,padded,bin,...chunks])
 const {issues} = await validator.validateBytes(new Uint8Array(optimized))
 if(issues.numErrors || issues.numWarnings) throw Error(JSON.stringify(issues.messages.slice(0,10)))
 console.log('Validated', triangles, 'triangles,', optimized.length, 'bytes')
-writeFileSync(new URL('../../assets/car/ER008-GT.glb',import.meta.url),optimized)
+const target = process.argv.includes('--candidate') ? '../../dist/workshop/GT-candidate.glb' : '../../assets/car/ER008-GT.glb'
+writeFileSync(new URL(target,import.meta.url),optimized)

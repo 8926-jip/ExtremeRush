@@ -4,6 +4,7 @@ import io
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from body import Car, src, read_view, hub, parts, cut, unit
+from interior import instrument, interior
 
 car = Car()
 
@@ -16,11 +17,11 @@ def texture_height(h, scale):
 
 
 def palette():
-    # Whitelist two source maps. The license plate and the sidewalls both carried marks.
+    # Only the baked occlusion map survives. No donor plates, dashboard images or tyre marks.
     def image(i):
         return Image.open(io.BytesIO(read_view(src['images'][i]['bufferView'])))
     ao = car.texture(image(2).convert('L').resize((1024, 1024), Image.Resampling.LANCZOS))
-    dash = car.texture(image(6).convert('RGB'))
+    dash = car.texture(instrument())
     y, x = np.mgrid[:256, :256]
     weave = np.where(((x//8+y//8) % 4) < 2,
                      1+np.sin(x*pi/8)**2+.2*np.sin(x*pi),
@@ -57,7 +58,8 @@ def palette():
     p('Caliper', [.78, .053, .013], .31, .32, coat=.59)
     p('Leather', [.038, .046, .059], .06, .55, ao=ao, both=True)
     p('Suede', [.285, .037, .009], .11, .57, ao=ao, both=True)
-    p('Dash', [.9, .89, .84], .11, .37, color_map=dash)
+    p('Dash', [.08, .08, .08], .1, .43, color_map=dash, light=(1., 1., 1., 1.35))
+    car.doc['materials'][car.mats['Dash']]['emissiveTexture'] = dash
     p('Headlight', [.82, .92, 1.], .2, .18, light=(.62, .84, 1., 3.6), both=True)
     p('Running', [.88, .96, 1.], .17, .24, light=(.65, .84, 1., 1.7), both=True)
     p('Brake', [.52, .001, .004], .24, .22, light=(1., .002, .004, 2.7), both=True)
@@ -187,6 +189,9 @@ def donor():
                     pos[:, 1:] = (pos[:, 1:]-hub(w)[1:]) @ rot + hub(w)[1:]
                     n[:, 1:] = n[:, 1:] @ rot
         elif name.startswith('Interior'):
+            if name.startswith(('InteriorDash', 'InteriorSteeringWheel')) or name in (
+                    'InteriorSteeringDash', 'InteriorSteeringEmblem', 'InteriorSteeringCylinder'):
+                continue
             group = 'Cabin'
             # Set the hidden door liners just inside the skin. On the source body the gap at
             # the front arch is under 4 mm, smaller than the simplification error on the cabin.
@@ -483,4 +488,5 @@ if __name__ == '__main__':
     lamps()
     details()
     wing()
+    interior(car, outline)
     car.export('ER008-GT.glb')

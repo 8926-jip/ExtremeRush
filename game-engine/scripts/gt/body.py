@@ -234,8 +234,13 @@ class Car:
             return i
         body = link({'name': 'Chassis'})
         cabin = link({'name': 'Cabin'}, body)
-        link({'name': 'DriverEye', 'translation': [0., 1.025, -.296]}, cabin)
-        parents = {}
+        link({'name': 'DriverEye', 'translation': [0., 1.063, -.185]}, cabin)
+        # Interior modules are modelled in final Y-up metres. The fixed, tilted
+        # column carries both the paddle assembly and an independent steering shaft.
+        column = link({'name': 'Column', 'translation': [0., .642, -.755],
+                       'rotation': [-np.sin(.17), 0., 0., np.cos(.17)]}, cabin)
+        shaft = link({'name': 'SteeringRim'}, column)
+        parents = {'Console': (cabin, 0), 'Handwheel': (shaft, 0), 'Paddles': (column, 0)}
         for wheel in ['FrontL', 'FrontR', 'RearL', 'RearR']:
             center = game(hub('Wheel'+wheel)+[0, .23, 0])
             pivot = link({'name': 'Steer'+wheel, 'translation': center.tolist()})
@@ -246,14 +251,16 @@ class Car:
             data = {k: np.vstack([d[k] for d, _ in chunks]) for k in chunks[0][0]}
             offsets = np.cumsum([0]+[len(d['POSITION']) for d, _ in chunks])
             faces = np.concatenate([f + offsets[i] for i, (_, f) in enumerate(chunks)])
-            data['POSITION'] = game(data['POSITION'] + [0., .23, 0.])
-            data['NORMAL'] = unit(data['NORMAL'][:, [0, 2, 1]] / [-.926, 1.045, 1.045])
+            if name not in ('Console', 'Handwheel', 'Paddles'):
+                data['POSITION'] = game(data['POSITION'] + [0., .23, 0.])
+                data['NORMAL'] = unit(data['NORMAL'][:, [0, 2, 1]] / [-.926, 1.045, 1.045])
             if mat == 'Tread':
                 n = data['NORMAL']
                 t = unit(np.cross(n, [1., 0., 0.]))
                 side = -1. if name.endswith('L') else 1.
                 data['TANGENT'] = np.column_stack((side*t, np.full(len(t), side)))
-            all_pos.append(data['POSITION'])
+            if name not in ('Handwheel','Paddles'):
+                all_pos.append(data['POSITION'])
             parent, origin = parents.get(name, (cabin if name == 'Cabin' else body, 0))
             data['POSITION'] = data['POSITION'] - origin
             # Weld split edges only where all UVs and shading normals agree.
