@@ -1,10 +1,14 @@
 <template>
-  <view class="er-screen lv-page">
+  <view class="er-screen lv-page" :class="{ touring: large }">
     <image class="lv-bg" :src="cur.preview" mode="aspectFill" />
     <view class="lv-bg-mask" />
     <view class="er-bar">
       <view class="er-back lv-back" role="button" aria-label="返回主菜单" hover-class="er-press" @click="goBack" />
       <text class="er-title">赛事选择</text>
+      <view class="series">
+        <view id="large-series" role="button" :class="{ chosen:large }" @click="changeSeries(true)">长途挑战</view>
+        <view id="classic-series" role="button" :class="{ chosen:!large }" @click="changeSeries(false)">经典闯关</view>
+      </view>
       <view class="lv-top-right">
         <view v-if="adOn" id="btn-watch-ad" class="lv-reward" hover-class="er-press" @click="watchAd">
           <text>看广告 +{{ rewardCoins }}</text>
@@ -20,12 +24,23 @@
     <view class="lv-main" :class="{ 'with-ad': adOn && bannerAdpid }">
       <view class="lv-hero">
         <view class="event-label">
-          <view class="er-mark" /><text class="stage">STAGE 0{{ cur.index }}</text>
+          <view class="er-mark" /><text class="stage">{{ large ? cur.english : "STAGE 0" + cur.index }}</text>
           <text class="type">{{ cur.tag }}</text>
         </view>
         <text class="hero-name">{{ cur.name }}</text>
         <text class="hero-tag">{{ cur.tagline }}</text>
-        <view class="hero-grid">
+        <view v-if="large" class="features">
+          <text v-for="v in cur.tags" :key="v">{{ v }}</text>
+        </view>
+        <view v-if="large" class="tour-metrics">
+          <view class="distance">{{ cur.km }}<text>km</text></view>
+          <view class="tour-data">
+            <text>{{ cur.zones }} 个区域 · {{ cur.forks }} 条支线</text>
+            <text>{{ cur.checkpoints }} 门 · 限时 {{ cur.timeLimit / 60 }} 分钟</text>
+          </view>
+        </view>
+        <image v-if="large" class="course-trace" :src="cur.trace" mode="aspectFit" />
+        <view v-else class="hero-grid">
           <view class="cell"><text>时限</text><text class="value">{{ cur.timeLimit }}s</text></view>
           <view class="cell"><text>跌落上限</text><text class="value">{{ cur.maxFalls }}</text></view>
           <view class="cell"><text>赛道金币</text><text class="value gold">{{ cur.coins }}</text></view>
@@ -33,7 +48,7 @@
         <view class="targets">
           <text>目标用时</text>
           <view v-for="rank in ['S', 'A', 'B']" :key="rank" class="target">
-            <text class="grade">{{ rank }}</text><text>{{ cur['rank' + rank] }}s</text>
+            <text class="grade">{{ rank }}</text><text>{{ large ? fmt(cur['rank'+rank]).slice(0,5) : cur['rank'+rank]+'s' }}</text>
           </view>
         </view>
         <view class="hero-best">
@@ -50,7 +65,7 @@
           hover-class="er-press"
           @click="startCur"
         >
-          <template v-if="cur.unlocked"><text>开始比赛</text><view class="next" /></template>
+          <template v-if="cur.unlocked"><text>{{ launching ? '正在载入' : '开始比赛' }}</text><view class="next" /></template>
           <template v-else><view class="padlock" /><text>通关「{{ cur.prevName }}」后解锁</text></template>
         </view>
       </view>
@@ -67,15 +82,18 @@
           hover-class="er-press"
           @click="select(lv)"
         >
-          <text class="tab-no">0{{ lv.index }}</text>
+          <image v-if="large" class="preview" :src="lv.preview" mode="aspectFill" />
+          <text v-else class="tab-no">0{{ lv.index }}</text>
           <view class="tab-info">
             <text class="tab-name">{{ lv.name }}</text>
+            <text v-if="large" class="tab-distance">{{ lv.km }} km</text>
             <view class="difficulty">
               <text>难度</text>
               <view v-for="n in 5" :key="n" class="meter" :class="{ lit: lv.stars >= n }" />
             </view>
           </view>
           <view v-if="!lv.unlocked" class="padlock" />
+          <text v-else-if="large && !lv.rank" class="available">已开放</text>
           <text v-else-if="lv.rank" class="grade">{{ lv.rank }}</text>
           <view v-else class="next" />
         </view>
@@ -90,6 +108,7 @@
 
 <script>
 // Same driving renderer and GT as in-game. See game-engine/scripts/photography.mjs.
+import { LARGE_MAPS } from '../../common/mapCatalog.js'
 import { loadProgress, saveProgress, levelUnlocked } from '../../common/progress.js'
 import {
   adSupported,
@@ -185,7 +204,9 @@ export default {
   data() {
     return {
       progress: { coins: 0, cleared: {} },
-      selectedId: 'coast-straight',
+      selectedId: 'sky-ring',
+      large: true,
+      launching: false,
       levels: [],
       // 广告入口：仅 App 端 + 已填正式 adpid 才渲染（未填时整块不出现，避免点了弹报错窗）
       adOn: adSupported() && hasRealAdpid('rewarded'),
@@ -204,6 +225,7 @@ export default {
     }
   },
   onShow() {
+    this.launching = false
     this.refresh()
     if (this.adOn) {
       this.rewardLeft = rewardLeft()
@@ -245,7 +267,8 @@ export default {
         console.warn('[levels] 读取进度失败', err)
       }
       this.progress = p
-      const list = META.map((m, i) => {
+      const catalog = this.large ? LARGE_MAPS : META
+      const list = catalog.map((m, i) => {
         const rec = p.cleared && p.cleared[m.id] ? p.cleared[m.id] : null
         let best = 0
         try {
@@ -256,16 +279,22 @@ export default {
         if (!best && rec && rec.time > 0) best = rec.time
         return {
           ...m,
-          unlocked: levelUnlocked(i + 1, p),
+          unlocked: levelUnlocked(m.index, p),
           rank: rec && rec.rank ? rec.rank : null,
           best,
-          prevName: i > 0 ? META[i - 1].name : ''
+          prevName: i > 0 ? catalog[i - 1].name : ''
         }
       })
       this.levels = list
       if (!list.some((l) => l.id === this.selectedId)) this.selectedId = list[0].id
     },
+    changeSeries(large) {
+      if (this.launching || this.large === large) return
+      this.large = large
+      this.refresh()
+    },
     select(lv) {
+      if (this.launching) return
       this.selectedId = lv.id
     },
     fmt(seconds) {
@@ -281,14 +310,16 @@ export default {
     },
     startCur() {
       const lv = this.cur
-      if (!lv) return
+      if (!lv || this.launching) return
       if (!lv.unlocked) {
         uni.showToast({ title: '未解锁：先通关「' + lv.prevName + '」', icon: 'none' })
         return
       }
+      this.launching = true
       uni.navigateTo({
         url: '/pages/game/game?level=' + lv.id,
         fail: (err) => {
+          this.launching = false
           console.error('[levels] 进入关卡失败', err)
           uni.showToast({ title: '无法进入关卡', icon: 'none' })
         }
@@ -472,4 +503,59 @@ export default {
   .with-ad .hero-best, .with-ad .difficulty { display: none; }
   .with-ad .hero-grid, .with-ad .targets, .with-ad .btn-start { margin-top: 1vh; }
 }
+.series, .series > view, .features, .tour-metrics { display:flex; align-items:center; }
+.series { margin-left:3vw; gap:2.25vw; height:100%; }
+.series > view {
+  height:100%; font-weight:800; line-height:1.2; font-size:var(--label); padding:0 .3em;
+  opacity:.71; cursor:pointer; border-bottom:.26em solid transparent;
+}
+.series > .chosen { border-color:var(--accent); opacity:1; }
+.touring .lv-hero { width:min(30vw,54vh); }
+.touring .hero-name { margin:.7vh 0; }
+.touring .hero-tag { display:none; }
+.features { gap:1.45em; font-size:var(--small); font-weight:600; color:#e1e8f2; }
+.features > text + text { position:relative; }
+.features > text + text::before { content:""; position:absolute; left:-.85em; top:.2em; background:#ff743d; width:2px; height:1em; transform:skew(-21deg); }
+.tour-metrics { margin:4.8vh 0 1vh; gap:1.6vw; }
+.distance { display:flex; align-items:baseline; gap:.12em; flex:none; white-space:nowrap; font:italic 800 clamp(32px,min(4vw,7.5vh),92px)/1.1 var(--figure); }
+.distance text { font-size:.46em; }
+.tour-data { display:grid; flex:none; gap:.3em; font-size:var(--small); color:#dce3ef; white-space:nowrap; }
+.course-trace { display:block; width:94%; height:9vh; margin:0 0 .5vh; }
+.touring .targets { margin:0; }
+.touring .btn-start { margin-top:3.3vh; }
+.touring .lv-rail { width:min(27.7vw,53vh); height:50vh; grid-template-rows:repeat(3,minmax(0,1fr)); gap:1.1vh; }
+.touring .lv-tab { gap:1.13vw; padding:0 1.35vw 0 0; border-left-width:.38vw; position:relative; }
+.touring .preview { height:100%; width:34%; }
+.touring .tab-name { font-size:clamp(15px,min(1.85vw,3.2vh),36px); }
+.tab-distance { font:italic 800 clamp(16px,min(1.5vw,2.8vh),31px)/1 var(--figure); }
+.available { font-size:var(--small); opacity:.84; }
+.touring .difficulty { font-size:clamp(9px,1.32vh,14px); }
+@media (max-height:540px), (max-width:920px) {
+  .touring .lv-rail { width:29vw; height:60vh; }
+  .touring .lv-tab { padding-right:1vw; }
+  .touring .preview { width:29%; }
+  .touring .lv-hero { width:max(31vw,212px); }
+  .tour-metrics { gap:1.3vw; margin:2.5vh 0 .5vh; }
+  .tour-data { font-size:10px; white-space:nowrap; }
+  .touring .btn-start { margin-top:2.4vh; }
+  .touring .targets { display:none; }
+  .touring .tab-name { font-size:clamp(14px,1.9vw,20px); }
+  .touring .hero-best { margin-top:.85vh; }
+  .touring .difficulty text { display:none; }
+  .touring .available { white-space:nowrap; }
+  .course-trace { height:10vh; }
+  .touring .tab-info { gap:.75vh; }
+  .series > view { font-size:12px; }
+}
+@media (max-width:740px), (max-height:350px) {
+  .touring .lv-rail{width:max(28vw,156px);}
+  .touring .lv-hero{width:205px;}
+  .touring .tour-metrics{margin-top:1.9vh;}
+  .course-trace { height:8vh; }
+  .touring .distance {font-size:29px;}
+  .touring .preview{width:25%;}
+  .touring .available{font-size:10px;}
+  .touring .tab-distance{font-size:14px;}
+}
+.with-ad .course-trace { display:none; }
 </style>

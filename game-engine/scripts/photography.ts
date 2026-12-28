@@ -25,7 +25,7 @@ window.frameEvent = async ([event,s,lateral,yaw,distance,h,fov,tx,ty,shift])=>{
   if(event!==last) {
     if(race) throw new Error('Use a new document for each course')
     await ensureCarTemplate()
-    if (event===1) await prepareCoast('high')
+    if (event===1||event>=6) await prepareCoast('high')
     race = new RacingScene(scene,renderer,{input,level:LEVELS[event-1],shadowMapSize:2048,fxQuality:'high'})
     race.resize(W,H)
     releaseCoastImages()
@@ -41,6 +41,7 @@ window.frameEvent = async ([event,s,lateral,yaw,distance,h,fov,tx,ty,shift])=>{
   c.lookAt(v.x+tx,v.y+ty,v.z)
   c.setViewOffset(W,H,W*shift,0,W,H)
   c.updateProjectionMatrix()
+  if(event>=6)race!['track'].updateDynamic(0,c)
   renderer.info.reset()
   renderer.render(scene,c)
   return {v,eye:c.position.toArray(), model:race!.getCarSnapshot(), triangles:renderer.info.render.triangles}

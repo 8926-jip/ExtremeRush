@@ -60,7 +60,7 @@ footer{position:absolute;bottom:var(--b)}
 .routes,.record{display:flex;align-items:center;gap:1.03em}
 .best b{color:white;font:italic 800 1.29em/1 var(--figure);letter-spacing:.02em}
 #level-dots{display:flex;gap:3px;transform:skew(-19deg)}
-#level-dots i{width:1.35em;height:.47em;background:#7a87986b}
+#level-dots i{width:.77em;height:.47em;background:#7a87986b}
 #level-dots .done{background:var(--accent)}
 .car-plate{right:var(--r);display:flex;gap:1.8vw;align-items:center;text-align:right}
 .plate-nav{display:flex;align-items:center;gap:.3em;font:italic 800 var(--label)/1 var(--figure)}

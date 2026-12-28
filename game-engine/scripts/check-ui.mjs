@@ -11,7 +11,7 @@ assert(existsSync(join(dist,'index.html')) && existsSync(join(dist,'hybrid/html/
   'Pass the HBuilderX H5 build directory containing index.html and hybrid/html/game.')
 const stage = process.argv.find(arg=>arg.startsWith('--name='))?.slice(7) || 'ui'
 assert(/^[a-zA-Z0-9_-]+$/.test(stage))
-const out = join(root, process.argv.includes('--save') ? 'docs/evidence/er008_codex/'+stage : '.tmp-verify/scene')
+const out = join(root, process.argv.includes('--save') ? 'docs/evidence/er011/host/'+stage : '.tmp-verify/scene')
 mkdirSync(out,{recursive:true})
 const types={'.js':'application/javascript','.css':'text/css','.html':'text/html; charset=utf-8','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json','.png':'image/png'}
 const server = createServer((req,res)=>{
@@ -203,6 +203,10 @@ try {
   await p.evaluate(()=>document.fonts.ready)
   results.fonts=await p.evaluate(()=>[...document.fonts].map(f=>[f.family,f.status]))
   assert(results.fonts.filter(([name,s])=>name.startsWith('ER')&&s==='loaded').length===2)
+  await layouts(p,'large',['.lv-back','.er-title','.lv-wallet','.series','.lv-hero','.lv-tab'])
+  assert.equal(await p.locator('.lv-tab:not(.locked)').count(),3)
+  await p.tap('#classic-series')
+  await p.waitForSelector('.lv-tab[data-id=coast-straight]')
   await layouts(p,'events',['.lv-back','.er-title','.lv-wallet','.lv-hero','.lv-tab'])
   assert.equal(await p.locator('.lv-tab.locked').count(),4)
   for(let i=1;i<=4;i++){
@@ -274,10 +278,11 @@ try {
   results.race.coins={before:20,earnedOnTrack:end.race.coins,saved:saved.coins}
   await f.tap('#btn-result-exit')
   f=await host('menu')
-  assert.equal(await f.innerText('#clear-count'),'1 / 5')
+  assert.equal(await f.innerText('#clear-count'),'1 / 8')
   assert.equal(await f.innerText('#best-time'),formatted)
   await shot('progress')
   await f.tap('#btn-start')
+  await p.tap('#classic-series')
   await p.waitForSelector('.lv-tab[data-id=stunt-skyway]:not(.locked)')
   assert.equal(await p.innerText('.hero-best .record'),formatted)
   await p.tap('.lv-tab[data-id=stunt-skyway]')

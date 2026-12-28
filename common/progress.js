@@ -2,6 +2,7 @@
 // - 进度保存在 uni storage 的 er_progress：金币、已购车辆、当前出战车辆、每辆车四项升级等级、各关通关记录。
 // - 车辆与升级公式是引擎 game-engine/src/vehicle/Vehicles.ts 的镜像（引擎按 query 的 car/upg 自己算一遍），
 //   两处的车辆基础值与升级系数必须保持一致；改动时请同步修改两个文件。
+import { LARGE_MAPS } from './mapCatalog.js'
 const PROGRESS_KEY = 'er_progress'
 
 export const UPGRADE_MAX = 5
@@ -50,7 +51,13 @@ export const RANK_BONUS = { S: 150, A: 90, B: 50, C: 20 }
 export const RANK_ORDER = { C: 1, B: 2, A: 3, S: 4 }
 
 // 关卡顺序（闯关解锁：前一关通关后才解锁下一关）
-export const LEVEL_IDS = ['coast-straight', 'stunt-skyway', 'obstacle-foundry', 'highway-riviera', 'physics-canyon']
+export const CLASSIC_IDS = ['coast-straight', 'stunt-skyway', 'obstacle-foundry', 'highway-riviera', 'physics-canyon']
+export const LEVEL_IDS = [...CLASSIC_IDS, ...LARGE_MAPS.map(event => event.id)]
+
+export function levelIdFor(raw) {
+  const key=String(raw)
+  return LEVEL_IDS.find((id,i)=>id===key||String(i+1)===key) || null
+}
 
 export const CAR_UPGRADE_GAIN = {
   accelPerLevel: 0.07,
@@ -160,7 +167,8 @@ export function upgradeCost(currentLevel) {
 
 /** 闯关解锁：第 1 关默认解锁；第 N 关需已通关第 N-1 关 */
 export function levelUnlocked(index, progress) {
-  if (index <= 1) return true
+  if (!Number.isInteger(index) || index < 1 || index > LEVEL_IDS.length) return false
+  if (index === 1 || index > CLASSIC_IDS.length) return true
   const prevId = LEVEL_IDS[index - 2]
   return !!(progress && progress.cleared && progress.cleared[prevId])
 }

@@ -17,7 +17,7 @@ const node=join(plugins,'node',process.platform==='win32'?'node.exe':'node')
 assert(existsSync(node)&&existsSync(bin),'Install the HBuilderX uni-app Vue 3 compiler.')
 const base=join(root,'.tmp-verify')
 mkdirSync(base,{recursive:true})
-const workspace=mkdtempSync(join(base,'er008-host-'))
+const workspace=mkdtempSync(join(base,'er011-host-'))
 const input=join(workspace,'input')
 mkdirSync(input)
 for(const name of ['hybrid','common','pages','static','main.js','App.vue','pages.json','index.html','manifest.json']){
@@ -43,7 +43,7 @@ try{
     const decoded=Buffer.from(gt.split('window.__ER_GT__="')[1].split('"')[0],'base64')
     assert.equal(createHash('sha256').update(decoded).digest('hex'),model)
     let verified=0
-    for(const folder of ['hybrid/html/game','static/er008']){
+    for(const folder of ['hybrid/html/game','static/er008','static/er011']){
       const src=join(input,folder)
       for(const f of readdirSync(src,{recursive:true,withFileTypes:true}).filter(e=>e.isFile())){
         const from=join(f.parentPath,f.name)

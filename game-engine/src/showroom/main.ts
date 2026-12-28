@@ -31,7 +31,8 @@ interface Progress {
   cleared: Record<string, ClearedRec>
 }
 
-const LEVEL_IDS = ['coast-straight', 'stunt-skyway', 'obstacle-foundry', 'highway-riviera', 'physics-canyon']
+import { LEVELS } from '../gameplay/Levels'
+const LEVEL_IDS = LEVELS.map(level=>level.id)
 const UPGRADE_INFO: Array<{ key: string; name: string; desc: string }> = [
   { key: 'engine', name: '引擎', desc: '加速 +7% / 级' },
   { key: 'speed', name: '极速', desc: '极速 +2.5% / 级' },

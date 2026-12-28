@@ -1,0 +1,136 @@
+{
+  "tests": {
+    "returnFromSelection": "PASS",
+    "sky-ring": "PASS",
+    "iron-inferno": "PASS",
+    "coast-rush": "PASS",
+    "coast-straight": "PASS",
+    "stunt-skyway": "PASS",
+    "obstacle-foundry": "PASS",
+    "highway-riviera": "PASS",
+    "physics-canyon": "PASS",
+    "invalidLevel": "PASS",
+    "console": "PASS"
+  },
+  "started": "2026-12-28T07:53:05.020Z",
+  "browser": "159.0.8154.113",
+  "errors": [],
+  "android": "NOT TESTED",
+  "screens": [
+    "choose-sky-ring",
+    "compact-sky-ring",
+    "loaded-sky-ring",
+    "pause-sky-ring",
+    "choose-iron-inferno",
+    "compact-iron-inferno",
+    "loaded-iron-inferno",
+    "pause-iron-inferno",
+    "choose-coast-rush",
+    "compact-coast-rush",
+    "loaded-coast-rush",
+    "pause-coast-rush",
+    "loaded-coast-straight",
+    "pause-coast-straight",
+    "loaded-stunt-skyway",
+    "pause-stunt-skyway",
+    "loaded-obstacle-foundry",
+    "pause-obstacle-foundry",
+    "loaded-highway-riviera",
+    "pause-highway-riviera",
+    "loaded-physics-canyon",
+    "pause-physics-canyon",
+    "invalid-selection"
+  ],
+  "runs": [
+    {
+      "id": "sky-ring",
+      "observedMs": 2563,
+      "loaded": {
+        "id": "sky-ring",
+        "index": 6,
+        "name": "天空之环"
+      },
+      "checkpoints": 16,
+      "assets": "ER-008 GT"
+    },
+    {
+      "id": "iron-inferno",
+      "observedMs": 930,
+      "loaded": {
+        "id": "iron-inferno",
+        "index": 7,
+        "name": "机械炼狱"
+      },
+      "checkpoints": 13,
+      "assets": "ER-008 GT"
+    },
+    {
+      "id": "coast-rush",
+      "observedMs": 1377,
+      "loaded": {
+        "id": "coast-rush",
+        "index": 8,
+        "name": "海岸狂飙"
+      },
+      "checkpoints": 14,
+      "assets": "ER-008 GT"
+    },
+    {
+      "id": "coast-straight",
+      "observedMs": 1979,
+      "loaded": {
+        "id": "coast-straight",
+        "index": 1,
+        "name": "海景直道"
+      },
+      "checkpoints": 4,
+      "assets": "ER-008 GT"
+    },
+    {
+      "id": "stunt-skyway",
+      "observedMs": 598,
+      "loaded": {
+        "id": "stunt-skyway",
+        "index": 2,
+        "name": "云端回环"
+      },
+      "checkpoints": 5,
+      "assets": "ER-008 GT"
+    },
+    {
+      "id": "obstacle-foundry",
+      "observedMs": 634,
+      "loaded": {
+        "id": "obstacle-foundry",
+        "index": 3,
+        "name": "钢构回廊"
+      },
+      "checkpoints": 4,
+      "assets": "ER-008 GT"
+    },
+    {
+      "id": "highway-riviera",
+      "observedMs": 719,
+      "loaded": {
+        "id": "highway-riviera",
+        "index": 4,
+        "name": "山海长路"
+      },
+      "checkpoints": 4,
+      "assets": "ER-008 GT"
+    },
+    {
+      "id": "physics-canyon",
+      "observedMs": 639,
+      "loaded": {
+        "id": "physics-canyon",
+        "index": 5,
+        "name": "峡谷试炼"
+      },
+      "checkpoints": 5,
+      "assets": "ER-008 GT"
+    }
+  ],
+  "method": "Compiled H5 navigation, views, pause, back, invalid id and classic entries.",
+  "ended": "2026-12-28T07:53:31.021Z"
+}

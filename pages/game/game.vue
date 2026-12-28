@@ -5,29 +5,16 @@
     项目根目录 hybrid/html 目录下，src 写为 /hybrid/html/game/index.html。
     uni-app 不参与每帧 3D 渲染；Vue 层与引擎只通过 query（进）+ uni.postMessage（出）通信。
   -->
-  <web-view :src="gameUrl" @message="onWebMessage"></web-view>
+  <web-view v-if="gameUrl" :src="gameUrl" @message="onWebMessage"></web-view>
 </template>
 
 <script>
 // 游戏页：把设置 / 关卡 / 车辆与升级拼进 web-view 的 query；
 // 接收引擎消息（exit 返回主菜单、result 回传成绩：最佳成绩、通关评级、金币入账）
-import { loadProgress, saveProgress, applyResult } from '../../common/progress.js'
+import { loadProgress, saveProgress, applyResult, levelIdFor } from '../../common/progress.js'
 import { adSupported, hasRealAdpid, preloadInterstitial, showInterstitialAd } from '../../common/ad.js'
 const SETTINGS_KEY = 'er_settings'
 const BEST_KEY_PREFIX = 'er_best_'
-const LEVEL_MAP = {
-  '1': 'coast-straight',
-  '2': 'stunt-skyway',
-  '3': 'obstacle-foundry',
-  '4': 'highway-riviera',
-  '5': 'physics-canyon',
-  'coast-straight': 'coast-straight',
-  'stunt-skyway': 'stunt-skyway',
-  'obstacle-foundry': 'obstacle-foundry',
-  'highway-riviera': 'highway-riviera',
-  'physics-canyon': 'physics-canyon'
-}
-
 // H5 端的消息监听必须是模块级单例：uni-app H5 的页面栈可能同时保留多个游戏页实例，
 // 若每个实例各自 window.addEventListener('message')，同一个 result 会被多个旧实例重复结算（金币/通关次数翻倍）。
 // 这里只装一次监听，并只把消息交给当前处于前台的游戏页实例；lastResultId 另做模块级去重兜底。
@@ -45,7 +32,7 @@ function ensureH5Listener() {
 
 export default {
   data() {
-    return { gameUrl: '/hybrid/html/game/index.html', lastResultId: '' }
+    return { gameUrl: '', levelId: '', lastResultId: '' }
   },
   onShow() {
     // #ifdef H5
@@ -54,7 +41,13 @@ export default {
   },
   onLoad(options) {
     const rawLevel = String((options && options.level) || '1')
-    const levelId = LEVEL_MAP[rawLevel] || 'coast-straight'
+    const levelId = levelIdFor(rawLevel)
+    if (!levelId) {
+      uni.showToast({ title: '未找到该赛事', icon: 'none' })
+      uni.redirectTo({ url: '/pages/levels/levels' })
+      return
+    }
+    this.levelId = levelId
 
     let settings = { sound: true, quality: 'high' }
     try {
@@ -121,6 +114,7 @@ export default {
         return
       }
       if (msg.kind === 'result') {
+        if (msg.levelId !== this.levelId) return
         // 同一次结算只处理一次（防止通道异常重复投递导致金币重复入账）；
         // 实例级 + 模块级双重去重（H5 页面栈保留旧实例时，跨实例也只入账一次）
         if (msg.resultId) {

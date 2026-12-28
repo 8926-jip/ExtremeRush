@@ -284,7 +284,8 @@ export const TRACK_SPECS: Record<string, TrackSpec> = {
   'physics-canyon': physics
 }
 
-/** 未匹配到关卡 id 时回退到基础直道 */
+/** 仅在经典赛道注册表查找，禁止静默驶入其它地图 */
 export function getTrackSpec(levelId: string): TrackSpec {
-  return TRACK_SPECS[levelId] ?? coast
+  if (!Object.prototype.hasOwnProperty.call(TRACK_SPECS,levelId)) throw Error('未登记的经典赛道')
+  return TRACK_SPECS[levelId]
 }

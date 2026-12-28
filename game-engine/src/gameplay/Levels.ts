@@ -91,11 +91,12 @@ export const LEVELS: LevelConfig[] = [
   ...courses.map(c=>c.level)
 ]
 
-/** 按 query 的 level 参数匹配关卡（支持序号 "1" 或 id "coast-straight"），无法匹配时回退第一关 */
+/** 按 query 的 level 参数匹配关卡（支持序号 "1" 或 id "coast-straight"），省略参数时使用第一关，拒绝未知 id */
 export function findLevel(raw: string | null): LevelConfig {
   if (raw) {
     const hit = LEVELS.find((l) => l.id === raw || String(l.index) === raw)
     if (hit) return hit
+    throw new Error('未找到该赛事，请返回赛事选择')
   }
   return LEVELS[0]
 }
