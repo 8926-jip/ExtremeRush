@@ -1,0 +1,620 @@
+{
+  "id": "iron-inferno",
+  "quality": "high",
+  "engine": "ff21bc29aec77b96ddb1bc5cfe3b2631fd040a3a34b9f94cd573264820628091",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T04:50:36.108Z",
+  "tests": {
+    "load": "PASS",
+    "completeRun": "PASS",
+    "routeChoice": "PASS",
+    "idle": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "observedMs": 3165,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 18.1,
+      "drawCalls": 156,
+      "triangles": 383386,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 3,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 66,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 121,
+      "textures": 33,
+      "programs": 34
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 13,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 14,
+      "coins": 0,
+      "coinTotal": 38,
+      "simTime": 0.12,
+      "kind": "obstacle",
+      "trackLength": 11750,
+      "finishS": 11640,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "obstacle",
+      "totalLength": 11750,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 11640,
+      "checkpointsS": [
+        862,
+        1770,
+        2496,
+        3384,
+        3908,
+        4796,
+        5838,
+        6498,
+        7734,
+        8706,
+        9630,
+        9828,
+        10840
+      ],
+      "fallY": -62,
+      "pieces": 36,
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 261.5,
+        "region": {
+          "zone": "工业入口",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.66,
+          "drawableBatches": 46,
+          "meanBuildMs": 6.61,
+          "p95BuildMs": 8.5,
+          "peakBuildMs": 10.4
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0,
+          "meanAnimationUs": 0,
+          "peakAnimationMs": 0,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 38
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Real-time keyboard events from a course follower. No warp, forced result, clock change or game state writes.",
+  "pace": "conservative",
+  "lane": 0,
+  "heapStart": {
+    "usedMiB": 17.36,
+    "backingMiB": 30.84
+  },
+  "shots": {
+    "km-00": {
+      "time": 4.62,
+      "s": 100.8,
+      "zone": "工业入口",
+      "kmh": 62,
+      "hint": ""
+    },
+    "km-01": {
+      "time": 60.98,
+      "s": 1033.16,
+      "zone": "工业入口",
+      "kmh": 62,
+      "hint": ""
+    },
+    "km-02": {
+      "time": 119.38,
+      "s": 2034.35,
+      "zone": "重型机械区",
+      "kmh": 61,
+      "hint": "右弯  ↗"
+    },
+    "km-03": {
+      "time": 178.94,
+      "s": 3035.88,
+      "zone": "重型机械区",
+      "kmh": 62,
+      "hint": "外侧冷却道"
+    },
+    "km-04": {
+      "time": 238.41,
+      "s": 4035.93,
+      "zone": "巨锤挑战区",
+      "kmh": 61,
+      "hint": "回旋锤    32 m"
+    },
+    "km-05": {
+      "time": 297.04,
+      "s": 5036.17,
+      "zone": "巨锤挑战区",
+      "kmh": 62,
+      "hint": "横移挡板    84 m"
+    },
+    "km-06": {
+      "time": 355.88,
+      "s": 6034.74,
+      "zone": "熔炉核心",
+      "kmh": 62,
+      "hint": "伸缩臂    83 m"
+    },
+    "km-07": {
+      "time": 424.51,
+      "s": 7036.3,
+      "zone": "熔炉核心",
+      "kmh": 62,
+      "hint": ""
+    },
+    "km-08": {
+      "time": 482.62,
+      "s": 8033.63,
+      "zone": "机械运输区",
+      "kmh": 61,
+      "hint": "窄轨    104 m"
+    },
+    "km-09": {
+      "time": 542.62,
+      "s": 9036.06,
+      "zone": "机械运输区",
+      "kmh": 62,
+      "hint": "传输回廊"
+    },
+    "km-10": {
+      "time": 604.22,
+      "s": 10033.84,
+      "zone": "终极机械竞技场",
+      "kmh": 61,
+      "hint": "伸缩臂    62 m"
+    },
+    "km-11": {
+      "time": 668.12,
+      "s": 11034.79,
+      "zone": "终极机械竞技场",
+      "kmh": 54,
+      "hint": "横移桥    121 m"
+    }
+  },
+  "final": {
+    "display": {
+      "fps": 58,
+      "worstFrameMs": 18.1,
+      "drawCalls": 117,
+      "triangles": 335614,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 706.5,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 40607,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 66,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": -0.06753151847954063,
+      "spin": -0.47296139105545,
+      "brakeIntensity": 2.7,
+      "rimAngle": -0.324151288701795,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 95,
+      "textures": 34,
+      "programs": 35
+    },
+    "racing": {
+      "vehicle": {
+        "x": 1317.21,
+        "y": 52,
+        "z": -8774.63,
+        "heading": -0.005,
+        "speedKmh": 62,
+        "steerAngle": -0.061,
+        "yawRate": -0.394,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 11640.11,
+        "d": -0.02,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 13,
+      "checkpointTotal": 13,
+      "progressPercent": 100,
+      "finished": true,
+      "falls": 0,
+      "resets": 0,
+      "phase": "finished",
+      "countdown": 0,
+      "raceTime": 703.47,
+      "splits": [
+        51.04,
+        103.92,
+        146.23,
+        200.46,
+        230.95,
+        282.54,
+        344.4,
+        382.87,
+        465.14,
+        521.83,
+        578.83,
+        590.36,
+        651.41
+      ],
+      "rank": "B",
+      "failReason": null,
+      "bestTime": 703.47,
+      "timeLimit": 1200,
+      "maxFalls": 14,
+      "coins": 20,
+      "coinTotal": 38,
+      "simTime": 706.49,
+      "kind": "obstacle",
+      "trackLength": 11750,
+      "finishS": 11640,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "obstacle",
+      "totalLength": 11750,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 11640,
+      "checkpointsS": [
+        862,
+        1770,
+        2496,
+        3384,
+        3908,
+        4796,
+        5838,
+        6498,
+        7734,
+        8706,
+        9630,
+        9828,
+        10840
+      ],
+      "fallY": -62,
+      "pieces": 36,
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 261.5,
+        "region": {
+          "zone": "终极机械竞技场",
+          "index": 6,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [
+          {
+            "fork": "检修近道",
+            "lane": 0
+          },
+          {
+            "fork": "横移桥捷径",
+            "lane": 0
+          }
+        ],
+        "stream": {
+          "index": 58,
+          "active": 4,
+          "near": 2,
+          "pending": 0,
+          "peak": 10,
+          "built": 171,
+          "disposed": 167,
+          "geometryMiB": 4.12,
+          "drawableBatches": 49,
+          "meanBuildMs": 4.62,
+          "p95BuildMs": 7.3,
+          "peakBuildMs": 10.4
+        },
+        "rigs": {
+          "hits": {
+            "gate": 2,
+            "hammer": 7,
+            "lift": 2,
+            "slider": 1
+          },
+          "last": "lift",
+          "nearby": 0,
+          "meanUpdateUs": 5,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 23,
+          "peakAnimationMs": 0.2,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 20,
+        "total": 38
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "timing": {
+    "wallSeconds": 703.47,
+    "frames": 40440,
+    "interval": {
+      "min": 16.9,
+      "p50": 17.2,
+      "p95": 18.1,
+      "p99": 18.2,
+      "max": 36
+    },
+    "averageFPS": 57.49,
+    "over50ms": 0
+  },
+  "distributions": {
+    "calls": {
+      "min": 117,
+      "p50": 169,
+      "p95": 190,
+      "p99": 197,
+      "max": 201
+    },
+    "triangles": {
+      "min": 335614,
+      "p50": 403644,
+      "p95": 422798,
+      "p99": 432010,
+      "max": 439084
+    },
+    "textures": {
+      "min": 33,
+      "p50": 33,
+      "p95": 34,
+      "p99": 34,
+      "max": 34
+    },
+    "geometries": {
+      "min": 95,
+      "p50": 141,
+      "p95": 166,
+      "p99": 172,
+      "max": 172
+    },
+    "programs": {
+      "min": 34,
+      "p50": 34,
+      "p95": 35,
+      "p99": 35,
+      "max": 35
+    },
+    "active": {
+      "min": 4,
+      "p50": 10,
+      "p95": 10,
+      "p99": 10,
+      "max": 10
+    },
+    "geometryMiB": {
+      "min": 4.12,
+      "p50": 8.71,
+      "p95": 9.86,
+      "p99": 10.64,
+      "max": 10.64
+    },
+    "heapMiB": {
+      "min": 30.1,
+      "p50": 46.4,
+      "p95": 57.7,
+      "p99": 62.6,
+      "max": 65.5
+    }
+  },
+  "changes": [
+    [
+      0,
+      32,
+      "工业入口"
+    ],
+    [
+      103.92,
+      1770.08,
+      "重型机械区"
+    ],
+    [
+      229.55,
+      3884.11,
+      "巨锤挑战区"
+    ],
+    [
+      343.68,
+      5826.03,
+      "熔炉核心"
+    ],
+    [
+      464.55,
+      7724.11,
+      "机械运输区"
+    ],
+    [
+      588.95,
+      9804.2,
+      "终极机械竞技场"
+    ]
+  ],
+  "flights": [],
+  "heapEnd": {
+    "usedMiB": 35.82,
+    "backingMiB": 17.38
+  },
+  "heapAfterGC": {
+    "usedMiB": 10.22,
+    "backingMiB": 15.28
+  },
+  "ended": "2026-12-28T05:02:26.996Z"
+}
