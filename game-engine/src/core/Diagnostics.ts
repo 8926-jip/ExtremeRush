@@ -82,6 +82,21 @@ export function detectWebGLSupport(): WebGLSupportInfo {
   return info
 }
 
+/** Evaluate complete time windows. Alternating 16 / 50 ms frames are a 30 FPS workload. */
+export class FrameBudget {
+  private frames = 0
+  private elapsed = 0
+
+  observe(dt: number): boolean {
+    this.frames++
+    this.elapsed += Math.min(.1, Math.max(0, dt))
+    if (this.elapsed < 2.5) return false
+    const slow = this.elapsed / this.frames > .024
+    this.frames = this.elapsed = 0
+    return slow
+  }
+}
+
 /** FPS 统计器：以 1 秒为窗口统计平均 FPS 与最慢帧耗时 */
 export class FpsMeter {
   private frames = 0

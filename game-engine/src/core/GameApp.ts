@@ -7,10 +7,10 @@ import type { LevelConfig } from '../gameplay/Levels'
 import { InputManager } from '../input/InputManager'
 import { Hud } from '../ui/Hud'
 import { TouchControls } from '../ui/TouchControls'
-import { FpsMeter } from './Diagnostics'
+import { FpsMeter, FrameBudget } from './Diagnostics'
 import { PostPipeline, type PostQuality } from '../fx/PostPipeline'
 import type { HostBridge } from './PlatformBridge'
-import { formatTime, QUALITY_PROFILES, type GameSettings } from './Settings'
+import { formatTime, QUALITY_PROFILES, renderRatio, type GameSettings } from './Settings'
 import type { VehicleQuery } from '../vehicle/Vehicles'
 
 export interface AppSnapshot {
@@ -23,6 +23,9 @@ export interface AppSnapshot {
   pixelRatio: number
   elapsedSeconds: number
   shadows: boolean
+  shadowMapSize: number
+  frames: number
+  post?: ReturnType<PostPipeline['inspect']>
 }
 
 export interface GameAppDeps {
@@ -43,9 +46,10 @@ export class GameApp {
   private post: PostPipeline | null = null
   /** ?post=high|low|off 显式指定档位时锁定，不再自适应降级（自动化截图 / 排查用） */
   private postLocked = false
-  /** 自适应降级：连续慢帧计数与已降档级（0 未降 / 1 关 Bloom+MSAA / 2 完全关闭后期） */
-  private slowFrames = 0
-  private degradeLevel = 0
+  /** Sustained frame pressure. Post-processing can only step down from the selected tier. */
+  private readonly frameBudget = new FrameBudget()
+  private frames = 0
+  private ratioCap = 2
 
   private readonly fps = new FpsMeter()
   private readonly container: HTMLElement
@@ -75,15 +79,23 @@ export class GameApp {
       throw new Error('引擎已初始化，禁止重复初始化')
     }
     const quality = QUALITY_PROFILES[this.deps.settings.quality]
+    this.ratioCap = quality.pixelRatioCap
+    const params = new URLSearchParams(location.search)
+    const postParam = params.get('post')
+    this.postLocked = postParam === 'high' || postParam === 'low' || postParam === 'off'
+    const postQuality: PostQuality = this.postLocked
+      ? (postParam as PostQuality)
+      : this.deps.settings.quality === 'high' ? 'high' : this.deps.settings.quality === 'medium' ? 'low' : 'off'
 
     // WebGLRenderer 在 Three.js r188 中仅支持 WebGL 2；不支持时会在此抛错
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      // MSAA belongs on the scene target. A second multisampled canvas wastes memory.
+      antialias: postQuality === 'off' && !/Android|iPhone|iPad/i.test(navigator.userAgent),
       powerPreference: 'high-performance',
       alpha: false
     })
     // 画质档位：低画质关闭实时阴影，保中低端机帧率
-    this.renderer.shadowMap.enabled = quality.shadows
+    this.renderer.shadowMap.enabled = quality.shadows && !(params.get('debug') === '1' && params.get('shadows') === '0')
     // Three.js r188 已移除 PCFSoftShadowMap，使用移动端更稳的 PCF 阴影过滤
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -109,15 +121,6 @@ export class GameApp {
     this.touch = new TouchControls(this.input)
 
     // ---------- ER-008f：后期处理链（HDR → Bloom → ACES → 暗角 / 色差 / 颗粒 / 径向速度模糊） ----------
-    const postParam = new URLSearchParams(location.search).get('post')
-    this.postLocked = postParam === 'high' || postParam === 'low' || postParam === 'off'
-    const postQuality: PostQuality = this.postLocked
-      ? (postParam as PostQuality)
-      : this.deps.settings.quality === 'high'
-        ? 'high'
-        : this.deps.settings.quality === 'medium'
-          ? 'low'
-          : 'off'
     this.post = new PostPipeline(this.renderer, this.scene, this.racing.camera, {
       bloomStrength: this.deps.level.kind === 'coast' ? 0.16 : 0.38,
       bloomRadius: 0.6,
@@ -126,7 +129,7 @@ export class GameApp {
       vignette: 0.26,
       chromatic: 0.00038,
       grain: 0.007,
-      msaaSamples: 4,
+      msaaSamples: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 2 : 4,
       quality: postQuality
     })
     // 后期链一帧会渲染多次（场景 + 若干全屏 Pass），自动重置会把 draw call 统计成最后一个 Pass 的 1 次
@@ -169,6 +172,7 @@ export class GameApp {
       this.deps.sfx.setPaused(true)
       this.hud.setPaused(true, this.describePauseInfo())
     } else {
+      this.input?.clearAll()
       this.deps.sfx.setPaused(false)
       this.hud.setPaused(false)
     }
@@ -247,7 +251,10 @@ export class GameApp {
       canvasHeight: renderer ? renderer.domElement.height : 0,
       pixelRatio: renderer ? renderer.getPixelRatio() : 1,
       elapsedSeconds: Math.round(this.elapsed * 10) / 10,
-      shadows: renderer ? renderer.shadowMap.enabled : false
+      shadows: renderer ? renderer.shadowMap.enabled : false,
+      shadowMapSize: renderer?.shadowMap.enabled ? QUALITY_PROFILES[this.deps.settings.quality].shadowMapSize : 0,
+      frames: this.frames,
+      post: this.post?.inspect()
     }
   }
 
@@ -298,14 +305,13 @@ export class GameApp {
   // ---------------- 渲染循环 ----------------
 
   private loop = (now: number): void => {
-    if (this.disposed) return
-    this.rafId = requestAnimationFrame(this.loop)
+    this.rafId = 0
+    if (this.disposed || this.contextLost || document.hidden) return
 
     const rawDelta = (now - this.lastTime) / 1000
     this.lastTime = now
-    if (this.contextLost) return
-    if (this.paused) {
-      // 暂停期间只渲染不动物理，保留最后一帧画面
+    if (this.paused || this.racing?.isFrozen()) {
+      // Present once on pause, resize or foreground return. No repeating draws behind overlays.
       this.renderFrame(0)
       return
     }
@@ -316,11 +322,12 @@ export class GameApp {
     this.adaptQuality(delta)
 
     const racing = this.racing as RacingScene
-    this.fps.update(delta)
+    this.fps.update(Math.max(0, rawDelta))
 
     // 结算 / 判负后冻结车辆与计时（结算界面覆盖，场景保持最后一帧）
+    racing.update(delta, this.elapsed)
     if (!racing.isFrozen()) {
-      racing.update(delta, this.elapsed)
+      this.rafId = requestAnimationFrame(this.loop)
       const hold = this.input ? this.input.read() : { throttle: false }
       const ratio = racing.getSpeedKmh() / Math.max(1, racing.getMaxSpeedKmh())
       this.deps.sfx.setEngine(ratio, hold.throttle, true)
@@ -338,7 +345,7 @@ export class GameApp {
 
     // 诊断 HUD 每 250ms 刷新一次，避免每帧操作 DOM
     this.hudTimer += delta
-    if (this.hudTimer >= 0.25) {
+    if (this.hudTimer >= 0.25 || racing.isFrozen()) {
       this.hudTimer = 0
       this.updateHud()
     }
@@ -353,6 +360,7 @@ export class GameApp {
     const scene = this.scene
     const racing = this.racing
     if (!renderer || !scene || !racing) return
+    this.frames++
     renderer.info.reset()
     const post = this.post
     if (post && post.currentQuality !== 'off') {
@@ -367,15 +375,18 @@ export class GameApp {
 
   /**
    * 运行时熔断：比赛是常驻高负载画面，中低端机开满后期会持续掉帧。
-   * 连续约 1.5 秒平均帧耗时 > 24ms 降一档；只降不升，避免在阈值附近来回抖动。
+   * 每 2.5 秒测一次平均帧耗时，超过 24ms 降一档，避免阈值附近来回抖动。
    */
   private adaptQuality(dt: number): void {
-    if (this.postLocked || this.degradeLevel >= 2 || !this.post) return
-    this.slowFrames = dt > 0.024 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 2)
-    if (this.slowFrames < 90) return
-    this.slowFrames = 0
-    this.degradeLevel++
-    this.post.setQuality(this.degradeLevel === 1 ? 'low' : 'off')
+    if (this.postLocked || !this.post) return
+    if (this.post.currentQuality === 'off' && (this.renderer?.getPixelRatio() ?? 1) <= 1) return
+    if (!this.frameBudget.observe(dt)) return
+    if (this.post.currentQuality === 'high') this.post.setQuality('low')
+    else if (this.post.currentQuality === 'low') this.post.setQuality('off')
+    else {
+      this.ratioCap = 1
+      this.resize()
+    }
   }
 
   /** 立即把速度、计时与诊断数据刷新到 DOM（暂停 / 恢复 / 结算时调用） */
@@ -532,7 +543,7 @@ export class GameApp {
     const width = Math.max(1, this.container.clientWidth || window.innerWidth)
     const height = Math.max(1, this.container.clientHeight || window.innerHeight)
     // 移动端按画质档位限制像素比上限，避免高分辨率屏过度消耗 GPU 填充率
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, QUALITY_PROFILES[this.deps.settings.quality].pixelRatioCap)
+    const pixelRatio = renderRatio(width, height, this.ratioCap)
     this.renderer.setPixelRatio(pixelRatio)
     this.renderer.setSize(width, height, false)
     this.post?.setSize(width, height, pixelRatio)
@@ -542,6 +553,9 @@ export class GameApp {
 
   private onResize = (): void => {
     this.resize()
+    if (!this.disposed && !document.hidden && !this.contextLost && !this.rafId) {
+      this.rafId = requestAnimationFrame(this.loop)
+    }
   }
 
   private onUserGesture = (): void => {

@@ -7,7 +7,7 @@ type Resource = { dispose(): void }
 // shadow and the model still live in the same world space as the review studio.
 export function createBay(
   scene: THREE.Scene, renderer: THREE.WebGLRenderer, pivot: THREE.Group,
-  resources: Resource[], azimuth: number, compact: boolean
+  resources: Resource[], azimuth: number, compact: boolean, shadowMapSize: number
 ) {
   const env = studioLight(renderer, compact ? 512 : 1024)
   scene.environment = env.texture
@@ -22,7 +22,7 @@ export function createBay(
   key.position.set(-3.5,6,-2.7)
   key.castShadow = true
   Object.assign(key.shadow.camera, { left:-3.6, right:3.6, bottom:-3.6, top:3.6, near:.1, far:15 })
-  key.shadow.mapSize.set(1024,1024)
+  key.shadow.mapSize.set(shadowMapSize,shadowMapSize)
   key.shadow.radius = 7
   key.shadow.normalBias = .012
   key.shadow.bias = -.00014

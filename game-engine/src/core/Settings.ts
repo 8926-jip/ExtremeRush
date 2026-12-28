@@ -31,6 +31,13 @@ export const QUALITY_PROFILES: Record<QualityLevel, QualityProfile> = {
 
 export const DEFAULT_SETTINGS: GameSettings = { sound: true, quality: 'high' }
 
+/** Limit per-frame fill cost on high-DPR phones and tablets, in physical pixels. */
+export function renderRatio(width: number, height: number, cap: number): number {
+  const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent)
+  const limit = mobile ? Math.min(1.5, Math.sqrt(1600000 / Math.max(1, width * height))) : 2
+  return Math.min(window.devicePixelRatio || 1, cap, limit)
+}
+
 /**
  * 从页面 query 解析设置：?sound=0|1&quality=high|medium|low
  * 非法或缺失值回退到默认设置（音效开、高画质），避免宿主传参异常导致黑屏 / 无声音。

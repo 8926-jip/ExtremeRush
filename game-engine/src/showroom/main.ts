@@ -436,6 +436,8 @@ async function bootstrap(): Promise<void> {
   }
 
   const navigate = (to: string): void => {
+    // A uni-app page retained underneath a route may stay visible to the document API.
+    setRotation(false)
     bridge.post('navigate', { to })
   }
 

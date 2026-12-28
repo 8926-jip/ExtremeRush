@@ -8,7 +8,7 @@
 // - 中间 RT 必须 HalfFloat：8-bit 会把 >1.0 的高光截断，Bloom 退化成"整屏发白"；不支持半浮点时回退 8-bit 并自动关闭 Bloom。
 // - 色调映射只在 OutputPass 做一次，renderer.toneMapping 仅供 OutputPass 读取，不得在链中重复执行。
 // - 开了 EffectComposer 后 renderer 的 antialias 对最终画面无效，抗锯齿改用 RT 的 MSAA（samples）。
-// - 移动端每个 Pass 都是一次整屏往返：只保留 3 个 Pass，并提供档位开关与运行时熔断。
+// - 移动端每个 Pass 都是一次整屏往返。保证只有场景缓冲带深度和 MSAA，降档释放不用的附件。
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
@@ -151,8 +151,8 @@ export class PostPipeline {
   private readonly bloom: UnrealBloomPass
   private readonly output: OutputPass
   private readonly final: ShaderPass
-  private readonly rt: THREE.WebGLRenderTarget
   private readonly hdr: boolean
+  private readonly samples: number
   private quality: PostQuality
   private time = 0
   private disposed = false
@@ -170,17 +170,29 @@ export class PostPipeline {
     const halfFloatLinear = !isWebGL2 || !!gl.getExtension('OES_texture_float_linear') || !!gl.getExtension('OES_texture_half_float_linear')
 
     const size = renderer.getDrawingBufferSize(new THREE.Vector2())
-    const samples = isWebGL2 ? Math.max(0, Math.min(4, opts.msaaSamples ?? 4)) : 0
-    this.rt = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
+    // The MAX_SAMPLES value can exceed the supported count for RGBA16F. Select
+    // only a count advertised for both attachments. In particular, honour zero.
+    const limit = Math.min(4, opts.msaaSamples ?? 4)
+    this.samples = 0
+    if (isWebGL2 && limit > 0) {
+      const counts = (format: number): Int32Array =>
+        gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES) ?? new Int32Array()
+      const depth = counts(gl.DEPTH_COMPONENT24)
+      const color = counts(this.hdr ? gl.RGBA16F : gl.RGBA8)
+      this.samples = Math.max(0, ...color.filter(n => n > 1 && n <= limit && depth.includes(n)))
+    }
+    const scratch = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
       type: this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
       minFilter: halfFloatLinear ? THREE.LinearFilter : THREE.NearestFilter,
       magFilter: halfFloatLinear ? THREE.LinearFilter : THREE.NearestFilter,
-      samples,
-      depthBuffer: true,
+      samples: 0,
+      depthBuffer: false,
       stencilBuffer: false
     })
 
-    this.composer = new EffectComposer(renderer, this.rt)
+    this.composer = new EffectComposer(renderer, scratch)
+    this.composer.renderTarget2.depthBuffer = true
+    this.composer.renderTarget2.resolveDepthBuffer = false
     this.composer.setPixelRatio(1) // 尺寸由 setSize 直接按 drawing buffer 像素给
     this.renderPass = new RenderPass(scene, camera)
     this.clampPass = new ShaderPass(ClampShader)
@@ -227,11 +239,34 @@ export class PostPipeline {
     const q = this.quality
     this.bloom.enabled = q === 'high' && this.hdr
     this.clampPass.enabled = q === 'high' && this.hdr
-    // MSAA 在低档关闭以省一次 resolve
-    const want = q === 'high' ? 4 : 0
-    if (this.rt.samples !== want) {
-      this.rt.samples = want
-      this.rt.dispose() // 下一帧按新采样数重建
+    if (!this.bloom.enabled) {
+      for (const target of this.bloomTargets()) target.dispose()
+    }
+    const sceneTarget = this.composer.renderTarget2
+    const want = q === 'high' ? this.samples : 0
+    if (sceneTarget.samples !== want || q === 'off') {
+      sceneTarget.dispose()
+      sceneTarget.samples = want
+    }
+    if (q === 'off') this.composer.renderTarget1.dispose()
+  }
+
+  private bloomTargets() {
+    return [this.bloom.renderTargetBright, ...this.bloom.renderTargetsHorizontal, ...this.bloom.renderTargetsVertical]
+  }
+
+  inspect() {
+    const { renderTarget1: scratch, renderTarget2: scene } = this.composer
+    const bpp = this.hdr ? 8 : 4
+    // Nominal upper estimate: 4 B depth, resolved colour and multisample storage.
+    // Does not include the WebView's swap chain, shadow atlas or driver padding.
+    const mainBytes = scene.width * scene.height * (2*bpp + 4 + scene.samples*(bpp+4))
+    const bloomBytes = this.bloom.enabled
+      ? this.bloomTargets().reduce((n, r) => n + r.width * r.height * 8, 0) : 0
+    return {
+      quality: this.quality, bloom: this.bloom.enabled, hdr: this.hdr && this.quality !== 'off',
+      sceneSamples: scene.samples, scratchSamples: scratch.samples, scratchDepth: scratch.depthBuffer,
+      estimatedMiB: this.quality === 'off' ? 0 : +((mainBytes+bloomBytes)/1048576).toFixed(2)
     }
   }
 
@@ -248,8 +283,8 @@ export class PostPipeline {
 
   /** 按 drawing buffer 像素尺寸重建缓冲（注意不是 CSS 像素） */
   setSize(cssW: number, cssH: number, pixelRatio: number): void {
-    const w = Math.max(1, Math.round(cssW * pixelRatio))
-    const h = Math.max(1, Math.round(cssH * pixelRatio))
+    const w = Math.max(1, Math.floor(cssW * pixelRatio))
+    const h = Math.max(1, Math.floor(cssH * pixelRatio))
     this.composer.setSize(w, h)
     ;(this.final.uniforms['uResolution'].value as THREE.Vector2).set(w, h)
   }
@@ -258,6 +293,9 @@ export class PostPipeline {
     if (this.disposed) return
     this.time += dt
     this.final.uniforms['uTime'].value = this.time
+    // Pass count changes between tiers. RenderPass always writes to readBuffer.
+    this.composer.readBuffer = this.composer.renderTarget2
+    this.composer.writeBuffer = this.composer.renderTarget1
     this.composer.render(dt)
   }
 
@@ -269,6 +307,5 @@ export class PostPipeline {
     this.output.dispose()
     this.final.dispose()
     this.composer.dispose()
-    this.rt.dispose()
   }
 }

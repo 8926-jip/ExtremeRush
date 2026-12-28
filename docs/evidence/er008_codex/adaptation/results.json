@@ -1,0 +1,468 @@
+{
+  "tests": {
+    "high": "PASS",
+    "highPause": "PASS",
+    "medium": "PASS",
+    "mediumPause": "PASS",
+    "low": "PASS",
+    "lowPause": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "browser": "159.0.8154.113",
+  "cases": {
+    "high": [
+      {
+        "frames": 10,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 94.59
+        },
+        "ratio": 2,
+        "resources": {
+          "geometries": 145,
+          "textures": 48,
+          "programs": 44
+        },
+        "time": 0,
+        "paused": false
+      },
+      {
+        "frames": 106,
+        "post": {
+          "quality": "low",
+          "bloom": false,
+          "hdr": true,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 25.11
+        },
+        "ratio": 2,
+        "resources": {
+          "geometries": 145,
+          "textures": 37,
+          "programs": 44
+        },
+        "time": 0.63,
+        "paused": false
+      },
+      {
+        "frames": 194,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 2,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 73
+        },
+        "time": 3.62,
+        "paused": false
+      },
+      {
+        "frames": 283,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 73
+        },
+        "time": 6.58,
+        "paused": false
+      }
+    ],
+    "highPause": [
+      {
+        "frames": 286,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 73
+        },
+        "time": 6.66,
+        "paused": true
+      },
+      {
+        "frames": 286,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 73
+        },
+        "time": 6.66,
+        "paused": true
+      },
+      {
+        "frames": 287,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 73
+        },
+        "time": 6.66,
+        "paused": true
+      },
+      {
+        "frames": 295,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 73
+        },
+        "time": 6.91,
+        "paused": false
+      }
+    ],
+    "medium": [
+      {
+        "frames": 10,
+        "post": {
+          "quality": "low",
+          "bloom": false,
+          "hdr": true,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 14.13
+        },
+        "ratio": 1.5,
+        "resources": {
+          "geometries": 145,
+          "textures": 37,
+          "programs": 35
+        },
+        "time": 0,
+        "paused": false
+      },
+      {
+        "frames": 105,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1.5,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 64
+        },
+        "time": 0.58,
+        "paused": false
+      },
+      {
+        "frames": 194,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 64
+        },
+        "time": 3.55,
+        "paused": false
+      },
+      {
+        "frames": 282,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 64
+        },
+        "time": 6.48,
+        "paused": false
+      }
+    ],
+    "mediumPause": [
+      {
+        "frames": 284,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 64
+        },
+        "time": 6.53,
+        "paused": true
+      },
+      {
+        "frames": 284,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 64
+        },
+        "time": 6.53,
+        "paused": true
+      },
+      {
+        "frames": 285,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 64
+        },
+        "time": 6.53,
+        "paused": true
+      },
+      {
+        "frames": 293,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 145,
+          "textures": 35,
+          "programs": 64
+        },
+        "time": 6.78,
+        "paused": false
+      }
+    ],
+    "low": [
+      {
+        "frames": 10,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 144,
+          "textures": 33,
+          "programs": 30
+        },
+        "time": 0,
+        "paused": false
+      },
+      {
+        "frames": 104,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 144,
+          "textures": 33,
+          "programs": 30
+        },
+        "time": 0.52,
+        "paused": false
+      }
+    ],
+    "lowPause": [
+      {
+        "frames": 106,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 144,
+          "textures": 33,
+          "programs": 30
+        },
+        "time": 0.57,
+        "paused": true
+      },
+      {
+        "frames": 106,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 144,
+          "textures": 33,
+          "programs": 30
+        },
+        "time": 0.57,
+        "paused": true
+      },
+      {
+        "frames": 107,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 144,
+          "textures": 33,
+          "programs": 30
+        },
+        "time": 0.57,
+        "paused": true
+      },
+      {
+        "frames": 115,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        },
+        "ratio": 1,
+        "resources": {
+          "geometries": 144,
+          "textures": 33,
+          "programs": 30
+        },
+        "time": 0.81,
+        "paused": false
+      }
+    ]
+  }
+}

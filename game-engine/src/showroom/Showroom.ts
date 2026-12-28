@@ -1,11 +1,12 @@
 // ER-008 GT. Shared showroom controller for the menu and garage.
 import { createBay } from './ShowroomBay'
-import { parseSettingsFromQuery, QUALITY_PROFILES } from '../core/Settings'
+import { parseSettingsFromQuery, QUALITY_PROFILES, renderRatio } from '../core/Settings'
 import * as THREE from 'three'
 import { createCarModel, type CarModelApi } from '../vehicle/GTAdapter'
 import type { CarDef } from '../vehicle/Vehicles'
 import { PostPipeline } from '../fx/PostPipeline'
 import { MirrorFloor } from '../fx/MirrorFloor'
+import { FrameBudget } from '../core/Diagnostics'
 
 const AZIMUTH = 50 * Math.PI / 180
 
@@ -28,7 +29,7 @@ export class Showroom {
   private readonly container: HTMLElement
   private readonly disposables: Array<{ dispose(): void }> = []
   private readonly carPivot = new THREE.Group()
-  private dirty = true
+  private needsRender = true
   private rendered = 0
   private movedAt = 0
   private readonly post: PostPipeline
@@ -50,7 +51,7 @@ export class Showroom {
   private fpsFrames = 0
   private resizeObserver: ResizeObserver | null = null
   /** 自适应降级：连续慢帧计数与已降档级（0 未降 / 1 关 Bloom+MSAA / 2 再关反射与高分屏） */
-  private slowFrames = 0
+  private readonly frameBudget = new FrameBudget()
   private degradeLevel = 0
   private dprCap = 2
 
@@ -59,9 +60,10 @@ export class Showroom {
     this.viewMode = mode
     const quality = parseSettingsFromQuery(location.search).quality
     const profile = QUALITY_PROFILES[quality]
-    const compact = quality !== 'high' || /Android|iPhone|iPad/i.test(navigator.userAgent)
+    const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent)
+    const compact = quality !== 'high' || mobile
     this.dprCap = Math.min(profile.pixelRatioCap,compact ? 1.5 : 2)
-    this.renderer = new THREE.WebGLRenderer({ antialias: quality !== 'high', powerPreference: 'high-performance', alpha: false })
+    this.renderer = new THREE.WebGLRenderer({ antialias: quality !== 'high' && !mobile, powerPreference: 'high-performance', alpha: false })
     this.renderer.shadowMap.enabled = profile.shadows
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -78,7 +80,7 @@ export class Showroom {
     // ---------- 相机（低机位 + 长焦，压缩透视拍出车身线条） ----------
     this.camera = new THREE.PerspectiveCamera(26, 16 / 9, 0.1, 120)
 
-    const hide = createBay(this.scene,this.renderer,this.carPivot,this.disposables,AZIMUTH,compact)
+    const hide = createBay(this.scene,this.renderer,this.carPivot,this.disposables,AZIMUTH,compact,profile.shadowMapSize)
     this.mirror = new MirrorFloor(0, {
       radius: 7, resolution: compact ? 256 : 512, strength: .44, blur: 1.54, fadeRadius: 5.1, hide
     })
@@ -86,10 +88,10 @@ export class Showroom {
     this.scene.add(this.mirror.mesh)
     this.post = new PostPipeline(this.renderer,this.scene,this.camera,{
       maxLuma: 2.9, bloomStrength: .15, bloomRadius: .51, bloomThreshold: 1.15,
-      vignette: .17, chromatic: 0, grain: .004, msaaSamples: 4,
+      vignette: .17, chromatic: 0, grain: .004, msaaSamples: mobile ? 2 : 4,
       quality: quality === 'high' ? 'high' : 'off'
     })
-    this.renderer.domElement.addEventListener('webglcontextrestored', () => { this.dirty = true })
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => { this.invalidate() })
 
     this.scene.add(this.carPivot)
 
@@ -101,12 +103,27 @@ export class Showroom {
       this.resizeObserver.observe(container)
     }
     this.lastTime = performance.now()
-    this.raf = requestAnimationFrame(this.loop)
+    document.addEventListener('visibilitychange', this.onVisibility)
+  }
+
+  private invalidate(): void {
+    this.needsRender = true
+    if (!this.raf && !this.disposed && !document.hidden) this.raf = requestAnimationFrame(this.loop)
+  }
+
+  private onVisibility = (): void => {
+    if (document.hidden) {
+      cancelAnimationFrame(this.raf)
+      this.raf = 0
+    } else {
+      this.lastTime = performance.now()
+      this.invalidate()
+    }
   }
 
   /** 固定机位（ER-008-CAR 车辆审核展示用）：az/el 为角度，distMul 为距离倍率，tx/ty/tz 为观察目标 */
   setViewPreset(azDeg: number, elDeg: number, distMul = 1, tx = 0, ty = 0.52, tz = 0): void {
-    this.dirty = true
+    this.invalidate()
     this.presetActive = true
     this.preset = [azDeg, elDeg, distMul, tx, ty, tz]
     this.autoRotate = false
@@ -135,7 +152,7 @@ export class Showroom {
   /** 布局：menu 把车放画面右侧（左侧留给菜单），garage 居中两侧留面板，studio 居中展示 */
   setLayout(mode: 'menu' | 'garage' | 'studio'): void {
     this.viewMode = mode
-    this.dirty = true
+    this.invalidate()
     const w = this.container.clientWidth || window.innerWidth || 1280
     const h = this.container.clientHeight || window.innerHeight || 720
     const aspect = w / Math.max(1, h)
@@ -173,7 +190,7 @@ export class Showroom {
     this.car.root.position.set(0, 0, 0)
     this.carPivot.add(this.car.root)
     this.carId = def.id
-    this.dirty = true
+    this.invalidate()
     if (animate) this.spawnAnim = 1
     else this.spawnAnim = 0
   }
@@ -189,30 +206,28 @@ export class Showroom {
   }
 
   addYaw(delta: number): void {
-    this.dirty = true
+    this.invalidate()
     this.yaw += delta
   }
 
   setAutoRotate(on: boolean): void {
     this.autoRotate = on
-    this.dirty = true
+    this.invalidate()
   }
 
   /** 后期档位（off / low / high）；移动端降级用 */
   setPostQuality(q: 'off' | 'low' | 'high'): void {
     this.post.setQuality(q)
-    this.dirty = true
+    this.invalidate()
   }
 
   /**
    * 运行时熔断：展厅是常驻画面，中低端机开满（Bloom + MSAA + 镜像反射 + DPR 2）会持续掉帧。
-   * 连续约 1.5 秒平均帧耗时 > 24ms 就降一档；只降不升，避免在阈值附近来回抖动。
+   * 活动绘制期间每 2.5 秒测一次平均帧耗时，超过 24ms 降一档。
    */
   private adaptQuality(dt: number): void {
     if (this.degradeLevel >= 2 || this.post.currentQuality === 'off') return
-    this.slowFrames = dt > 0.024 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 2)
-    if (this.slowFrames < 90) return
-    this.slowFrames = 0
+    if (!this.frameBudget.observe(dt)) return
     this.degradeLevel++
     if (this.degradeLevel === 1) {
       this.post.setQuality('low')
@@ -262,6 +277,7 @@ export class Showroom {
     this.disposed = true
     cancelAnimationFrame(this.raf)
     window.removeEventListener('resize', this.onResize)
+    document.removeEventListener('visibilitychange', this.onVisibility)
     this.resizeObserver?.disconnect()
     this.resizeObserver = null
     if (this.car) {
@@ -281,7 +297,7 @@ export class Showroom {
   private resize(): void {
     const w = Math.max(1, this.container.clientWidth || window.innerWidth || 1280)
     const h = Math.max(1, this.container.clientHeight || window.innerHeight || 720)
-    const dpr = Math.min(window.devicePixelRatio || 1, this.dprCap)
+    const dpr = renderRatio(w, h, this.dprCap)
     this.renderer.setPixelRatio(dpr)
     this.renderer.setSize(w, h, false)
     this.post.setSize(w, h, dpr)
@@ -291,13 +307,13 @@ export class Showroom {
   private onResize = (): void => this.resize()
 
   private loop = (now: number): void => {
-    if (this.disposed) return
-    this.raf = requestAnimationFrame(this.loop)
+    this.raf = 0
+    if (this.disposed || document.hidden) return
     const raw = (now - this.lastTime) / 1000
     this.lastTime = now
     const dt = Math.min(Math.max(raw, 0), 0.1)
-    if (document.hidden || (!this.dirty && !this.autoRotate && this.spawnAnim <= 0)) return
-    this.dirty = false
+    if (!this.needsRender && !this.autoRotate && this.spawnAnim <= 0) return
+    this.needsRender = false
     if (now - this.movedAt < 120) {
       this.adaptQuality(dt)
       this.fpsAccum += dt
@@ -316,5 +332,6 @@ export class Showroom {
     this.renderer.info.reset()
     if (this.post.currentQuality === 'off') this.renderer.render(this.scene,this.camera)
     else this.post.render(dt)
+    if (this.autoRotate || this.spawnAnim > 0) this.invalidate()
   }
 }
