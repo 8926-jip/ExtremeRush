@@ -353,7 +353,7 @@ export class GameApp {
 
   /**
    * 渲染一帧：走后期链，或在最低档直接渲染（省掉全部全屏 Pass）。
-   * 径向速度模糊按速度比开方增长——低速没有、极速时边缘明显拖影而画面中心保持清晰。
+   * 仅追尾视角在高速时使用径向模糊，保留驾驶舱内的数字与方向盘细节。
    */
   private renderFrame(dt: number): void {
     const renderer = this.renderer
@@ -364,7 +364,7 @@ export class GameApp {
     renderer.info.reset()
     const post = this.post
     if (post && post.currentQuality !== 'off') {
-      const ratio = racing.getSpeedRatio()
+      const ratio = racing.getCameraMode() === 'chase' ? racing.getSpeedRatio() : 0
       const boost = Math.max(0, (ratio - 0.62) / 0.38)
       post.setRadialBlur(boost * boost * 0.034)
       post.render(dt)

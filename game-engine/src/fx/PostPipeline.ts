@@ -265,6 +265,7 @@ export class PostPipeline {
       ? this.bloomTargets().reduce((n, r) => n + r.width * r.height * 8, 0) : 0
     return {
       quality: this.quality, bloom: this.bloom.enabled, hdr: this.hdr && this.quality !== 'off',
+      radialBlur: this.quality === 'off' ? 0 : this.final.uniforms['uRadial'].value,
       sceneSamples: scene.samples, scratchSamples: scratch.samples, scratchDepth: scratch.depthBuffer,
       estimatedMiB: this.quality === 'off' ? 0 : +((mainBytes+bloomBytes)/1048576).toFixed(2)
     }

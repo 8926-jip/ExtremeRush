@@ -36,36 +36,38 @@
     ],
     "model": {
       "source": "ER-008 GT",
-      "bytes": 4821680,
+      "bytes": 5130840,
       "parseMs": 56,
-      "triangles": 181526,
-      "meshes": 90,
-      "materials": 24,
-      "textures": 6,
-      "textureMiB": 10.33,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
       "length": 4.762,
       "width": 2.165,
       "height": 1.338,
       "radius": 0.40128,
       "wheelbase": 2.924955,
       "collisionHalfWidth": 1.055,
-      "batches": 62,
+      "batches": 78,
       "wheelPivots": 4,
       "cockpit": false,
       "paint": "ff5a1f",
       "steer": 0,
       "spin": 0,
       "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
       "eye": [
         0,
-        1.025,
-        -0.296
+        1.063,
+        -0.185
       ],
       "dashKmh": null,
       "exteriorVisible": true,
       "wheelsVisible": true
     },
-    "triangles": 438817
+    "triangles": 441096
   },
   "2": {
     "input": [
@@ -104,36 +106,38 @@
     ],
     "model": {
       "source": "ER-008 GT",
-      "bytes": 4821680,
-      "parseMs": 53,
-      "triangles": 181526,
-      "meshes": 90,
-      "materials": 24,
-      "textures": 6,
-      "textureMiB": 10.33,
+      "bytes": 5130840,
+      "parseMs": 54,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
       "length": 4.762,
       "width": 2.165,
       "height": 1.338,
       "radius": 0.40128,
       "wheelbase": 2.924955,
       "collisionHalfWidth": 1.055,
-      "batches": 62,
+      "batches": 78,
       "wheelPivots": 4,
       "cockpit": false,
       "paint": "ff5a1f",
       "steer": 0,
       "spin": 0,
       "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
       "eye": [
         0,
-        1.025,
-        -0.296
+        1.063,
+        -0.185
       ],
       "dashKmh": null,
       "exteriorVisible": true,
       "wheelsVisible": true
     },
-    "triangles": 265221
+    "triangles": 267500
   },
   "3": {
     "input": [
@@ -172,36 +176,38 @@
     ],
     "model": {
       "source": "ER-008 GT",
-      "bytes": 4821680,
-      "parseMs": 54,
-      "triangles": 181526,
-      "meshes": 90,
-      "materials": 24,
-      "textures": 6,
-      "textureMiB": 10.33,
+      "bytes": 5130840,
+      "parseMs": 56,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
       "length": 4.762,
       "width": 2.165,
       "height": 1.338,
       "radius": 0.40128,
       "wheelbase": 2.924955,
       "collisionHalfWidth": 1.055,
-      "batches": 62,
+      "batches": 78,
       "wheelPivots": 4,
       "cockpit": false,
       "paint": "ff5a1f",
       "steer": 0,
       "spin": 0,
       "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
       "eye": [
         0,
-        1.025,
-        -0.296
+        1.063,
+        -0.185
       ],
       "dashKmh": null,
       "exteriorVisible": true,
       "wheelsVisible": true
     },
-    "triangles": 256129
+    "triangles": 258408
   },
   "4": {
     "input": [
@@ -240,36 +246,38 @@
     ],
     "model": {
       "source": "ER-008 GT",
-      "bytes": 4821680,
-      "parseMs": 57,
-      "triangles": 181526,
-      "meshes": 90,
-      "materials": 24,
-      "textures": 6,
-      "textureMiB": 10.33,
+      "bytes": 5130840,
+      "parseMs": 58,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
       "length": 4.762,
       "width": 2.165,
       "height": 1.338,
       "radius": 0.40128,
       "wheelbase": 2.924955,
       "collisionHalfWidth": 1.055,
-      "batches": 62,
+      "batches": 78,
       "wheelPivots": 4,
       "cockpit": false,
       "paint": "ff5a1f",
       "steer": 0,
       "spin": 0,
       "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
       "eye": [
         0,
-        1.025,
-        -0.296
+        1.063,
+        -0.185
       ],
       "dashKmh": null,
       "exteriorVisible": true,
       "wheelsVisible": true
     },
-    "triangles": 273973
+    "triangles": 276252
   },
   "5": {
     "input": [
@@ -308,35 +316,37 @@
     ],
     "model": {
       "source": "ER-008 GT",
-      "bytes": 4821680,
-      "parseMs": 54,
-      "triangles": 181526,
-      "meshes": 90,
-      "materials": 24,
-      "textures": 6,
-      "textureMiB": 10.33,
+      "bytes": 5130840,
+      "parseMs": 55,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
       "length": 4.762,
       "width": 2.165,
       "height": 1.338,
       "radius": 0.40128,
       "wheelbase": 2.924955,
       "collisionHalfWidth": 1.055,
-      "batches": 62,
+      "batches": 78,
       "wheelPivots": 4,
       "cockpit": false,
       "paint": "ff5a1f",
       "steer": 0,
       "spin": 0,
       "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
       "eye": [
         0,
-        1.025,
-        -0.296
+        1.063,
+        -0.185
       ],
       "dashKmh": null,
       "exteriorVisible": true,
       "wheelsVisible": true
     },
-    "triangles": 261379
+    "triangles": 263658
   }
 }

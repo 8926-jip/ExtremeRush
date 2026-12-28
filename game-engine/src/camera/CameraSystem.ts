@@ -83,7 +83,7 @@ export class CameraSystem {
     if (this.mode === 'chase') {
       this.updateChase(dt, state, speedRatio)
     } else {
-      this.updateCockpit(state, car, speedRatio, elapsed)
+      this.updateCockpit(car, speedRatio, elapsed)
     }
   }
 
@@ -146,7 +146,7 @@ export class CameraSystem {
 
   // ---------------- 第一人称驾驶舱 ----------------
 
-  private updateCockpit(state: VehicleState, car: CarModelApi, speedRatio: number, elapsed: number): void {
+  private updateCockpit(car: CarModelApi, speedRatio: number, elapsed: number): void {
     // 更新世界矩阵后取座舱锚点的世界坐标，确保相机严格位于车内驾驶员位置
     car.root.updateMatrixWorld(true)
     this.tmpPos.setFromMatrixPosition(car.cockpitAnchor.matrixWorld)
@@ -156,14 +156,10 @@ export class CameraSystem {
     this.tmpPos.y += Math.sin(elapsed * 34) * vib
     this.tmpPos.x += Math.sin(elapsed * 27 + 1.3) * vib * 0.6
 
-    const sin = Math.sin(state.heading)
-    const cos = Math.cos(state.heading)
-    // 视线略向下，能看到仪表台与方向盘上沿以及前方道路
-    this.tmpLook.set(
-      this.tmpPos.x - sin * 10,
-      this.tmpPos.y - 0.42 + Math.sin(elapsed * 34 + 0.6) * vib,
-      this.tmpPos.z - cos * 10
-    )
+    // Follow the root's damped road grade, independent of cabin roll and suspension pitch.
+    this.tmpForward.set(0, 0, -1).transformDirection(car.root.matrixWorld)
+    this.tmpLook.copy(this.tmpPos).addScaledVector(this.tmpForward, 10)
+    this.tmpLook.y += -0.42 + Math.sin(elapsed * 34 + 0.6) * vib
 
     if (Math.abs(this.camera.fov - COCKPIT_FOV) > 0.01) {
       this.camera.fov = COCKPIT_FOV

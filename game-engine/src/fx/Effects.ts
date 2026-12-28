@@ -229,7 +229,9 @@ export class SceneFx {
   private readonly textures: THREE.Texture[] = []
   private lineOpacity = 0
 
-  constructor(camera: THREE.PerspectiveCamera, quality: FxQuality) {
+  private cockpit = false
+
+  constructor(private readonly camera: THREE.PerspectiveCamera, quality: FxQuality) {
     this.quality = quality
     const k = QUALITY_SCALE[quality]
     const soft = makeSoftTexture(64)
@@ -274,7 +276,7 @@ export class SceneFx {
     })
 
     // 速度线：贴在相机坐标系里的短线段，随速度提高透明度并向相机方向流动
-    this.lineCount = quality === 'low' ? 28 : quality === 'medium' ? 46 : 68
+    this.lineCount = quality === 'low' ? 12 : quality === 'medium' ? 20 : 28
     this.lineData = new Float32Array(this.lineCount * 6)
     this.lineZ = new Float32Array(this.lineCount)
     this.lineLen = new Float32Array(this.lineCount)
@@ -286,11 +288,12 @@ export class SceneFx {
       color: 0xcfe8ff,
       transparent: true,
       opacity: 0,
-      depthTest: false,
+      depthTest: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     })
     this.lines = new THREE.LineSegments(this.lineGeo, this.lineMat)
+    this.lines.visible = false
     this.lines.frustumCulled = false
     this.lines.renderOrder = 6
     camera.add(this.lines)
@@ -308,13 +311,23 @@ export class SceneFx {
     this.glowPool.setPixelHeight(height)
   }
 
+  setCockpit(on: boolean): void {
+    this.cockpit = on
+    if (on) this.clearStreaks()
+  }
+
+  private clearStreaks(): void {
+    this.lines.visible = false
+    this.lineOpacity = 0
+    this.lineMat.opacity = 0
+  }
+
   /** 每次重新开始 / 重置时清空全部粒子与速度线 */
   reset(): void {
     this.smokePool.reset()
     this.sparkPool.reset()
     this.glowPool.reset()
-    this.lineOpacity = 0
-    this.lineMat.opacity = 0
+    this.clearStreaks()
     for (let i = 0; i < this.lineCount; i++) this.resetLine(i, true)
     this.lineGeo.attributes.position.needsUpdate = true
   }
@@ -408,41 +421,43 @@ export class SceneFx {
     this.sparkPool.update(dt)
     this.glowPool.update(dt)
 
+    if (this.cockpit) return
+
     // 速度线：55% 极速以下不显示；向上快速淡入；漂移时额外增强
     let target = 0
     if (input.racing && input.speedRatio > 0.55) {
-      target = Math.min(0.55, ((input.speedRatio - 0.55) / 0.45) * 0.5)
-      if (input.drifting) target = Math.min(0.7, target + 0.2)
+      target = Math.min(0.26, ((input.speedRatio - 0.55) / 0.45) * 0.26)
+      if (input.drifting) target = Math.min(0.34, target + 0.08)
     }
     const k = 1 - Math.exp(-6 * Math.max(0, dt))
     this.lineOpacity += (target - this.lineOpacity) * k
     if (this.lineOpacity < 0.004) {
-      if (this.lineMat.opacity !== 0) this.lineMat.opacity = 0
+      this.clearStreaks()
       return
     }
+    this.lines.visible = true
+    // Convert the lateral offsets to frustum units. The farthest segment endpoint
+    // stays beyond |NDC x| = 6.6 / (9.5 + 1.3), including on ultrawide phones.
+    const halfHeight = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * .5))
+    this.lines.scale.set(halfHeight * this.camera.aspect, halfHeight, 1)
     this.lineMat.opacity = this.lineOpacity
     // 流动速度：随车速加快（单位 m/s，相机空间 +Z 方向朝相机移动）
-    const flow = 26 + input.speedRatio * 70
-    let dirty = false
+    const flow = 8 + input.speedRatio * 21
     for (let i = 0; i < this.lineCount; i++) {
       this.lineZ[i] += flow * dt
-      if (this.lineZ[i] > -1.2) {
-        this.resetLine(i, false)
-        this.lineZ[i] = -18 - Math.random() * 14
-      }
+      if (this.lineZ[i] > -4) this.resetLine(i, false)
       const p = i * 6
       this.lineData[p + 2] = this.lineZ[i]
       this.lineData[p + 5] = this.lineZ[i] - this.lineLen[i]
-      dirty = true
     }
-    if (dirty) this.lineGeo.attributes.position.needsUpdate = true
+    this.lineGeo.attributes.position.needsUpdate = true
   }
 
   /** 当前活跃粒子数 / 线段数（诊断用） */
   getCounts(): { particles: number; lines: number; lineOpacity: number } {
     return {
       particles: this.smokePool.aliveCount + this.sparkPool.aliveCount + this.glowPool.aliveCount,
-      lines: this.lineCount,
+      lines: this.lines.visible ? this.lineCount : 0,
       lineOpacity: Math.round(this.lineOpacity * 100) / 100
     }
   }
@@ -459,12 +474,10 @@ export class SceneFx {
   }
 
   private resetLine(i: number, initial: boolean): void {
-    const a = Math.random() * Math.PI * 2
-    const r = 2.2 + Math.random() * 4.6
-    const x = Math.cos(a) * r
-    const y = Math.sin(a) * r * 0.72
-    const z = initial ? -4 - Math.random() * 22 : -20 - Math.random() * 12
-    const len = 0.9 + Math.random() * 2.4
+    const x = (i % 2 ? 1 : -1) * (6.6 + Math.random() * 1.7)
+    const y = (Math.random() * 2 - 1) * 8
+    const z = initial ? -4 - Math.random() * 5.5 : -8.6 - Math.random() * .9
+    const len = .45 + Math.random() * .85
     this.lineZ[i] = z
     this.lineLen[i] = len
     const p = i * 6

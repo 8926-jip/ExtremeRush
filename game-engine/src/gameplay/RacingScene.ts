@@ -328,7 +328,8 @@ export class RacingScene {
     scene.environment = this.envRT.texture
 
     // ---------- 赛车与物理 ----------
-    this.car = createCarModel(options.carColor ?? 0xff5a1f)
+    this.car = createCarModel(options.carColor ?? 0xff5a1f, options.vehicleSpec?.maxSpeed)
+    this.car.setCockpitView(false)
     this.car.root.add(this.contact.mesh)
     scene.add(this.car.root)
     this.physics = new VehiclePhysics(options.vehicleSpec ?? DEFAULT_SPEC)
@@ -361,6 +362,7 @@ export class RacingScene {
       this.input.onEdge('camera', () => {
         const mode = this.camSystem.toggle(this.physics.state)
         this.car.setCockpitView(mode === 'cockpit')
+        this.fx.setCockpit(mode === 'cockpit')
         this.sfx?.ui()
         this.onEvent(mode === 'chase' ? '视角：第三人称追尾' : '视角：第一人称驾驶舱')
       }),
@@ -379,6 +381,10 @@ export class RacingScene {
   resize(width: number, height: number, pixelHeight?: number): void {
     this.camSystem.resize(width, height)
     if (pixelHeight && pixelHeight > 0) this.fx.setPixelHeight(pixelHeight)
+  }
+
+  getCameraMode(): CameraMode {
+    return this.camSystem.getMode()
   }
 
   getPhase(): RacePhase {

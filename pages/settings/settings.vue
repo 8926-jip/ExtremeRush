@@ -41,7 +41,7 @@
       <view class="credit">
         <text class="credit-title">ER-008 GT</text>
         <text selectable>Car Concept © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH. Khronos glTF Sample Assets. CC BY 4.0.</text>
-        <text selectable>ExtremeRush 改编了车身包围、空气动力学部件、灯组、车轮、绑定、材质和贴图，移除了原车标识。赛事及设置页图像由改编后的模型实际渲染。</text>
+        <text selectable>ExtremeRush 改编了车身包围、空气动力学部件、灯组、车轮、仪表台、方向盘、绑定、材质和贴图，移除了原车标识。赛事及设置页图像由改编后的模型实际渲染。</text>
         <text selectable>https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept</text>
         <text selectable>https://creativecommons.org/licenses/by/4.0/</text>
       </view>

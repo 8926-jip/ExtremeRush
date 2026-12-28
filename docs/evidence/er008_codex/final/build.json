@@ -1,0 +1,28 @@
+{
+  "tests": {
+    "h5": "PASS",
+    "app": "PASS"
+  },
+  "androidDevice": "NOT TESTED",
+  "apk": "NOT TESTED",
+  "platforms": {
+    "h5": {
+      "files": 48,
+      "bytes": 12497842,
+      "verified": 25,
+      "model": "b1d681fb98fbef41a0bc18fe7298f6952267c578085b9118d6513509f7857768",
+      "game": "a259d97d0460cd3042d3a33a8caf9a49a059193a0ac9202b6193c72035f20486"
+    },
+    "app": {
+      "files": 49,
+      "bytes": 12880143,
+      "verified": 25,
+      "model": "b1d681fb98fbef41a0bc18fe7298f6952267c578085b9118d6513509f7857768",
+      "game": "a259d97d0460cd3042d3a33a8caf9a49a059193a0ac9202b6193c72035f20486",
+      "orientations": [
+        "landscape-primary",
+        "landscape-secondary"
+      ]
+    }
+  }
+}

@@ -9,7 +9,9 @@ const root = fileURLToPath(new URL('../../',import.meta.url))
 const dist = resolve(process.argv[2] || join(root,'.tmp-verify/er008/h5'))
 assert(existsSync(join(dist,'index.html')) && existsSync(join(dist,'hybrid/html/game/index.html')),
   'Pass the HBuilderX H5 build directory containing index.html and hybrid/html/game.')
-const out = join(root, process.argv.includes('--save') ? 'docs/evidence/er008_codex/ui' : '.tmp-verify/scene')
+const stage = process.argv.find(arg=>arg.startsWith('--name='))?.slice(7) || 'ui'
+assert(/^[a-zA-Z0-9_-]+$/.test(stage))
+const out = join(root, process.argv.includes('--save') ? 'docs/evidence/er008_codex/'+stage : '.tmp-verify/scene')
 mkdirSync(out,{recursive:true})
 const types={'.js':'application/javascript','.css':'text/css','.html':'text/html; charset=utf-8','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json','.png':'image/png'}
 const server = createServer((req,res)=>{

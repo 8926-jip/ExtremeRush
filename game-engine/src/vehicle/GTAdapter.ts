@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { DEFAULT_SPEC, type VehicleState } from './VehiclePhysics'
+import { revCounter } from './RevCounter'
 import { dimensions } from './GTDimensions'
 import { parseGT, paintCode } from './GTAsset'
 
@@ -68,6 +69,8 @@ class GTInstance implements CarModelApi {
   readonly root: THREE.Group
   readonly cockpitAnchor: THREE.Object3D
   private readonly chassis: THREE.Object3D
+  private readonly rim: THREE.Object3D
+  private readonly fineTrim: THREE.Object3D[]
   private readonly wheels: {steer:THREE.Object3D,spin:THREE.Object3D,front:boolean}[]
   private readonly exterior: THREE.Object3D[]
   private readonly paint:THREE.MeshStandardMaterial
@@ -78,12 +81,19 @@ class GTInstance implements CarModelApi {
   private cockpit=false
   private dash?: { ctx: CanvasRenderingContext2D, texture: THREE.CanvasTexture, material: THREE.MeshBasicMaterial }
   private reading=-1
+  private gear=''
+  private bars=-1
 
-  constructor(template: GTTemplate, color: number) {
+  constructor(template: GTTemplate, color: number, private readonly maxSpeed: number) {
     this.root=template.scene.clone(true)
     this.root.rotation.order='YXZ'
     this.chassis=required(this.root,'Chassis')
     this.cockpitAnchor=required(this.root,'DriverEye')
+    this.rim=required(this.root,'SteeringRim')
+    // The rear camera sees the main dash through the glass. At this distance the
+    // small controls are occluded by the seats. Keep all of them in both showrooms.
+    this.fineTrim=required(this.root,'Cabin').children.filter(o =>
+      o.name==='Column' || /^Console_(Dash|Stitch|Graphite|Satin|Louver)$/.test(o.name))
     this.wheels=['FrontL','FrontR','RearL','RearR'].map(s=>({
       steer:required(this.root,'Steer'+s),
       spin:required(this.root,'Spin'+s),front:s.startsWith('Front')
@@ -108,6 +118,7 @@ class GTInstance implements CarModelApi {
   setCockpitView(on:boolean) {
     this.cockpit=on
     for(const part of this.exterior) part.visible=!on
+    for(const part of this.fineTrim) part.visible=on
     for(const w of this.wheels) w.steer.visible=!on
     if(on && !this.dash) {
       const canvas=document.createElement('canvas')
@@ -121,7 +132,7 @@ class GTInstance implements CarModelApi {
       texture.generateMipmaps=false
       texture.minFilter=THREE.LinearFilter
       const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false})
-      const screen=required(this.root,'Cabin_Dash') as THREE.Mesh
+      const screen=required(this.root,'Console_Dash') as THREE.Mesh
       screen.material=material
       this.dash={ctx,texture,material}
     }
@@ -129,26 +140,46 @@ class GTInstance implements CarModelApi {
 
   private drawDash(s:VehicleState) {
     if(!this.dash) return
-    const speed=Math.round(s.speed*3.6)
-    if (this.reading===speed) return
+    const speed=Math.round(Math.abs(s.speed)*3.6)
+    const rev=revCounter(Math.abs(s.speed)/this.maxSpeed)
+    const gear=s.speed<-.3?'R':String(rev.gear)
+    const bars=Math.round(36*rev.rpm)
+    if (this.reading===speed && this.gear===gear && this.bars===bars) return
     this.reading=speed
+    this.gear=gear
+    this.bars=bars
     const {ctx,texture}=this.dash
-    ctx.fillStyle='#03060b'
+    ctx.fillStyle='#050b13'
     ctx.fillRect(0,0,512,128)
     ctx.textAlign='center'
     ctx.textBaseline='middle'
-    ctx.fillStyle='#f1f7ff'
-    ctx.font='italic 900 84px Arial'
-    ctx.fillText(String(Math.abs(speed)),264,70)
-    ctx.fillStyle='#d0ff39'
-    ctx.font='900 37px Arial'
-    ctx.fillText(speed<0?'R':String(Math.min(7,1+Math.floor(speed/36))),111,72)
-    ctx.font='bold 19px Arial'
-    ctx.fillStyle='#acbfd3'
-    ctx.fillText('KM/H',396,82)
-    for(let j=0;j<24;j++){
-      ctx.fillStyle=j<Math.abs(speed)/9?(j<19?'#b9fc25':'#ff5e29'):'#263340'
-      ctx.fillRect(74+j*15,9,12,11)
+    ctx.fillStyle='#f4f8ff'
+    ctx.font='italic 900 79px Arial'
+    ctx.fillText(String(speed),236,79)
+    ctx.fillStyle='#ff692c'
+    ctx.font='italic 900 55px Arial'
+    ctx.fillText(gear,72,80)
+    ctx.font='bold 14px Arial'
+    ctx.fillStyle='#bbcee5'
+    ctx.fillText('KM/H',344,94)
+    ctx.fillText('GEAR',117,86)
+    ctx.fillRect(144,42,2,68)
+    ctx.fillRect(379,42,2,68)
+    ctx.font='italic 900 21px Arial'
+    ctx.fillStyle='#f1f6fa'
+    ctx.fillText('ER 008',441,67)
+    ctx.fillStyle='#ff7842'
+    ctx.font='bold 13px Arial'
+    ctx.fillText('G T   /   R A C E',441,93)
+    for(let j=0;j<36;j++){
+      const x=14+13.5*j, y=15-6*Math.sin(j*Math.PI/35)
+      ctx.fillStyle=j<bars?(j<28?'#97ffe2':'#ff5626'):j<28?'#263340':'#602410'
+      ctx.beginPath()
+      ctx.moveTo(x+3,y)
+      ctx.lineTo(x+13,y)
+      ctx.lineTo(x+10,y+13)
+      ctx.lineTo(x,y+13)
+      ctx.fill()
     }
     texture.needsUpdate=true
   }
@@ -169,6 +200,7 @@ class GTInstance implements CarModelApi {
     this.chassis.rotation.z+=(roll-this.chassis.rotation.z)*ease
     // Convert the handling model's steering angle to the visible wheelbase.
     const steer=clamp(Math.atan(Math.tan(s.steerAngle)*dimensions.wheelbase/DEFAULT_SPEC.wheelbase),-.39,.39)
+    this.rim.rotation.z=steer*4.8
     for(const w of this.wheels) {
       if(w.front) w.steer.rotation.y=steer
       w.spin.rotation.x=-s.wheelSpin
@@ -182,6 +214,7 @@ class GTInstance implements CarModelApi {
     return {
       ...carTemplateStats(), cockpit:this.cockpit, paint:this.paint.color.getHexString(),
       steer:w.steer.rotation.y, spin:w.spin.rotation.x, brakeIntensity:this.brake.emissiveIntensity,
+      rimAngle:this.rim.rotation.z, gear:this.cockpit?this.gear:null,
       eye:this.cockpitAnchor.position.toArray(), dashKmh:this.cockpit?this.reading:null, exteriorVisible:this.exterior.some(o=>o.visible),
       wheelsVisible:this.wheels.every(w=>w.steer.visible)
     }
@@ -195,7 +228,7 @@ class GTInstance implements CarModelApi {
   }
 }
 
-export function createCarModel(color:number):CarModelApi {
+export function createCarModel(color:number, maxSpeed=DEFAULT_SPEC.maxSpeed):CarModelApi {
   if(!active) throw new Error('ER-008 GT 尚未载入')
-  return new GTInstance(active,color)
+  return new GTInstance(active,color,maxSpeed)
 }

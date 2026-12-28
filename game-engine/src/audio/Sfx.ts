@@ -16,6 +16,8 @@
 // 注意：背景音乐只是低音量氛围层，不进入设置页（设置页仍只有音效总开关与画质），
 // 关闭音效总开关时全部静音。
 
+import { revCounter } from '../vehicle/RevCounter'
+
 type AudioCtxCtor = new () => AudioContext
 
 function clamp(v: number, min: number, max: number): number {
@@ -28,8 +30,6 @@ export interface SfxStatus {
   state: string
   music: boolean
 }
-
-const GEARS = 5
 
 export class Sfx {
   private ctx: AudioContext | null = null
@@ -232,11 +232,7 @@ export class Sfx {
   setEngine(speedRatio: number, throttle: boolean, active: boolean): void {
     if (!this.ctx || !this.engineOsc || !this.engineSub || !this.engineTop || !this.engineFilter || !this.engineGain) return
     const r = clamp(speedRatio, 0, 1)
-    const gearPos = r * GEARS
-    const gear = Math.min(GEARS - 1, Math.floor(gearPos))
-    const within = clamp(gearPos - gear, 0, 1)
-    // 换挡后转速回落到较低区间再爬升（1 挡起步也有明显爬升感）
-    const rpm = gear === 0 ? 0.12 + within * 0.88 : 0.36 + within * 0.64
+    const { rpm } = revCounter(r)
     const freq = 44 + rpm * 108 + (throttle ? 9 : 0)
     const gain = active ? (throttle ? 0.085 : 0.045) + r * 0.045 : 0
     const filterHz = 420 + rpm * 1500 + (throttle ? 420 : 0)

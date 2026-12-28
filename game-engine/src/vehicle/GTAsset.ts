@@ -38,10 +38,12 @@ export async function parseGT() {
       m.depthWrite = false
       o.renderOrder = 3
     }
-    o.castShadow = !m.transparent && !/^(Cabin|Light|Projector|Tail|Fixed)/.test(o.name)
-    o.receiveShadow = !m.transparent && !o.name.startsWith('Cabin')
+    const interior = /^(Cabin|Console|Handwheel|Paddles)_/.test(o.name)
+    o.castShadow = !m.transparent && !interior && !/^(Light|Projector|Tail|Fixed)/.test(o.name)
+    o.receiveShadow = !m.transparent && !interior
   })
   for (const id of ['Body_Enamel', 'FasciaFront_Weave', 'FasciaRear_Weave', 'Wing_Weave',
+    'SteeringRim', 'Paddles_Weave', 'Console_Dash',
     'RollFrontL_Tread', 'RollFrontR_Tread', 'RollRearL_Tread', 'RollRearR_Tread']) {
     if (!scene.getObjectByName(id)) throw new Error('缺少车身部件 ' + id)
   }

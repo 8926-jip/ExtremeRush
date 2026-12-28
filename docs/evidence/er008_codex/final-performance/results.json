@@ -1,0 +1,758 @@
+{
+  "tests": {
+    "high": "PASS",
+    "medium": "PASS",
+    "low": "PASS",
+    "high-high-unlit": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "start": "2026-12-28T03:38:31.504Z",
+  "width": 1440,
+  "height": 810,
+  "dpr": 1,
+  "count": 1,
+  "engineSHA256": "a259d97d0460cd3042d3a33a8caf9a49a059193a0ac9202b6193c72035f20486",
+  "gtSHA256": "b1d681fb98fbef41a0bc18fe7298f6952267c578085b9118d6513509f7857768",
+  "profiles": {
+    "high": {
+      "runs": [
+        {
+          "run": 1,
+          "time": 18.94,
+          "checkpointPassed": 4,
+          "samples": 1138,
+          "intervalMs": {
+            "min": 16.1,
+            "p50": 16.7,
+            "p95": 17,
+            "p99": 17.1,
+            "max": 83.3
+          },
+          "meanFPS": 59.81,
+          "over25ms": 1,
+          "over50ms": 1,
+          "drawCalls": {
+            "min": 135,
+            "p50": 175,
+            "p95": 198,
+            "p99": 199,
+            "max": 201
+          },
+          "triangles": {
+            "min": 414606,
+            "p50": 482678,
+            "p95": 508028,
+            "p99": 510724,
+            "max": 514790
+          },
+          "changes": [
+            "high"
+          ],
+          "resources": {
+            "geometries": 149,
+            "textures": 48,
+            "programs": 44
+          },
+          "peakGeometries": 149,
+          "peakTextures": 48,
+          "peakPrograms": 44,
+          "finalS": 900.54,
+          "heap": {
+            "usedMiB": 9.81,
+            "totalMiB": 26.55,
+            "buffersMiB": 28.01,
+            "embedderMiB": 2.73
+          }
+        }
+      ],
+      "meta": {
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "gl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "maxSamples": 8,
+        "canvasAA": false,
+        "readyMs": 1367,
+        "firstFrameObservedMs": 1368,
+        "carModel": {
+          "source": "ER-008 GT",
+          "bytes": 5130840,
+          "parseMs": 59,
+          "triangles": 195763,
+          "meshes": 106,
+          "materials": 27,
+          "textures": 7,
+          "textureMiB": 9.83,
+          "length": 4.762,
+          "width": 2.165,
+          "height": 1.338,
+          "radius": 0.40128,
+          "wheelbase": 2.924955,
+          "collisionHalfWidth": 1.055,
+          "batches": 78,
+          "wheelPivots": 4
+        },
+        "coastMaps": {
+          "decodeMs": 22,
+          "dimensions": {
+            "sky": [
+              4096,
+              1024
+            ],
+            "road": [
+              1536,
+              1536
+            ],
+            "roughness": [
+              512,
+              512
+            ],
+            "roadNormal": [
+              768,
+              768
+            ],
+            "stone": [
+              1024,
+              1024
+            ],
+            "stoneNormal": [
+              512,
+              512
+            ],
+            "leaves": [
+              1024,
+              1024
+            ]
+          },
+          "rgbaMiB": 44.33
+        }
+      },
+      "boot": {
+        "fps": 1,
+        "worstFrameMs": 116.6,
+        "drawCalls": 196,
+        "triangles": 483120,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 0.3,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 6,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 83.8
+        }
+      },
+      "heapStart": {
+        "usedMiB": 10.95,
+        "totalMiB": 26.05,
+        "buffersMiB": 28.02,
+        "embedderMiB": 2.55
+      },
+      "finish": {
+        "fps": 60,
+        "worstFrameMs": 17.3,
+        "drawCalls": 135,
+        "triangles": 414606,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 22,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1303,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0.03307268432743766,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 83.8
+        }
+      },
+      "all": {
+        "samples": 1138,
+        "intervalMs": {
+          "min": 16.1,
+          "p50": 16.7,
+          "p95": 17,
+          "p99": 17.1,
+          "max": 83.3
+        },
+        "meanFPS": 59.81,
+        "over25ms": 1,
+        "over50ms": 1
+      },
+      "heapAfterGC": {
+        "usedMiB": 8.4,
+        "totalMiB": 9.05,
+        "buffersMiB": 14.96,
+        "embedderMiB": 2.11
+      },
+      "elapsedSec": 26.4
+    },
+    "medium": {
+      "runs": [
+        {
+          "run": 1,
+          "time": 18.94,
+          "checkpointPassed": 4,
+          "samples": 1142,
+          "intervalMs": {
+            "min": 16.1,
+            "p50": 16.7,
+            "p95": 17,
+            "p99": 17.2,
+            "max": 17.3
+          },
+          "meanFPS": 60.02,
+          "over25ms": 0,
+          "over50ms": 0,
+          "drawCalls": {
+            "min": 121,
+            "p50": 161,
+            "p95": 184,
+            "p99": 185,
+            "max": 186
+          },
+          "triangles": {
+            "min": 414592,
+            "p50": 482664,
+            "p95": 508014,
+            "p99": 510710,
+            "max": 514776
+          },
+          "changes": [
+            "low"
+          ],
+          "resources": {
+            "geometries": 149,
+            "textures": 37,
+            "programs": 35
+          },
+          "peakGeometries": 149,
+          "peakTextures": 37,
+          "peakPrograms": 35,
+          "finalS": 900.5,
+          "heap": {
+            "usedMiB": 9.14,
+            "totalMiB": 26.3,
+            "buffersMiB": 27.99,
+            "embedderMiB": 9.22
+          }
+        }
+      ],
+      "meta": {
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "gl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "maxSamples": 8,
+        "canvasAA": false,
+        "readyMs": 467,
+        "firstFrameObservedMs": 468,
+        "carModel": {
+          "source": "ER-008 GT",
+          "bytes": 5130840,
+          "parseMs": 61,
+          "triangles": 195763,
+          "meshes": 106,
+          "materials": 27,
+          "textures": 7,
+          "textureMiB": 9.83,
+          "length": 4.762,
+          "width": 2.165,
+          "height": 1.338,
+          "radius": 0.40128,
+          "wheelbase": 2.924955,
+          "collisionHalfWidth": 1.055,
+          "batches": 78,
+          "wheelPivots": 4
+        },
+        "coastMaps": {
+          "decodeMs": 53,
+          "dimensions": {
+            "sky": [
+              2048,
+              512
+            ],
+            "road": [
+              1536,
+              1536
+            ],
+            "roughness": [
+              512,
+              512
+            ],
+            "roadNormal": [
+              768,
+              768
+            ],
+            "stone": [
+              1024,
+              1024
+            ],
+            "stoneNormal": [
+              512,
+              512
+            ],
+            "leaves": [
+              1024,
+              1024
+            ]
+          },
+          "rgbaMiB": 32.33
+        }
+      },
+      "boot": {
+        "fps": 10,
+        "worstFrameMs": 0,
+        "drawCalls": 182,
+        "triangles": 483106,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 0.3,
+        "shadows": true,
+        "shadowMapSize": 512,
+        "frames": 10,
+        "post": {
+          "quality": "low",
+          "bloom": false,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 22.25
+        }
+      },
+      "heapStart": {
+        "usedMiB": 11.08,
+        "totalMiB": 25.8,
+        "buffersMiB": 28,
+        "embedderMiB": 2.6
+      },
+      "finish": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 121,
+        "triangles": 414592,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 22,
+        "shadows": true,
+        "shadowMapSize": 512,
+        "frames": 1313,
+        "post": {
+          "quality": "low",
+          "bloom": false,
+          "hdr": true,
+          "radialBlur": 0.03307248478121825,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 22.25
+        }
+      },
+      "all": {
+        "samples": 1142,
+        "intervalMs": {
+          "min": 16.1,
+          "p50": 16.7,
+          "p95": 17,
+          "p99": 17.2,
+          "max": 17.3
+        },
+        "meanFPS": 60.02,
+        "over25ms": 0,
+        "over50ms": 0
+      },
+      "heapAfterGC": {
+        "usedMiB": 8.23,
+        "totalMiB": 9.3,
+        "buffersMiB": 14.94,
+        "embedderMiB": 2.31
+      },
+      "elapsedSec": 23.6
+    },
+    "low": {
+      "runs": [
+        {
+          "run": 1,
+          "time": 18.94,
+          "checkpointPassed": 4,
+          "samples": 1142,
+          "intervalMs": {
+            "min": 15.9,
+            "p50": 16.7,
+            "p95": 17,
+            "p99": 17.1,
+            "max": 17.3
+          },
+          "meanFPS": 60.02,
+          "over25ms": 0,
+          "over50ms": 0,
+          "drawCalls": {
+            "min": 102,
+            "p50": 139,
+            "p95": 164,
+            "p99": 166,
+            "max": 166
+          },
+          "triangles": {
+            "min": 320551,
+            "p50": 389371,
+            "p95": 405533,
+            "p99": 408633,
+            "max": 409759
+          },
+          "changes": [
+            "off"
+          ],
+          "resources": {
+            "geometries": 148,
+            "textures": 33,
+            "programs": 30
+          },
+          "peakGeometries": 148,
+          "peakTextures": 33,
+          "peakPrograms": 30,
+          "finalS": 900.5,
+          "heap": {
+            "usedMiB": 14.46,
+            "totalMiB": 26.55,
+            "buffersMiB": 27.98,
+            "embedderMiB": 10.55
+          }
+        }
+      ],
+      "meta": {
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "gl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "maxSamples": 8,
+        "canvasAA": true,
+        "readyMs": 542,
+        "firstFrameObservedMs": 543,
+        "carModel": {
+          "source": "ER-008 GT",
+          "bytes": 5130840,
+          "parseMs": 62,
+          "triangles": 195763,
+          "meshes": 106,
+          "materials": 27,
+          "textures": 7,
+          "textureMiB": 9.83,
+          "length": 4.762,
+          "width": 2.165,
+          "height": 1.338,
+          "radius": 0.40128,
+          "wheelbase": 2.924955,
+          "collisionHalfWidth": 1.055,
+          "batches": 78,
+          "wheelPivots": 4
+        },
+        "coastMaps": {
+          "decodeMs": 105,
+          "dimensions": {
+            "sky": [
+              2048,
+              512
+            ],
+            "road": [
+              1024,
+              1024
+            ],
+            "roughness": [
+              512,
+              512
+            ],
+            "roadNormal": [
+              512,
+              512
+            ],
+            "stone": [
+              512,
+              512
+            ],
+            "stoneNormal": [
+              512,
+              512
+            ],
+            "leaves": [
+              512,
+              512
+            ]
+          },
+          "rgbaMiB": 16
+        }
+      },
+      "boot": {
+        "fps": 1,
+        "worstFrameMs": 33.4,
+        "drawCalls": 163,
+        "triangles": 390873,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 0.3,
+        "shadows": false,
+        "shadowMapSize": 0,
+        "frames": 10,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "radialBlur": 0,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        }
+      },
+      "heapStart": {
+        "usedMiB": 15.57,
+        "totalMiB": 27.42,
+        "buffersMiB": 28.46,
+        "embedderMiB": 2.6
+      },
+      "finish": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 102,
+        "triangles": 320551,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 22,
+        "shadows": false,
+        "shadowMapSize": 0,
+        "frames": 1313,
+        "post": {
+          "quality": "off",
+          "bloom": false,
+          "hdr": false,
+          "radialBlur": 0,
+          "sceneSamples": 0,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 0
+        }
+      },
+      "all": {
+        "samples": 1142,
+        "intervalMs": {
+          "min": 15.9,
+          "p50": 16.7,
+          "p95": 17,
+          "p99": 17.1,
+          "max": 17.3
+        },
+        "meanFPS": 60.02,
+        "over25ms": 0,
+        "over50ms": 0
+      },
+      "heapAfterGC": {
+        "usedMiB": 7.85,
+        "totalMiB": 8.55,
+        "buffersMiB": 14.93,
+        "embedderMiB": 2.13
+      },
+      "elapsedSec": 25.1
+    },
+    "high-high-unlit": {
+      "runs": [
+        {
+          "run": 1,
+          "time": 18.94,
+          "checkpointPassed": 4,
+          "samples": 1137,
+          "intervalMs": {
+            "min": 16,
+            "p50": 16.7,
+            "p95": 17,
+            "p99": 17.2,
+            "max": 17.3
+          },
+          "meanFPS": 60.02,
+          "over25ms": 0,
+          "over50ms": 0,
+          "drawCalls": {
+            "min": 118,
+            "p50": 155,
+            "p95": 180,
+            "p99": 182,
+            "max": 182
+          },
+          "triangles": {
+            "min": 320567,
+            "p50": 390447,
+            "p95": 404681,
+            "p99": 405709,
+            "max": 408649
+          },
+          "changes": [
+            "high"
+          ],
+          "resources": {
+            "geometries": 149,
+            "textures": 46,
+            "programs": 39
+          },
+          "peakGeometries": 149,
+          "peakTextures": 46,
+          "peakPrograms": 39,
+          "finalS": 900.53,
+          "heap": {
+            "usedMiB": 14.46,
+            "totalMiB": 26.3,
+            "buffersMiB": 28.01,
+            "embedderMiB": 9.15
+          }
+        }
+      ],
+      "meta": {
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "gl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "maxSamples": 8,
+        "canvasAA": false,
+        "readyMs": 434,
+        "firstFrameObservedMs": 435,
+        "carModel": {
+          "source": "ER-008 GT",
+          "bytes": 5130840,
+          "parseMs": 62,
+          "triangles": 195763,
+          "meshes": 106,
+          "materials": 27,
+          "textures": 7,
+          "textureMiB": 9.83,
+          "length": 4.762,
+          "width": 2.165,
+          "height": 1.338,
+          "radius": 0.40128,
+          "wheelbase": 2.924955,
+          "collisionHalfWidth": 1.055,
+          "batches": 78,
+          "wheelPivots": 4
+        },
+        "coastMaps": {
+          "decodeMs": 15,
+          "dimensions": {
+            "sky": [
+              4096,
+              1024
+            ],
+            "road": [
+              1536,
+              1536
+            ],
+            "roughness": [
+              512,
+              512
+            ],
+            "roadNormal": [
+              768,
+              768
+            ],
+            "stone": [
+              1024,
+              1024
+            ],
+            "stoneNormal": [
+              512,
+              512
+            ],
+            "leaves": [
+              1024,
+              1024
+            ]
+          },
+          "rgbaMiB": 44.33
+        }
+      },
+      "boot": {
+        "fps": 1,
+        "worstFrameMs": 66.6,
+        "drawCalls": 179,
+        "triangles": 390889,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 0.3,
+        "shadows": false,
+        "shadowMapSize": 0,
+        "frames": 8,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 83.8
+        }
+      },
+      "heapStart": {
+        "usedMiB": 8.36,
+        "totalMiB": 26.3,
+        "buffersMiB": 28.02,
+        "embedderMiB": 2.57
+      },
+      "finish": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 118,
+        "triangles": 320567,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 22,
+        "shadows": false,
+        "shadowMapSize": 0,
+        "frames": 1311,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0.03307261281587484,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 83.8
+        }
+      },
+      "all": {
+        "samples": 1137,
+        "intervalMs": {
+          "min": 16,
+          "p50": 16.7,
+          "p95": 17,
+          "p99": 17.2,
+          "max": 17.3
+        },
+        "meanFPS": 60.02,
+        "over25ms": 0,
+        "over50ms": 0
+      },
+      "heapAfterGC": {
+        "usedMiB": 8.04,
+        "totalMiB": 9.3,
+        "buffersMiB": 14.96,
+        "embedderMiB": 2.15
+      },
+      "elapsedSec": 24.9
+    }
+  },
+  "chrome": "159.0.8154.113",
+  "end": "2026-12-28T03:40:12.516Z"
+}
