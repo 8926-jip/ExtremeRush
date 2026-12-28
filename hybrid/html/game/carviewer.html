@@ -1,168 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="format-detection" content="telephone=no" />
-  <link rel="icon" href="data:," />
-  <title>ExtremeRush · 车辆审核展示</title>
-  <!--
-    ER-008-CAR：独立车辆审核展示页（studio 模式）
-    - 只展示车辆本身：多机位（正面 / 前左 45 / 前右 45 / 左右侧 / 后面 / 后左 45 / 后右 45 / 车顶 / 轮毂特写 / 尾翼细节）
-    - 支持拖拽自由旋转、多车漆切换、实时渲染统计（三角面 / 材质 / FPS / Draw Calls）
-    - 真实 Three.js 渲染画面，供车辆外观审核；不参与任何游戏流程
-  -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>ER-008 GT · 极限赛道设计室</title>
   <style>
-    :root {
-      --safe-t: env(safe-area-inset-top, 0px);
-      --safe-b: env(safe-area-inset-bottom, 0px);
-      --safe-l: env(safe-area-inset-left, 0px);
-      --safe-r: env(safe-area-inset-right, 0px);
-      --orange: #ff6a2a;
-      --cyan: #3ad7ff;
-      --line: rgba(150, 190, 235, 0.22);
-      --panel: rgba(8, 12, 19, 0.74);
-      --text: #eef4ff;
-      --muted: #8b9ab3;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      background: #05070b; color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
-      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none;
-    }
-    #stage { position: fixed; inset: 0; z-index: 1; }
-    .vignette {
-      position: fixed; inset: 0; z-index: 2; pointer-events: none;
-      background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 40%, rgba(2,4,8,0.55) 100%);
-    }
-    /* 顶部品牌与统计 */
-    .topbar {
-      position: fixed; z-index: 6; pointer-events: none;
-      left: calc(20px + var(--safe-l)); right: calc(20px + var(--safe-r)); top: calc(12px + var(--safe-t));
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand svg { width: 36px; height: 36px; filter: drop-shadow(0 0 10px rgba(255,106,42,0.4)); }
-    .brand-txt { display: flex; flex-direction: column; line-height: 1.1; }
-    .brand-txt b { font-size: 15px; font-weight: 900; font-style: italic; letter-spacing: 2px; color: #fff; }
-    .brand-txt span { font-size: 10px; letter-spacing: 2px; color: var(--muted); margin-top: 2px; }
-    .stats { display: flex; gap: 6px; pointer-events: auto; }
-    .stat {
-      display: flex; align-items: baseline; gap: 5px; padding: 5px 10px;
-      background: var(--panel); border: 1px solid var(--line);
-      font-size: 10px; color: var(--muted); letter-spacing: 0.5px; backdrop-filter: blur(6px);
-    }
-    .stat b { font-size: 13px; color: #fff; font-variant-numeric: tabular-nums; }
-    .stat.gold b { color: #ffd166; }
-
-    /* 右侧机位列表 */
-    .views {
-      position: fixed; z-index: 6; right: calc(16px + var(--safe-r)); top: 50%; transform: translateY(-50%);
-      width: clamp(112px, 13vw, 148px); display: flex; flex-direction: column; gap: 5px;
-      max-height: calc(100vh - 130px); overflow-y: auto; scrollbar-width: none;
-    }
-    .views::-webkit-scrollbar { display: none; }
-    .view-btn {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
-      cursor: pointer; font-family: inherit; color: #cfdcef;
-      padding: 6px 9px; background: rgba(8, 12, 19, 0.66); border: 1px solid var(--line);
-      border-left: 2px solid rgba(150, 190, 235, 0.25);
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
-      text-align: left; transition: background 0.12s ease, border-color 0.12s ease;
-    }
-    .view-btn b { font-size: clamp(10px, 1.55vh, 12px); font-weight: 700; letter-spacing: 0.5px; }
-    .view-btn span { font-size: 8px; letter-spacing: 1px; color: #6d7c95; font-weight: 700; }
-    .view-btn:active { transform: scale(0.97); }
-    .view-btn.active {
-      background: linear-gradient(120deg, rgba(255,106,42,0.32), rgba(20,16,12,0.82));
-      border-color: rgba(255, 150, 80, 0.75); border-left-color: #ff6a2a; color: #fff;
-    }
-    .view-btn.active span { color: #ffb98a; }
-
-    /* 底部车漆与说明 */
-    .bottom {
-      position: fixed; z-index: 6; left: calc(20px + var(--safe-l)); right: calc(20px + var(--safe-r));
-      bottom: calc(12px + var(--safe-b)); display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
-      pointer-events: none;
-    }
-    .paint-list { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; }
-    .paint-btn {
-      display: flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit;
-      padding: 5px 10px 5px 6px; background: var(--panel); border: 1px solid var(--line);
-      color: #cfdcef; font-size: 11px; font-weight: 700;
-      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-    }
-    .paint-btn i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35), 0 2px 6px rgba(0,0,0,0.5); display: inline-block; }
-    .paint-btn.active { border-color: #ffb347; background: rgba(40, 26, 14, 0.85); color: #fff; }
-    .hint { text-align: right; font-size: 10px; color: var(--muted); line-height: 1.6; letter-spacing: 0.6px; }
-    .hint b { color: #dbe8fa; font-weight: 700; }
-    .hidden { display: none !important; }
-    #toast {
-      position: fixed; z-index: 20; left: 50%; top: calc(56px + var(--safe-t)); transform: translateX(-50%) translateY(-6px);
-      padding: 6px 14px; background: rgba(8,12,20,0.92); border: 1px solid var(--line); border-left: 3px solid var(--orange);
-      font-size: 12px; font-weight: 700; opacity: 0; transition: opacity 0.16s ease, transform 0.16s ease; pointer-events: none;
-    }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    #boot {
-      position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      padding: 16px 22px; background: rgba(6,9,14,0.94); border: 1px solid var(--line); font-size: 13px; color: #cfe2ff; text-align: center;
-    }
-    #boot.error { border-color: rgba(255,90,90,0.85); color: #ffd7d7; }
-    #boot.error b { display: block; color: #ff6b6b; margin-bottom: 4px; }
-    @media (max-height: 430px) {
-      .views { gap: 3px; max-height: calc(100vh - 96px); }
-      .view-btn { padding: 4px 7px; }
-      .hint { display: none; }
-    }
+    :root{color-scheme:dark;--ink:#f8f8f5;--acid:#c9ff3c;--left:max(4vw,env(safe-area-inset-left));--right:max(4vw,env(safe-area-inset-right))}
+    *{box-sizing:border-box}
+    body{margin:0;background:#1c232d;color:var(--ink);font:14px "Bahnschrift","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none}
+    canvas{display:block;touch-action:none;width:100%;height:100%;position:fixed;inset:0;outline:none}
+    header,footer{position:fixed;display:flex;align-items:center;justify-content:space-between;left:0;right:0;padding-inline:var(--left) var(--right);pointer-events:none;gap:3vw}
+    header{top:0;align-items:flex-start;background:linear-gradient(#080c1290,transparent);padding-top:max(4vh,env(safe-area-inset-top));padding-bottom:6vh}
+    footer{bottom:0;padding-top:8vh;padding-bottom:max(4vh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#05070ac9)}
+    strong{font:italic 900 clamp(24px,3.2vw,55px)/1 "Bahnschrift","Franklin Gothic Heavy",sans-serif;letter-spacing:-.035em;white-space:nowrap;display:block}
+    small{font-size:10px;letter-spacing:.29em;opacity:.8;display:block;margin-top:8px}
+    b{color:var(--acid)}
+    nav,aside{display:flex;align-items:center;pointer-events:auto;scrollbar-width:none}
+    nav{gap:clamp(6px,1.7vw,30px);overflow:auto}
+    button{border:0;color:inherit;background:none;padding:10px 0;cursor:pointer;white-space:nowrap;font:600 clamp(12px,1vw,16px)/1.4 "Bahnschrift","Microsoft YaHei",sans-serif;opacity:.75}
+    button:hover,button[aria-pressed=true]{color:var(--acid);opacity:1}
+    nav button{border-bottom:2px solid transparent}
+    nav button[aria-pressed=true]{border-color:currentColor}
+    aside{gap:1.5vw}
+    #paint{gap:8px}
+    #paint button{padding:6px;border:1px solid transparent;transform:skewX(-13deg);opacity:1}
+    #paint button[aria-pressed=true]{border-color:white}
+    i{display:block;width:clamp(14px,1.68vw,32px);height:clamp(14px,1.35vw,24px)}
+    #boot{position:fixed;inset:0;background:#12181e;display:grid;place-items:center;z-index:10}
+    #info{font-variant-numeric:tabular-nums;text-align:right}
+    #info small{letter-spacing:.07em}
+    .clean header,.clean footer,#boot[hidden]{display:none}
+    #restore{display:none;position:fixed;top:12px;right:12px;width:44px;height:44px}
+    .clean #restore{display:block;opacity:0}
+    .clean #restore:focus,.clean #restore:hover{opacity:1}
+    @media(max-height:510px),(max-width:960px){small,#info{display:none}footer,header{gap:2vw}nav{gap:16px}header{padding-top:max(9px,env(safe-area-inset-top))}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+    @media(orientation:portrait){footer{flex-direction:column-reverse;align-items:stretch}nav{flex-shrink:0}#paint{align-self:center}aside{gap:12px}}
   </style>
 </head>
 <body>
-  <div id="stage"></div>
-  <div class="vignette"></div>
-
-  <div class="topbar">
-    <div class="brand">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffb347" /><stop offset="0.55" stop-color="#ff6a2a" /><stop offset="1" stop-color="#ff2d55" />
-          </linearGradient>
-        </defs>
-        <path d="M32 3 57 17v30L32 61 7 47V17Z" fill="#0b1018" stroke="url(#lg)" stroke-width="3.2" />
-        <path d="M18 22h16v5H25v4h8v5h-8v5h10v5H18Z" fill="url(#lg)" />
-        <path d="M39 22h8l5 7-5 7h-3l7 13h-6l-6-11v11h-5V22Zm5 5v5h2.6l2-2.5-2-2.5Z" fill="#e8f4ff" />
-        <path d="M3 34h9M2 40h7" stroke="#ffb347" stroke-width="2.4" stroke-linecap="round" />
-      </svg>
-      <div class="brand-txt">
-        <b>EXTREME RUSH · 车辆审核</b>
-        <span>ER-008-CAR · STUDIO REVIEW</span>
-      </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="stat-tri">-</b>三角面（车）</div>
-      <div class="stat"><b id="stat-mat">-</b>材质</div>
-      <div class="stat"><b id="stat-call">-</b>Draw Calls</div>
-      <div class="stat gold"><b id="stat-fps">-</b>FPS</div>
-    </div>
-  </div>
-
-  <div class="views" id="view-list"></div>
-
-  <div class="bottom">
-    <div class="paint-list" id="paint-list"></div>
-    <div class="hint">
-      <b id="car-info">加载中…</b><br />
-      实际 Three.js 实时渲染 · 非效果图 · 拖拽画面可自由旋转
-    </div>
-  </div>
-
-  <div id="toast"></div>
-  <div id="boot">正在加载车辆展示…</div>
-  <pre id="diag-json" hidden></pre>
-
-  <!-- ER-008：CarConcept 模型（CC-BY 4.0）base64 数据，独立脚本只加载一次 -->
+  <canvas id="scene" aria-label="拖动旋转，滚轮或双指缩放"></canvas>
+  <header>
+    <div><strong>ER–008 <b>GT</b></strong><small>EXTREME RUSH &nbsp; / &nbsp; DESIGN STUDIO</small></div>
+    <aside>
+      <div id="info"></div>
+      <button id="spin" aria-pressed="false">环绕</button>
+      <button id="minus" aria-label="缩小">－</button><button id="plus" aria-label="放大">＋</button>
+      <button id="hide">净图</button>
+    </aside>
+  </header>
+  <footer><nav id="angles" aria-label="镜头"></nav><aside id="paint" aria-label="车漆"></aside></footer>
+  <button id="restore" aria-label="显示操作栏">显示</button>
+  <div id="boot" role="status">ER–008 GT &nbsp; / &nbsp; 正在载入模型</div>
   <script src="./assets/carconcept-data.js"></script>
   <script src="./assets/carviewer.js"></script>
 </body>

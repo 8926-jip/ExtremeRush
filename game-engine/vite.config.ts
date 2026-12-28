@@ -11,7 +11,7 @@ export default defineConfig({
   publicDir: false,
   build: {
     outDir: fileURLToPath(new URL('../hybrid/html/game', import.meta.url)),
-    emptyOutDir: true,
+    emptyOutDir: false,
     target: 'es2018',
     assetsInlineLimit: 0,
     cssCodeSplit: false,

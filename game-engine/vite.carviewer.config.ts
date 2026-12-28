@@ -12,7 +12,7 @@ export default defineConfig({
     sourcemap: false,
     minify: true,
     lib: {
-      entry: fileURLToPath(new URL('./src/carviewer/main.ts', import.meta.url)),
+      entry: fileURLToPath(new URL('./src/review/main.ts', import.meta.url)),
       name: 'ExtremeRushCarViewer',
       formats: ['iife'],
       fileName: () => 'assets/carviewer.js'

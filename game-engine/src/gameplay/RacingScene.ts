@@ -17,7 +17,8 @@ import type { InputManager } from '../input/InputManager'
 import { getTrackSpec } from '../track/levelSpecs'
 import { Track } from '../track/Track'
 import type { LevelKind, TrackSpec } from '../track/TrackModel'
-import { createCarModel, type CarModelApi } from '../vehicle/CarGltf'
+import { createCarModel, type CarModelApi } from '../vehicle/GTAdapter'
+import { trafficClearance } from '../vehicle/GTDimensions'
 import { SceneFx, type FxQuality } from '../fx/Effects'
 import { DEFAULT_SPEC, VehiclePhysics, type VehicleSpec } from '../vehicle/VehiclePhysics'
 import { rankForTime, type LevelConfig, type Rank } from './Levels'
@@ -538,8 +539,8 @@ export class RacingScene {
       const side = state.d >= 0 ? 1 : -1
       const rx = Math.cos(state.heading)
       const rz = -Math.sin(state.heading)
-      const wx = state.x + rx * 0.96 * side
-      const wz = state.z + rz * 0.96 * side
+      const wx = state.x + rx * this.physics.spec.halfWidth * side
+      const wz = state.z + rz * this.physics.spec.halfWidth * side
       if (!this.wallTouchPrev) {
         this.sfx?.hit()
         this.fx.emitSparks(wx, state.y + 0.42, wz, 16, [1, 0.76, 0.36])
@@ -607,7 +608,7 @@ export class RacingScene {
       while (this.smokeAcc >= 1) {
         this.smokeAcc -= 1
         const left = Math.random() < 0.5
-        const w = this.wheelWorld(left ? -0.82 : 0.82, 1.3)
+        const w = this.wheelWorld(left ? -.893 : .893, 1.613)
         this.fx.emitSmoke(w.x, w.y + 0.1, w.z, 1)
       }
     } else {
@@ -657,6 +658,10 @@ export class RacingScene {
   }
 
   /** 动态实体快照（金币 / 巨锤 / 挡板 / 路障 / 车流位置），供诊断与测试使用 */
+  getCarSnapshot(): Record<string, unknown> {
+    return this.car.inspect()
+  }
+
   getEntitySnapshot(): Record<string, unknown> {
     return this.track.entities.snapshot(this.simTime)
   }
@@ -826,7 +831,7 @@ export class RacingScene {
 
   /**
    * 车流阻挡（阶段 5 起，取代原「横推 + ×0.55 闪退」）：
-   * 车身与前车重叠（同车道附近且纵向 ±4.3m）时，把本车压在前车保险杠后方 4.35m，
+   * 车身与前车重叠时，按两车半长和及 5 cm 间距分隔，
    * 并把速度限制为不超过前车速度——顶着车前进不了，也不会被弹开；转向变道离开重叠后即可超越。
    */
   private resolveTraffic(prevS: number): void {
@@ -838,7 +843,7 @@ export class RacingScene {
       this.trafficTouch = false
       return
     }
-    const GAP = 4.35
+    const GAP = trafficClearance.longitudinal + .05
     // 用本帧移动前的位置判断在前车后方还是前方：避免玩家从后面顶上来、本帧越过前车中心时被误判成「在前方」而瞬移到车头
     const behind = prevS <= block.s + 0.05
     const limitS = behind ? block.s - GAP : block.s + GAP

@@ -2,12 +2,12 @@
 // 两种视角共享同一车辆状态；切换视角只改变相机的位置/朝向求解方式，绝不改动车辆物理状态。
 import * as THREE from 'three'
 import type { VehicleState } from '../vehicle/VehiclePhysics'
-import type { CarModelApi } from '../vehicle/CarGltf'
+import type { CarModelApi } from '../vehicle/GTAdapter'
 
 export type CameraMode = 'chase' | 'cockpit'
 
-const CHASE_BASE_FOV = 62
-const CHASE_MAX_FOV = 76
+const CHASE_BASE_FOV = 55
+const CHASE_MAX_FOV = 64
 const COCKPIT_FOV = 74
 
 function damp(current: number, target: number, lambda: number, dt: number): number {
@@ -21,6 +21,8 @@ export class CameraSystem {
   // 第三人称平滑跟随用的内部状态
   private readonly chasePos = new THREE.Vector3(0, 3, 8)
   private readonly chaseLook = new THREE.Vector3(0, 1, 0)
+  private lastX = 0
+  private lastZ = 0
   private readonly tmpPos = new THREE.Vector3()
   private readonly tmpLook = new THREE.Vector3()
   private readonly tmpForward = new THREE.Vector3()
@@ -54,6 +56,8 @@ export class CameraSystem {
 
   /** 立即对齐到第三人称追尾位置（车辆重置 / 初始化 / 从驾驶舱切回时调用） */
   snapChase(state: VehicleState): void {
+    this.lastX = state.x
+    this.lastZ = state.z
     this.solveChaseTarget(state, 0, this.tmpPos, this.tmpLook)
     this.chasePos.copy(this.tmpPos)
     this.chaseLook.copy(this.tmpLook)
@@ -97,11 +101,11 @@ export class CameraSystem {
     const fx = -sin
     const fz = -cos
     // 车辆后方距离随速度略拉远，增强速度感
-    const back = 6.3 + speedRatio * 1.4
-    const height = 2.62 + speedRatio * 0.25
+    const back = 5.54 + speedRatio * .72
+    const height = 2.21 + speedRatio * .19
     outPos.set(state.x - fx * back, state.y + height, state.z - fz * back)
     // 视线落在车头前方，让车辆处于画面偏下位置
-    outLook.set(state.x + fx * (4.5 + speedRatio * 2.5), state.y + 1.05, state.z + fz * (4.5 + speedRatio * 2.5))
+    outLook.set(state.x + fx * 5.5, state.y + .46, state.z + fz * 5.5)
     // 防止穿地：相机高度不得低于车辆所在路面 0.9m
     if (outPos.y < state.y + 0.9) outPos.y = state.y + 0.9
   }
@@ -111,17 +115,26 @@ export class CameraSystem {
       this.snapChase(state)
     }
     this.solveChaseTarget(state, speedRatio, this.tmpPos, this.tmpLook)
+    // Carry translation with the car. A world-space spring alone adds speed / k metres
+    // to the camera distance, shrinking the vehicle by more than half at top speed.
+    const dx = state.x-this.lastX, dz = state.z-this.lastZ
+    this.chasePos.x += dx
+    this.chasePos.z += dz
+    this.chaseLook.x += dx
+    this.chaseLook.z += dz
+    this.lastX=state.x
+    this.lastZ=state.z
 
     // 位置用较低阻尼（顺滑跟随），视线用较高阻尼（转向时提前看向弯心方向）
-    const posK = 1 - Math.exp(-5.5 * dt)
-    const lookK = 1 - Math.exp(-8.0 * dt)
+    const posK = 1 - Math.exp(-7 * dt)
+    const lookK = 1 - Math.exp(-11 * dt)
     this.chasePos.lerp(this.tmpPos, posK)
     this.chaseLook.lerp(this.tmpLook, lookK)
 
     // 车辆快速下坠时相机不要跟着钻进地面：仍以车辆位置兜底
     if (this.chasePos.y < state.y + 0.75) this.chasePos.y = state.y + 0.75
 
-    // FOV 随速度从 62 平滑过渡到 76
+    // Increase FOV gently, keeping the lower bumper clear of the controls.
     const targetFov = CHASE_BASE_FOV + (CHASE_MAX_FOV - CHASE_BASE_FOV) * speedRatio
     this.currentFov = damp(this.currentFov, targetFov, 3.2, dt)
     if (Math.abs(this.camera.fov - this.currentFov) > 0.01) {

@@ -7,6 +7,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { createHazardStripeTexture } from '../core/ProceduralTextures'
+import { trafficClearance } from '../vehicle/GTDimensions'
 import type {
   BarrelSpec,
   CoinSpec,
@@ -306,8 +307,8 @@ export class TrackEntities {
   }
 
   /** 车流阻挡检测：返回与车辆发生车身重叠的最近前车 { index, s, lane, speed }，未重叠返回 null。
-   *  横向：|d - lane| < 1.9（本车半宽 0.95 + 前车半宽 0.95）；纵向：|state.s - carS| < 4.3（车长 4.3m 各半）。
-   *  阈值 1.9 使相邻车道（±1.75）与正中央（d=0，距两侧车道 1.75）都在车身重叠范围内：
+   *  横向与纵向分别用玩家车、交通车辆的半宽及半长之和。
+   *  相邻车道（±1.75）与正中央（d=0，距两侧车道 1.75）在车身重叠范围内，
    *  不能骑着中线从两辆车之间穿过，必须找空车道或等车流错开。
    *  位置 s 与 updateTraffic 使用同一公式，判定与视觉一致。 */
   trafficBlock(state: VehicleState, time: number): { index: number; s: number; lane: number; speed: number } | null {
@@ -317,9 +318,9 @@ export class TrackEntities {
       const raw = car.s0 + car.speed * time
       const s = -30 + (((raw + 30) % this.trafficSpan) + this.trafficSpan) % this.trafficSpan
       car.s = s
-      if (Math.abs(state.d - car.lane) >= 1.9) continue
+      if (Math.abs(state.d - car.lane) >= trafficClearance.lateral) continue
       const ds = Math.abs(state.s - s)
-      if (ds >= 4.3) continue
+      if (ds >= trafficClearance.longitudinal) continue
       if (!best || ds < best.dist) best = { index: i, s, lane: car.lane, speed: car.speed, dist: ds }
     }
     return best ? { index: best.index, s: best.s, lane: best.lane, speed: best.speed } : null

@@ -225,6 +225,8 @@ export class GameApp {
   getDebugSnapshot(): Record<string, unknown> {
     return {
       display: this.getSnapshot(),
+      model: this.racing?.getCarSnapshot() ?? null,
+      resources: this.renderer ? { ...this.renderer.info.memory, programs: this.renderer.info.programs?.length } : null,
       racing: this.racing ? this.racing.getSnapshot() : null,
       track: this.racing ? this.racing.getTrackInfo() : null,
       entities: this.racing ? this.racing.getEntitySnapshot() : null,

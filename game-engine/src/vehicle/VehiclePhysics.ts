@@ -6,6 +6,7 @@
 //   - 漂移：高速时「刹车 + 转向」进入甩尾漂移（横向抓地上限放宽、适度降速），直踩刹车仍是全力制动
 //   - 倒车：停稳后继续按住刹车（或键盘 S）自动倒车（限速 32 km/h），踩油门即刹停并恢复前进；倒车时转向自然反向
 import type { TrackQueryResult } from '../track/TrackModel'
+import { dimensions } from './GTDimensions'
 
 export interface VehicleSpec {
   maxSpeed: number
@@ -29,12 +30,12 @@ export const DEFAULT_SPEC: VehicleSpec = {
   accel: 15.5,
   brakeDecel: 32,
   coastDecel: 4.2,
-  wheelbase: 2.65,
+  wheelbase: 2.65, // effective arcade bicycle model, steering geometry corrected separately by GTAdapter
   maxSteerAngle: 0.52,
   steerRate: 3.4,
   steerFalloff: 0.042,
   maxLatAccel: 18,
-  halfWidth: 0.95,
+  halfWidth: dimensions.collisionHalfWidth,
   gravity: 24,
   fallLimitY: -18
 }
@@ -349,6 +350,6 @@ export class VehiclePhysics {
     }
 
     // ---------- 7. 车轮滚动角（纯视觉，用于轮毂旋转） ----------
-    s.wheelSpin += (s.speed / 0.34) * dt
+    s.wheelSpin = (s.wheelSpin + (s.speed / dimensions.radius) * dt) % (2 * Math.PI)
   }
 }

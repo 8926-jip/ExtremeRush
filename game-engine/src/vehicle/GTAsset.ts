@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { dimensions } from './GTDimensions'
 
 declare global {
   interface Window { __ER_GT__?: string }
@@ -7,7 +8,6 @@ declare global {
 
 export const GT = 'ER-008 GT'
 export const paintCode = 'Enamel'
-export const dimensions = { length: 4.76, width: 2.165, height: 1.338, radius: .40128 }
 
 export async function parseGT() {
   const start = performance.now()

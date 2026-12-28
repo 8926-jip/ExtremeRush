@@ -7,8 +7,7 @@
 //    而不是一张和场景对不上的假贴图。
 // 配套：车漆升级为清漆材质（见 CarGltf），机位改为低机位长焦，灯箱用 HDR 发光值驱动 Bloom。
 import * as THREE from 'three'
-import { accentForPaint } from '../vehicle/CarModel'
-import { createCarModel, type CarModelApi } from '../vehicle/CarGltf'
+import { createCarModel, type CarModelApi } from '../vehicle/GTAdapter'
 import type { CarDef } from '../vehicle/Vehicles'
 import { PostPipeline } from '../fx/PostPipeline'
 import { MirrorFloor } from '../fx/MirrorFloor'
@@ -555,8 +554,7 @@ export class Showroom {
       this.car.dispose()
       this.car = null
     }
-    const accent = accentForPaint(def.color)
-    this.car = createCarModel(def.color, accent)
+    this.car = createCarModel(def.color)
     this.car.root.position.set(0, 0, 0)
     // 游戏内车头朝 -Z；展厅固定机位与主菜单机位都在 +Z 一侧，展示时把车整体转 180° 让车头朝向镜头
     this.car.root.rotation.y = Math.PI

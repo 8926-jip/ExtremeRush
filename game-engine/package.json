@@ -8,6 +8,7 @@
     "dev": "vite",
     "review": "node scripts/build-review.mjs",
     "test:review": "npm run review && node scripts/check-review.mjs",
+    "test:runtime": "npm run build && node scripts/check-runtime.mjs",
     "model": "python -B scripts/gt/gt.py && node scripts/gt/finish.mjs",
     "build": "vite build && vite build --config vite.showroom.config.ts && vite build --config vite.carviewer.config.ts && node scripts/embed-car.mjs && node scripts/copy-html.mjs",
     "typecheck": "tsc --noEmit",

@@ -5,7 +5,7 @@
 //   页面跳转通过 post('navigate', { to }) 交给 uni-app 宿主（App: uni.postMessage / H5: parent.postMessage）。
 // - 对外暴露 window.__SHOWROOM_DEBUG__.info() 供自动化验证读取真实渲染统计（drawCalls / triangles / fps / carId / yaw）。
 import { Showroom } from './Showroom'
-import { ensureCarTemplate } from '../vehicle/CarGltf'
+import { ensureCarTemplate } from '../vehicle/GTAdapter'
 import { createPlatformBridge } from '../core/PlatformBridge'
 import {
   CARS,
@@ -150,7 +150,7 @@ async function bootstrap(): Promise<void> {
   const container = $('stage')
   let showroom: Showroom
   try {
-    // 先解析真实赛车模型（CarConcept GLB），就绪后再建场景（期间 boot 遮罩显示「加载赛车」）
+    // Load the same GT as the race before enabling vehicle selection.
     await ensureCarTemplate()
     showroom = new Showroom(container, mode)
   } catch (err) {
@@ -529,7 +529,8 @@ async function bootstrap(): Promise<void> {
       coins: progress.coins,
       cars: progress.cars.slice(),
       upg: JSON.parse(JSON.stringify(progress.upg)),
-      stats: showroom.getStats()
+      stats: showroom.getStats(),
+      model: showroom.carModel?.inspect()
     }),
     setYaw: (y: number) => {
       showroom.setAutoRotate(false)
