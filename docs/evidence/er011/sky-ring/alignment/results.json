@@ -1,0 +1,18 @@
+{
+  "id": "sky-ring",
+  "checks": 16067,
+  "grounded": 15973,
+  "gaps": 80,
+  "guards": 1028,
+  "deckTests": 0,
+  "minWidthAtT0": 9,
+  "minDynamicWidth": null,
+  "maxProjectionError": 0,
+  "decks": [],
+  "tests": {
+    "centerlineAndRails": "PASS",
+    "sharedForkRims": "PASS",
+    "safeSpawnCheckpointsFinish": "PASS"
+  },
+  "android": "NOT TESTED"
+}

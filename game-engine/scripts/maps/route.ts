@@ -1,6 +1,6 @@
 import { CoursePath } from '../../src/maps/CoursePath'
 import { courses } from '../../src/maps/Catalog'
-import { survey, neighbours } from '../../src/maps/Survey'
+import { survey, neighbours, neutral } from '../../src/maps/Survey'
 import { contains } from '../../src/maps/Course'
 import {strict as assert} from 'node:assert'
 
@@ -19,7 +19,7 @@ export function route(id:string){
   for(let s=c.spec.spawnS;s<=c.spec.finishS;s+=2){
     for(const lane of [0,1] as const){
       if(lane && !c.forks.some(f=>contains(f,s)))continue
-      const p=path.guide(s,lane)
+      const p=neutral(path,s,lane)
       const w=path.section(s,lane)
       if(s%10===0)samples.push([s,lane,...[p.x,p.y,p.z,w.half].map(x=>+x.toFixed(2)),+w.gap])
       if(s%4)continue

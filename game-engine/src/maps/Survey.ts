@@ -1,8 +1,20 @@
 import type { CoursePath } from './CoursePath'
 import type { Lane } from './Course'
+import { motion } from './Motion'
 import { CHUNK } from './ChunkWindow'
 
 const mm=(v:number)=>Math.round(v*1000)/1000
+export function neutral(path:CoursePath,s:number,lane:Lane){
+  const p=path.guide(s,lane)
+  for(const d of path.decks){
+    if(d.lane!==lane||s<d.s-d.length/2||s>=d.s+d.length/2)continue
+    const {x,y}=motion(d,0)
+    p.x-=x*p.rightX
+    p.z-=x*p.rightZ
+    p.y-=y
+  }
+  return p
+}
 // One metre chords of the actual road path. Include the gap in the flight span but
 // never in the conservative paved figure. Moving bridges measured at their neutral pose.
 export function survey(path:CoursePath,alternate=-1){
@@ -13,14 +25,9 @@ export function survey(path:CoursePath,alternate=-1){
   const legs=zones.map(z=>({name:z.title,start:Math.max(spec.spawnS,z.start),end:Math.min(z.end,spec.finishS),paved:0}))
   const points=[]
   let paved=0,air=0,climb=0,descent=0,minY=Infinity,maxY=-Infinity,zone=0
-  const neutral=(s:number)=>{
-    const p=path.guide(s,laneAt(s))
-    for(const d of path.decks)if(s>=d.s-d.length/2&&s<d.s+d.length/2&&d.kind==='lift')p.y=path.base(s).y
-    return p
-  }
-  let prev=neutral(spec.spawnS)
+  let prev=neutral(path,spec.spawnS,laneAt(spec.spawnS))
   for(let s=spec.spawnS;s<=spec.finishS;s++){
-    const p=neutral(s)
+    const p=neutral(path,s,laneAt(s))
     if(nodes.has(s))points.push({s,x:mm(p.x),y:mm(p.y),z:mm(p.z),heading:mm(p.heading)})
     const dy=p.y-prev.y
     const dist=Math.hypot(p.x-prev.x,p.z-prev.z,dy)

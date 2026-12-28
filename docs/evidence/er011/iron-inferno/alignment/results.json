@@ -1,0 +1,90 @@
+{
+  "id": "iron-inferno",
+  "checks": 13089,
+  "grounded": 13065,
+  "gaps": 0,
+  "guards": 824,
+  "deckTests": 840,
+  "minWidthAtT0": 8.119,
+  "minDynamicWidth": 5.6,
+  "maxProjectionError": 0,
+  "decks": [
+    {
+      "s": 6708,
+      "type": "lift",
+      "lane": 0,
+      "width": [
+        9,
+        9
+      ],
+      "maxErr": 0
+    },
+    {
+      "s": 7940,
+      "type": "shuttle",
+      "lane": 0,
+      "width": [
+        9,
+        9
+      ],
+      "maxErr": 0
+    },
+    {
+      "s": 8138,
+      "type": "neck",
+      "lane": 0,
+      "width": [
+        5.6,
+        9
+      ],
+      "maxErr": 0
+    },
+    {
+      "s": 9104,
+      "type": "shuttle",
+      "lane": 1,
+      "width": [
+        9,
+        9
+      ],
+      "maxErr": 0
+    },
+    {
+      "s": 9216,
+      "type": "neck",
+      "lane": 1,
+      "width": [
+        5.6,
+        9
+      ],
+      "maxErr": 0
+    },
+    {
+      "s": 11002,
+      "type": "lift",
+      "lane": 0,
+      "width": [
+        9,
+        9
+      ],
+      "maxErr": 0
+    },
+    {
+      "s": 11156,
+      "type": "shuttle",
+      "lane": 0,
+      "width": [
+        9,
+        9
+      ],
+      "maxErr": 0
+    }
+  ],
+  "tests": {
+    "centerlineAndRails": "PASS",
+    "deckTransformsAndBoundaries": "PASS",
+    "sharedForkRims": "PASS",
+    "safeSpawnCheckpointsFinish": "PASS"
+  },
+  "android": "NOT TESTED"
+}

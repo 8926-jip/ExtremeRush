@@ -22,6 +22,8 @@ export function motion(d:Device,t:number) {
     angle:angle*d.side, x:wave*lateral, vx:Math.cos(angle)*lateral*2*Math.PI/d.period,
     y:d.kind==='lift'?-3.8*(1-open):d.kind==='gate'?6.1*open:0,
     extension:d.kind==='piston'? .25+10.7*(1-open):0,
+    // Telescoping shoulders reduce the unguarded span from 9 m to 5.6 m.
+    deckHalf:d.kind==='neck'?2.8+1.7*open:4.5,
     open, cycle:u
   }
 }

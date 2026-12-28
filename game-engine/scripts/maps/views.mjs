@@ -3,6 +3,9 @@ import {strict as assert} from 'node:assert'
 
 const id=process.argv[2]
 const scenarios={
+ 'iron-inferno':{grid:32,yard:165,gate:250,tunnel:978,slider:1384,bridge:1898,rotor:2102,
+  fork:2467,hammer:4033,line:4130,forge:5892,piston:5978,gallery:6576,lift:6656,heat:7200,
+  shuttle:7894,neck:8075,rail:8410,split:8696,arena:9912,press:10204,combo:10939,finish:11562},
  'sky-ring':{grid:32,city:187,flyover:485,islands:2180,fork:2944,highway:3488,ring:4788,apex:5410,
  rift:7100,tunnel:7510,canyon:8052,bridge:8324,ramp:9770,landing:9898,split:10504,stadium:12974,finish:14380}
 }

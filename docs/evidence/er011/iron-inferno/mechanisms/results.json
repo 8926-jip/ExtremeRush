@@ -1,0 +1,1694 @@
+{
+  "id": "iron-inferno",
+  "quality": "high",
+  "engine": "66e31a60c0774742aec442d3d611081f72373f786f2182c4130578e4b3dc676c",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T04:42:15.879Z",
+  "tests": {
+    "load": "PASS",
+    "gate": "PASS",
+    "slider": "PASS",
+    "piston": "PASS",
+    "lift": "PASS",
+    "hammerWindow": "PASS",
+    "hammerImpact": "PASS",
+    "liftCarry": "PASS",
+    "shuttleCarry": "PASS",
+    "neck": "PASS",
+    "pauseClock": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "observedMs": 3097,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 0,
+      "drawCalls": 156,
+      "triangles": 383386,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 2,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 97,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 121,
+      "textures": 33,
+      "programs": 34
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 13,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 14,
+      "coins": 0,
+      "coinTotal": 38,
+      "simTime": 0.1,
+      "kind": "obstacle",
+      "trackLength": 11750,
+      "finishS": 11640,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "obstacle",
+      "totalLength": 11750,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 11640,
+      "checkpointsS": [
+        862,
+        1770,
+        2496,
+        3384,
+        3908,
+        4796,
+        5838,
+        6498,
+        7734,
+        8706,
+        9630,
+        9828,
+        10840
+      ],
+      "fallY": -62,
+      "pieces": 36,
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 271.1,
+        "region": {
+          "zone": "工业入口",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.67,
+          "drawableBatches": 47,
+          "meanBuildMs": 7.2,
+          "p95BuildMs": 9.6,
+          "peakBuildMs": 10.5
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0,
+          "meanAnimationUs": 100,
+          "peakAnimationMs": 0.2,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 38
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Special tests use debug placement. Timing, motion, collision, gravity, recovery and keyboard throttle then run in the game loop.",
+  "observations": {
+    "gate-closed": {
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -252,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 252,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 3.97,
+      "falls": 0,
+      "resets": 0,
+      "hits": {},
+      "poses": [
+        {
+          "kind": "gate",
+          "s": 274,
+          "length": 4,
+          "period": 6.4,
+          "phase": 0.22,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.28317709563379,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.8408437500000008,
+          "recoil": 0
+        }
+      ]
+    },
+    "gate-hit": {
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -269.62,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 269.62,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 4.23,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1
+      },
+      "poses": [
+        {
+          "kind": "gate",
+          "s": 274,
+          "length": 4,
+          "period": 6.4,
+          "phase": 0.22,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.539609595983058,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.8816562500000009,
+          "recoil": 0
+        }
+      ]
+    },
+    "gate-through": {
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -275.21,
+        "heading": 0,
+        "speedKmh": 43,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 275.21,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 6.97,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1
+      },
+      "poses": [
+        {
+          "kind": "gate",
+          "s": 274,
+          "length": 4,
+          "period": 6.4,
+          "phase": 0.22,
+          "side": 1,
+          "lane": 0,
+          "angle": 1.9436641048678436,
+          "x": 0,
+          "vx": 0,
+          "y": 6.1,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.30934375000000136,
+          "recoil": 0
+        }
+      ]
+    },
+    "slider-closed": {
+      "vehicle": {
+        "x": 543.2,
+        "y": 73,
+        "z": -1042.85,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 1396,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 12.02,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1
+      },
+      "poses": [
+        {
+          "kind": "slider",
+          "s": 1418,
+          "length": 4,
+          "period": 5.4,
+          "phase": 0.2,
+          "side": 1,
+          "lane": 0,
+          "angle": 2.6716336636695246,
+          "x": 2.4001035250717746,
+          "vx": -5.498264619143954,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.4252037037037151,
+          "recoil": 0
+        }
+      ]
+    },
+    "slider-hit": {
+      "vehicle": {
+        "x": 543.2,
+        "y": 73,
+        "z": -1060.46,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 1413.62,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 12.24,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1
+      },
+      "poses": [
+        {
+          "kind": "slider",
+          "s": 1418,
+          "length": 4,
+          "period": 5.4,
+          "phase": 0.2,
+          "side": 1,
+          "lane": 0,
+          "angle": 2.936341933555336,
+          "x": 1.080206905651396,
+          "vx": -6.037387739694093,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.46733333333334537,
+          "recoil": 0
+        }
+      ]
+    },
+    "slider-through": {
+      "vehicle": {
+        "x": 543.2,
+        "y": 73,
+        "z": -1066,
+        "heading": 0,
+        "speedKmh": 43,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 1419.15,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 13.86,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1
+      },
+      "poses": [
+        {
+          "kind": "slider",
+          "s": 1418,
+          "length": 4,
+          "period": 5.4,
+          "phase": 0.2,
+          "side": 1,
+          "lane": 0,
+          "angle": 4.821064815142296,
+          "x": -5.268733132918068,
+          "vx": 0.6688669823488387,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.0870356784491636,
+          "cycle": 0.767296296296311,
+          "recoil": 0
+        }
+      ]
+    },
+    "piston-closed": {
+      "vehicle": {
+        "x": 1862.41,
+        "y": 64,
+        "z": -4309.31,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5976,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 14.02,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1
+      },
+      "poses": [
+        {
+          "kind": "piston",
+          "s": 5998,
+          "length": 6,
+          "period": 5.5,
+          "phase": 0.34,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.588493491671331,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 10.95,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.8894363636363782,
+          "recoil": 0
+        }
+      ]
+    },
+    "piston-hit": {
+      "vehicle": {
+        "x": 1862.41,
+        "y": 64,
+        "z": -4325.93,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5992.62,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 14.23,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1
+      },
+      "poses": [
+        {
+          "kind": "piston",
+          "s": 5998,
+          "length": 6,
+          "period": 5.5,
+          "phase": 0.34,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.831138684261324,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 10.95,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.9280545454545606,
+          "recoil": 0
+        }
+      ]
+    },
+    "piston-through": {
+      "vehicle": {
+        "x": 1862.41,
+        "y": 64,
+        "z": -4332.45,
+        "heading": 0,
+        "speedKmh": 47,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5999.14,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 16.59,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1
+      },
+      "poses": [
+        {
+          "kind": "piston",
+          "s": 5998,
+          "length": 6,
+          "period": 5.5,
+          "phase": 0.34,
+          "side": 1,
+          "lane": 0,
+          "angle": 2.2433256341289254,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0.25,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.35703636363637914,
+          "recoil": 0
+        },
+        {
+          "kind": "piston",
+          "s": 6118,
+          "length": 6,
+          "period": 4.3,
+          "phase": 0,
+          "side": -1,
+          "lane": 0,
+          "angle": -5.3972561788673925,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 10.95,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.8590000000000204,
+          "recoil": 0
+        }
+      ]
+    },
+    "lift-closed": {
+      "vehicle": {
+        "x": 1572.06,
+        "y": 46,
+        "z": -4816.94,
+        "heading": 1.257,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6658,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 20.29,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1
+      },
+      "poses": [
+        {
+          "kind": "lift",
+          "s": 6708,
+          "length": 56,
+          "period": 7.4,
+          "phase": 0.1,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.29044202864522,
+          "x": 0,
+          "vx": 0,
+          "y": -3.8,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.8420000000000014,
+          "recoil": 0
+        }
+      ]
+    },
+    "lift-hit": {
+      "vehicle": {
+        "x": 1553.4,
+        "y": 46,
+        "z": -4823,
+        "heading": 1.257,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6677.62,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 20.6,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1
+      },
+      "poses": [
+        {
+          "kind": "lift",
+          "s": 6708,
+          "length": 56,
+          "period": 7.4,
+          "phase": 0.1,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.556373601376111,
+          "x": 0,
+          "vx": 0,
+          "y": -3.8,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.8843243243243246,
+          "recoil": 0
+        }
+      ]
+    },
+    "lift-through": {
+      "vehicle": {
+        "x": 1550.1,
+        "y": 46,
+        "z": -4824.08,
+        "heading": 1.257,
+        "speedKmh": 35,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6681.09,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 24.19,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1
+      },
+      "poses": [
+        {
+          "kind": "lift",
+          "s": 6708,
+          "length": 56,
+          "period": 7.4,
+          "phase": 0.1,
+          "side": 1,
+          "lane": 0,
+          "angle": 2.3202784444498676,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.36928378378377014,
+          "recoil": 0
+        }
+      ]
+    },
+    "hammer-across": {
+      "vehicle": {
+        "x": 1240.27,
+        "y": 63,
+        "z": -2767.92,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4036,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 27.55,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1
+      },
+      "poses": [
+        {
+          "kind": "hammer",
+          "s": 4068,
+          "length": 4,
+          "period": 5.6,
+          "phase": 0.07,
+          "side": 1,
+          "lane": 0,
+          "angle": 6.220577853582843,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.9900357142856819,
+          "recoil": 0
+        }
+      ]
+    },
+    "hammer-window": {
+      "vehicle": {
+        "x": 1240.27,
+        "y": 63,
+        "z": -2767.92,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4036,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 28.88,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1
+      },
+      "poses": [
+        {
+          "kind": "hammer",
+          "s": 4068,
+          "length": 4,
+          "period": 5.6,
+          "phase": 0.07,
+          "side": 1,
+          "lane": 0,
+          "angle": 1.426844063417671,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.6406991854805622,
+          "cycle": 0.22708928571424813,
+          "recoil": 0
+        }
+      ]
+    },
+    "hammer-clean": {
+      "vehicle": {
+        "x": 1245.57,
+        "y": 63,
+        "z": -2812.93,
+        "heading": 0,
+        "speedKmh": 156,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4081.01,
+        "d": 5.3,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 34.75,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1
+      },
+      "poses": [
+        {
+          "kind": "hammer",
+          "s": 4068,
+          "length": 4,
+          "period": 5.6,
+          "phase": 0.07,
+          "side": 1,
+          "lane": 0,
+          "angle": 1.732588348454617,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.9504402059755565,
+          "cycle": 0.2757499999999755,
+          "recoil": 0
+        }
+      ]
+    },
+    "hammer-hit": {
+      "vehicle": {
+        "x": 1240.27,
+        "y": 63,
+        "z": -2796.9,
+        "heading": 0,
+        "speedKmh": 70,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4064.98,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 38.44,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "hammer",
+          "s": 4068,
+          "length": 4,
+          "period": 5.6,
+          "phase": 0.07,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.869392674806689,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.9341428571428461,
+          "recoil": 0
+        }
+      ]
+    },
+    "hammer-push": {
+      "vehicle": {
+        "x": 1242.55,
+        "y": 63,
+        "z": -2811.13,
+        "heading": 0,
+        "speedKmh": 85,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4079.21,
+        "d": 2.28,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 38.86,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "hammer",
+          "s": 4068,
+          "length": 4,
+          "period": 5.6,
+          "phase": 0.07,
+          "side": 1,
+          "lane": 0,
+          "angle": 0.060700058056787826,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.00966071428570281,
+          "recoil": 3.48
+        }
+      ]
+    },
+    "lift-a": {
+      "vehicle": {
+        "x": 1524.51,
+        "y": 43.95,
+        "z": -4832.39,
+        "heading": 1.257,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6708,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 45.18,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "lift",
+          "s": 6708,
+          "length": 56,
+          "period": 7.4,
+          "phase": 0.1,
+          "side": 1,
+          "lane": 0,
+          "angle": 1.289241698705658,
+          "x": 0,
+          "vx": 0,
+          "y": -2.052197247854957,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.4599480926697482,
+          "cycle": 0.20518918918919749,
+          "recoil": 0
+        }
+      ]
+    },
+    "lift-b": {
+      "vehicle": {
+        "x": 1524.51,
+        "y": 43.61,
+        "z": -4832.39,
+        "heading": 1.257,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6708,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 49.03,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "lift",
+          "s": 6708,
+          "length": 56,
+          "period": 7.4,
+          "phase": 0.1,
+          "side": 1,
+          "lane": 0,
+          "angle": 4.559894374821326,
+          "x": 0,
+          "vx": 0,
+          "y": -2.3930363345087287,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.37025359618191345,
+          "cycle": 0.7257297297297418,
+          "recoil": 0
+        }
+      ]
+    },
+    "lift-up": {
+      "vehicle": {
+        "x": 1524.51,
+        "y": 46,
+        "z": -4832.39,
+        "heading": 1.257,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6708,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 53.44,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "lift",
+          "s": 6708,
+          "length": 56,
+          "period": 7.4,
+          "phase": 0.1,
+          "side": 1,
+          "lane": 0,
+          "angle": 2.016902483604763,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.3210000000000184,
+          "recoil": 0
+        }
+      ]
+    },
+    "lift-down": {
+      "vehicle": {
+        "x": 1524.51,
+        "y": 42.2,
+        "z": -4832.39,
+        "heading": 1.257,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6708,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 57.65,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "lift",
+          "s": 6708,
+          "length": 56,
+          "period": 7.4,
+          "phase": 0.1,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.5944123448576315,
+          "x": 0,
+          "vx": 0,
+          "y": -3.8,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0,
+          "cycle": 0.8903783783784132,
+          "recoil": 0
+        }
+      ]
+    },
+    "shuttle-a": {
+      "vehicle": {
+        "x": 1505.72,
+        "y": 80,
+        "z": -5544.04,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7940,
+        "d": 0.02,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 61.24,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "shuttle",
+          "s": 7940,
+          "length": 48,
+          "period": 6.8,
+          "phase": 0.2,
+          "side": 1,
+          "lane": 0,
+          "angle": 1.293504575223914,
+          "x": 4.135741516463288,
+          "vx": 1.0876683522133948,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.4655879248963486,
+          "cycle": 0.20586764705886829,
+          "recoil": 0
+        }
+      ]
+    },
+    "shuttle-b": {
+      "vehicle": {
+        "x": 1499.68,
+        "y": 80,
+        "z": -5549.88,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7940,
+        "d": 0.01,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 64.78,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "shuttle",
+          "s": 7940,
+          "length": 48,
+          "period": 6.8,
+          "phase": 0.2,
+          "side": 1,
+          "lane": 0,
+          "angle": 4.563625328259179,
+          "x": -4.252506842755177,
+          "vx": -0.5888886602957627,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.36546219614770326,
+          "cycle": 0.7263235294118218,
+          "recoil": 0
+        }
+      ]
+    },
+    "neck-wide": {
+      "vehicle": {
+        "x": 1598.6,
+        "y": 80,
+        "z": -5646.2,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8078,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 70.94,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "neck",
+          "s": 8138,
+          "length": 72,
+          "period": 7.2,
+          "phase": 0.46,
+          "side": 1,
+          "lane": 0,
+          "angle": 1.9624482109426573,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.31233333333337043,
+          "recoil": 0
+        }
+      ]
+    },
+    "neck-retracted": {
+      "vehicle": {
+        "x": 1598.6,
+        "y": 80,
+        "z": -5646.2,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8078,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 74.68,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "neck",
+          "s": 8138,
+          "length": 72,
+          "period": 7.2,
+          "phase": 0.46,
+          "side": 1,
+          "lane": 0,
+          "angle": 5.2256030469337125,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 2.8,
+          "open": 0,
+          "cycle": 0.83168055555557,
+          "recoil": 0
+        }
+      ]
+    },
+    "neck-edge": {
+      "vehicle": {
+        "x": 1634.09,
+        "y": 80,
+        "z": -5677.26,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8125,
+        "d": 3.95,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 78.56,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "neck",
+          "s": 8138,
+          "length": 72,
+          "period": 7.2,
+          "phase": 0.46,
+          "side": 1,
+          "lane": 0,
+          "angle": 2.331847147127075,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.37112500000000814,
+          "recoil": 0
+        }
+      ]
+    },
+    "neck-fall": {
+      "vehicle": {
+        "x": 1634.09,
+        "y": 78.16,
+        "z": -5677.26,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": false,
+        "wallContact": false,
+        "braking": false,
+        "s": 8125,
+        "d": 3.95,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 81.22,
+      "falls": 0,
+      "resets": 0,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "neck",
+          "s": 8138,
+          "length": 72,
+          "period": 7.2,
+          "phase": 0.46,
+          "side": 1,
+          "lane": 0,
+          "angle": 4.653222318742004,
+          "x": 0,
+          "vx": 0,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 3.233413031530378,
+          "open": 0.254948842076693,
+          "cycle": 0.7405833333333209,
+          "recoil": 0
+        }
+      ]
+    },
+    "neck-recovered": {
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 81.88,
+      "falls": 1,
+      "resets": 1,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": []
+    },
+    "hold": {
+      "vehicle": {
+        "x": 1502.3,
+        "y": 80,
+        "z": -5540.4,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7935,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 82.14,
+      "falls": 1,
+      "resets": 1,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "shuttle",
+          "s": 7940,
+          "length": 48,
+          "period": 6.8,
+          "phase": 0.2,
+          "side": 1,
+          "lane": 0,
+          "angle": 1.7578134894673332,
+          "x": 4.225021764491308,
+          "vx": -0.7387309790526673,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.9649278337446991,
+          "cycle": 0.27976470588233937,
+          "recoil": 0
+        }
+      ]
+    },
+    "held": {
+      "vehicle": {
+        "x": 1502.3,
+        "y": 80,
+        "z": -5540.4,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7935,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 82.14,
+      "falls": 1,
+      "resets": 1,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "shuttle",
+          "s": 7940,
+          "length": 48,
+          "period": 6.8,
+          "phase": 0.2,
+          "side": 1,
+          "lane": 0,
+          "angle": 1.7578134894673332,
+          "x": 4.225021764491308,
+          "vx": -0.7387309790526673,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 0.9649278337446991,
+          "cycle": 0.27976470588233937,
+          "recoil": 0
+        }
+      ]
+    },
+    "resumed": {
+      "vehicle": {
+        "x": 1501.98,
+        "y": 80,
+        "z": -5540.7,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7935,
+        "d": -0.01,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "simTime": 82.47,
+      "falls": 1,
+      "resets": 1,
+      "hits": {
+        "gate": 1,
+        "slider": 1,
+        "piston": 1,
+        "lift": 1,
+        "hammer": 1
+      },
+      "poses": [
+        {
+          "kind": "shuttle",
+          "s": 7940,
+          "length": 48,
+          "period": 6.8,
+          "phase": 0.2,
+          "side": 1,
+          "lane": 0,
+          "angle": 2.0590367850765765,
+          "x": 3.797586186352821,
+          "vx": -1.8637151304525916,
+          "y": 0,
+          "extension": 0,
+          "deckHalf": 4.5,
+          "open": 1,
+          "cycle": 0.3277058823529817,
+          "recoil": 0
+        }
+      ]
+    }
+  },
+  "ended": "2026-12-28T04:43:42.286Z"
+}

@@ -14,7 +14,9 @@ import { Atmosphere } from './Atmosphere'
 import { skyDistrict } from './SkyDistrict'
 import { neighbours } from './Survey'
 import { Clearance } from './Clearance'
-import { rigNames } from './Motion'
+import { rigNames, motion } from './Motion'
+import { rigs } from './Rigs'
+import { millDistrict } from './MillDistrict'
 
 interface RenderChunk extends Chunk { callbacks:District['onFrame'] }
 export class World {
@@ -29,6 +31,10 @@ export class World {
   private readonly setupMs
   private passed=0
   private station=0
+  private clock=0
+  private animationFrames=0
+  private animationMs=0
+  private animationPeak=0
   private forks=0
   constructor(readonly course:Course,anisotropy:number,private compact=false){
     const before=performance.now()
@@ -46,6 +52,8 @@ export class World {
       structures(district)
       directions(district)
       if(this.course.biome==='sky')skyDistrict(district)
+      if(this.course.biome==='mill')millDistrict(district)
+      rigs(district,this.actions)
       const group=district.root
       district.emit(this.bank.mats,group,district.near)
       this.group.add(group)
@@ -80,11 +88,17 @@ export class World {
     return hit
   }
   updateDynamic(t:number,camera?:THREE.Camera){
+    this.clock=t
     this.stream.update(this.station)
     const y=this.model.base(this.station).y
     this.atmosphere.update(t,camera,this.course.biome==='bay'&&y<3)
     this.entities.updateDynamic(t,camera)
+    const mark=performance.now()
     for(const {chunk} of this.stream.active.values())for(const cb of chunk.callbacks)cb(t,this.passed)
+    const ms=performance.now()-mark
+    this.animationFrames++
+    this.animationMs+=ms
+    this.animationPeak=Math.max(ms,this.animationPeak)
   }
   note(s:number){
     const c=this.course
@@ -103,7 +117,10 @@ export class World {
   stats(){
     return {id:this.course.level.id,setupMs:this.setupMs,region:this.note(this.station),
       lane:this.model.lane,passages:this.model.passages.slice(-8),stream:this.stream.inspect(),
-      rigs:this.actions.inspect(),mapTexturesMiB:+(this.bank.textureMiB+this.atmosphere.textureMiB).toFixed(2),
+      rigs:{...this.actions.inspect(),meanAnimationUs:Math.round(1000*this.animationMs/Math.max(1,this.animationFrames)),
+        peakAnimationMs:+this.animationPeak.toFixed(2),poses:this.course.devices.filter(d=>Math.abs(d.s-this.station)<120)
+          .map(d=>({...d,...motion(d,this.clock),recoil:this.actions.recoil(d,this.clock)}))},
+      mapTexturesMiB:+(this.bank.textureMiB+this.atmosphere.textureMiB).toFixed(2),
       materials:Object.keys(this.bank.mats).length+3}
   }
   dispose(){

@@ -803,7 +803,7 @@ export class RacingScene {
 
   private placeVehicleAt(s: number, d = 0): void {
     this.world?.restore(s)
-    const p = this.track.model.pointAt(s, d)
+    const p = this.world ? this.world.model.pointAt(s, d, 0, this.simTime) : this.track.model.pointAt(s, d)
     this.physics.resetTo(p.x, p.z, p.heading, p.y, s, d, p.grade)
   }
 

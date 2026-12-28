@@ -92,7 +92,7 @@ export class CoursePath extends TrackModel {
       center+=pose.x
       y+=pose.y
       carry=pose.vx
-      half=d.kind==='neck'?2.8:4.5
+      half=pose.deckHalf
       left=right=false
     }
     return {center,slope,half,y,grade,left,right,gap,carry}

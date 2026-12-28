@@ -1,0 +1,52 @@
+import { RoadBook } from '../Course'
+
+export function forge(){
+  const b=new RoadBook('mill',{
+    id:'iron-inferno',index:7,kind:'obstacle',name:'机械炼狱',
+    tagline:'穿过锻压机群，在升降桥和回旋锤之间把握时机',timeLimit:1200,maxFalls:14,
+    rankS:394,rankA:568,rankB:855
+  },38,8.8)
+
+  b.zone('yard','工业入口','FREIGHT YARD')
+    .device('gate',274,6.4,.22).road(412)
+    .road(274,-87,18).road(158,0,5).cp(18)
+    .structure('tunnel','进料隧道',324,80)
+    .road(230,64,7).road(180,23,5)
+    .device('slider',164,5.4,.2).road(306).road(210,59,-8).cp()
+  b.zone('rotors','重型机械区','TURBINE HALL')
+    .structure('bridge','吊装桁桥',436)
+    .road(260,0,32).road(240,-76,19).road(206,-55,-9)
+    .cp(20).device('gate',372,7,0,1,4,1).device('slider',488,3.9,.5,1,4,1)
+    .fork(720,-1,'外侧冷却道','检修近道',96,15,-23)
+    .cp(48).road(258,72,-24).road(290,0,-20)
+  b.zone('hammerworks','巨锤挑战区','HAMMER LINE')
+    .cp(24)
+    .device('hammer',184,5.6,.07).device('hammer',336,4.1,.42,-1)
+    .road(456,0,0,9.2)
+    .road(218,-85,-7).road(208,44,-14)
+    .cp(30).device('hammer',186,6.6,.41,-1).device('slider',354,3.8,.5)
+    .device('hammer',496,5.1,.16).road(632)
+    .road(246,96,18).road(182,-55,4)
+  b.zone('furnace','熔炉核心','HOT MILL')
+    .cp(12).device('piston',172,5.5,.34,1,6).device('piston',292,4.3,0,-1,6)
+    .road(428).road(234,72,-18)
+    .structure('gallery','熔铁铸廊',520,32)
+    .cp(10).device('lift',220,7.4,.1,1,56)
+    .device('gate',448,5.8,.62).road(608)
+    .road(218,-85,6).road(204,-54,10).road(206,23,18)
+  b.zone('transfer','机械运输区','TRANSPORT')
+    .cp(10).device('shuttle',216,6.8,.2,1,48)
+    .device('neck',414,7.2,.46,1,72).road(570)
+    .road(182,44,8).road(214,41,6)
+    .cp(16).device('shuttle',414,5.8,.4,1,40,1)
+    .device('neck',526,5.5,.24,1,56,1)
+    .fork(760,1,'传输回廊','横移桥捷径',112,18,16)
+    .cp(40).road(214,-41,-17)
+  b.zone('assembly','终极机械竞技场','FINAL ASSEMBLY')
+    .cp(24).device('slider',156,4.7,.51).device('piston',292,5.3,.15,-1,6)
+    .device('hammer',440,4.9,.4).road(566)
+    .road(212,-68,-9).road(242,68,-16)
+    .cp(16).device('lift',178,6.5,.2,1,52).device('shuttle',332,6.4,.1,1,48)
+    .device('gate',484,5.3,.74).road(604).road(212,0,0,10)
+  return b.finish()
+}

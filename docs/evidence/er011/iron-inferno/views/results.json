@@ -1,0 +1,2443 @@
+{
+  "id": "iron-inferno",
+  "quality": "high",
+  "engine": "66e31a60c0774742aec442d3d611081f72373f786f2182c4130578e4b3dc676c",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T04:43:43.410Z",
+  "tests": {
+    "load": "PASS",
+    "stationaryViews": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "observedMs": 3117,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 0,
+      "drawCalls": 156,
+      "triangles": 383386,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 2,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 64,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 121,
+      "textures": 33,
+      "programs": 34
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 13,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 14,
+      "coins": 0,
+      "coinTotal": 38,
+      "simTime": 0.1,
+      "kind": "obstacle",
+      "trackLength": 11750,
+      "finishS": 11640,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "obstacle",
+      "totalLength": 11750,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 11640,
+      "checkpointsS": [
+        862,
+        1770,
+        2496,
+        3384,
+        3908,
+        4796,
+        5838,
+        6498,
+        7734,
+        8706,
+        9630,
+        9828,
+        10840
+      ],
+      "fallY": -62,
+      "pieces": 36,
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "工业入口",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.67,
+          "drawableBatches": 47,
+          "meanBuildMs": 7.14,
+          "p95BuildMs": 11.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0,
+          "meanAnimationUs": 50,
+          "peakAnimationMs": 0.1,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 38
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Stationed via debug position. Independent of the continuous drive.",
+  "views": {
+    "grid": {
+      "s": 32,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18,
+        "drawCalls": 156,
+        "triangles": 383386,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 3.5,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 197,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 122,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "工业入口",
+          "index": 1,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.67,
+          "drawableBatches": 47,
+          "meanBuildMs": 7.14,
+          "p95BuildMs": 11.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 17,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 21,
+          "peakAnimationMs": 0.1,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "yard": {
+      "s": 165,
+      "display": {
+        "fps": 58,
+        "worstFrameMs": 17.8,
+        "drawCalls": 156,
+        "triangles": 383386,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.2,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 235,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 122,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "工业入口",
+          "index": 1,
+          "total": 6,
+          "hint": "定时闸    109 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 6.67,
+          "drawableBatches": 47,
+          "meanBuildMs": 7.14,
+          "p95BuildMs": 11.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 12,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 19,
+          "peakAnimationMs": 0.1,
+          "poses": [
+            {
+              "kind": "gate",
+              "s": 274,
+              "length": 4,
+              "period": 6.4,
+              "phase": 0.22,
+              "side": 1,
+              "lane": 0,
+              "angle": 5.485613472249481,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0,
+              "cycle": 0.8730625000000006,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -165,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 165,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "gate": {
+      "s": 250,
+      "display": {
+        "fps": 58,
+        "worstFrameMs": 18.2,
+        "drawCalls": 162,
+        "triangles": 415560,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 273,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 129,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "工业入口",
+          "index": 1,
+          "total": 6,
+          "hint": "定时闸    24 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 1,
+          "active": 8,
+          "near": 5,
+          "pending": 0,
+          "peak": 8,
+          "built": 9,
+          "disposed": 1,
+          "geometryMiB": 7.87,
+          "drawableBatches": 57,
+          "meanBuildMs": 6.81,
+          "p95BuildMs": 11.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 8,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 19,
+          "peakAnimationMs": 0.1,
+          "poses": [
+            {
+              "kind": "gate",
+              "s": 274,
+              "length": 4,
+              "period": 6.4,
+              "phase": 0.22,
+              "side": 1,
+              "lane": 0,
+              "angle": 6.1340578309044975,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0,
+              "cycle": 0.9762656250000002,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 0,
+        "y": 38,
+        "z": -250,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 250,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "tunnel": {
+      "s": 978,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 147,
+        "triangles": 403283,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 5.5,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 311,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 116,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "工业入口",
+          "index": 1,
+          "total": 6,
+          "hint": "↖  左弯"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 4,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 17,
+          "disposed": 7,
+          "geometryMiB": 8.45,
+          "drawableBatches": 73,
+          "meanBuildMs": 5.42,
+          "p95BuildMs": 11.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 21,
+          "peakAnimationMs": 0.1,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 451.15,
+        "y": 65.08,
+        "z": -649.03,
+        "heading": -0.868,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 978,
+        "d": 0,
+        "grade": 0.03,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "slider": {
+      "s": 1384,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 166,
+        "triangles": 392874,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.1,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 347,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 137,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "工业入口",
+          "index": 1,
+          "total": 6,
+          "hint": "横移挡板    34 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 6,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 23,
+          "disposed": 13,
+          "geometryMiB": 8.27,
+          "drawableBatches": 75,
+          "meanBuildMs": 4.89,
+          "p95BuildMs": 7.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 21,
+          "peakAnimationMs": 0.1,
+          "poses": [
+            {
+              "kind": "slider",
+              "s": 1418,
+              "length": 4,
+              "period": 5.4,
+              "phase": 0.2,
+              "side": 1,
+              "lane": 0,
+              "angle": 2.110452131511546,
+              "x": 4.546793646806714,
+              "vx": -3.168768514687893,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 1,
+              "cycle": 0.33588888888888935,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 543.2,
+        "y": 73,
+        "z": -1030.85,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 1384,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "bridge": {
+      "s": 1898,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.2,
+        "drawCalls": 145,
+        "triangles": 391258,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 385,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 116,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "重型机械区",
+          "index": 2,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 9,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 31,
+          "disposed": 21,
+          "geometryMiB": 7.87,
+          "drawableBatches": 84,
+          "meanBuildMs": 4.43,
+          "p95BuildMs": 7.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 20,
+          "peakAnimationMs": 0.1,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 334.58,
+        "y": 80.75,
+        "z": -1447.58,
+        "heading": 1.03,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 1898,
+        "d": 0,
+        "grade": 0.123,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "rotor": {
+      "s": 2102,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 17.8,
+        "drawCalls": 132,
+        "triangles": 370272,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 422,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 107,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "重型机械区",
+          "index": 2,
+          "total": 6,
+          "hint": "右弯  ↗"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 10,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 34,
+          "disposed": 24,
+          "geometryMiB": 7.55,
+          "drawableBatches": 84,
+          "meanBuildMs": 4.27,
+          "p95BuildMs": 7.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 20,
+          "peakAnimationMs": 0.1,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 168.61,
+        "y": 102.7,
+        "z": -1563.79,
+        "heading": 0.632,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 2102,
+        "d": 0,
+        "grade": 0.079,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "fork": {
+      "s": 2467,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.3,
+        "drawCalls": 171,
+        "triangles": 396848,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 8.1,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 459,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 138,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "重型机械区",
+          "index": 2,
+          "total": 6,
+          "hint": "检修近道  ↖    ↗  外侧冷却道"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 12,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 40,
+          "disposed": 30,
+          "geometryMiB": 7.54,
+          "drawableBatches": 82,
+          "meanBuildMs": 4.04,
+          "p95BuildMs": 7.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 20,
+          "peakAnimationMs": 0.1,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 272,
+        "y": 107.5,
+        "z": -1861.94,
+        "heading": -1.215,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 2467,
+        "d": 0,
+        "grade": -0.03,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "hammer": {
+      "s": 4033,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 36,
+        "drawCalls": 189,
+        "triangles": 407454,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 8.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 496,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 167,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "巨锤挑战区",
+          "index": 3,
+          "total": 6,
+          "hint": "回旋锤    35 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 20,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 48,
+          "disposed": 38,
+          "geometryMiB": 9.3,
+          "drawableBatches": 103,
+          "meanBuildMs": 4.05,
+          "p95BuildMs": 7.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 22,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "hammer",
+              "s": 4068,
+              "length": 4,
+              "period": 5.6,
+              "phase": 0.07,
+              "side": 1,
+              "lane": 0,
+              "angle": 3.979500294197265,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0.9842974999450019,
+              "cycle": 0.6333571428571465,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1240.27,
+        "y": 63,
+        "z": -2764.92,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4033,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "line": {
+      "s": 4130,
+      "display": {
+        "fps": 56,
+        "worstFrameMs": 18,
+        "drawCalls": 184,
+        "triangles": 405670,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 9.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 532,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 169,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "巨锤挑战区",
+          "index": 3,
+          "total": 6,
+          "hint": "回旋锤    90 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 20,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 48,
+          "disposed": 38,
+          "geometryMiB": 9.3,
+          "drawableBatches": 103,
+          "meanBuildMs": 4.05,
+          "p95BuildMs": 7.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 24,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "hammer",
+              "s": 4068,
+              "length": 4,
+              "period": 5.6,
+              "phase": 0.07,
+              "side": 1,
+              "lane": 0,
+              "angle": 4.682543850175617,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0.22127068865737298,
+              "cycle": 0.7452500000000049,
+              "recoil": 0
+            },
+            {
+              "kind": "hammer",
+              "s": 4220,
+              "length": 4,
+              "period": 4.1,
+              "phase": 0.42,
+              "side": -1,
+              "lane": 0,
+              "angle": -4.449414688015946,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0.5154449702247956,
+              "cycle": 0.7081463414634213,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1240.27,
+        "y": 63,
+        "z": -2861.92,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4130,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "forge": {
+      "s": 5892,
+      "display": {
+        "fps": 56,
+        "worstFrameMs": 18.1,
+        "drawCalls": 166,
+        "triangles": 420304,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 10,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 568,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 140,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "熔炉核心",
+          "index": 4,
+          "total": 6,
+          "hint": "伸缩臂    106 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 29,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 57,
+          "disposed": 47,
+          "geometryMiB": 9.79,
+          "drawableBatches": 85,
+          "meanBuildMs": 4.06,
+          "p95BuildMs": 7.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "piston",
+              "s": 5998,
+              "length": 6,
+              "period": 5.5,
+              "phase": 0.34,
+              "side": 1,
+              "lane": 0,
+              "angle": 1.0093080397987924,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 9.560205785819278,
+              "deckHalf": 4.5,
+              "open": 0.12988730973651597,
+              "cycle": 0.16063636363636924,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1862.41,
+        "y": 64,
+        "z": -4225.31,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5892,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "piston": {
+      "s": 5978,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.4,
+        "drawCalls": 166,
+        "triangles": 420384,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 10.6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 602,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 141,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "熔炉核心",
+          "index": 4,
+          "total": 6,
+          "hint": "伸缩臂    20 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 29,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 57,
+          "disposed": 47,
+          "geometryMiB": 9.79,
+          "drawableBatches": 85,
+          "meanBuildMs": 4.06,
+          "p95BuildMs": 7.8,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 27,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "piston",
+              "s": 5998,
+              "length": 6,
+              "period": 5.5,
+              "phase": 0.34,
+              "side": 1,
+              "lane": 0,
+              "angle": 1.687663573508477,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 1.1132289434838951,
+              "deckHalf": 4.5,
+              "open": 0.9193243978052434,
+              "cycle": 0.2686000000000064,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1862.41,
+        "y": 64,
+        "z": -4311.31,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5978,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "gallery": {
+      "s": 6576,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 17.1,
+        "drawCalls": 159,
+        "triangles": 433778,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 11.2,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 638,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 123,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "熔炉核心",
+          "index": 4,
+          "total": 6,
+          "hint": "升降桥    132 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 32,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 65,
+          "disposed": 55,
+          "geometryMiB": 9.71,
+          "drawableBatches": 72,
+          "meanBuildMs": 4.03,
+          "p95BuildMs": 7.1,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 27,
+          "peakAnimationMs": 0.2,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1650.05,
+        "y": 46,
+        "z": -4791.6,
+        "heading": 1.257,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6576,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "lift": {
+      "s": 6656,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 156,
+        "triangles": 424752,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 11.9,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 674,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 124,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "熔炉核心",
+          "index": 4,
+          "total": 6,
+          "hint": "升降桥    52 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 33,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 68,
+          "disposed": 58,
+          "geometryMiB": 9.4,
+          "drawableBatches": 72,
+          "meanBuildMs": 3.99,
+          "p95BuildMs": 7.1,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 26,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "lift",
+              "s": 6708,
+              "length": 56,
+              "period": 7.4,
+              "phase": 0.1,
+              "side": 1,
+              "lane": 0,
+              "angle": 4.420985034786886,
+              "x": 0,
+              "vx": 0,
+              "y": -1.6983561816613888,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0.5530641627206871,
+              "cycle": 0.7036216216216278,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1573.96,
+        "y": 46,
+        "z": -4816.32,
+        "heading": 1.257,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6656,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "heat": {
+      "s": 7200,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 126,
+        "triangles": 372620,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 12.5,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 712,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 93,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "熔炉核心",
+          "index": 4,
+          "total": 6,
+          "hint": "右弯  ↗"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 36,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 76,
+          "disposed": 66,
+          "geometryMiB": 8.84,
+          "drawableBatches": 79,
+          "meanBuildMs": 3.98,
+          "p95BuildMs": 7.1,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 6,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 26,
+          "peakAnimationMs": 0.2,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1075.55,
+        "y": 48.86,
+        "z": -5015.38,
+        "heading": 0.549,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7200,
+        "d": 0,
+        "grade": 0.028,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "shuttle": {
+      "s": 7894,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.7,
+        "drawCalls": 176,
+        "triangles": 399892,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 13.2,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 748,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 141,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "机械运输区",
+          "index": 5,
+          "total": 6,
+          "hint": "横移桥    46 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 39,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 84,
+          "disposed": 74,
+          "geometryMiB": 8.21,
+          "drawableBatches": 80,
+          "meanBuildMs": 3.91,
+          "p95BuildMs": 6.2,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "shuttle",
+              "s": 7940,
+              "length": 48,
+              "period": 6.8,
+              "phase": 0.2,
+              "side": 1,
+              "lane": 0,
+              "angle": 0.847028819278219,
+              "x": 3.2220594996461007,
+              "vx": 2.6310962318016693,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0.019191956479012683,
+              "cycle": 0.13480882352942025,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1470.78,
+        "y": 80,
+        "z": -5513.84,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7894,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "neck": {
+      "s": 8075,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.5,
+        "drawCalls": 160,
+        "triangles": 387684,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 13.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 784,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 141,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "机械运输区",
+          "index": 5,
+          "total": 6,
+          "hint": "窄轨    63 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 40,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 87,
+          "disposed": 77,
+          "geometryMiB": 8.16,
+          "drawableBatches": 91,
+          "meanBuildMs": 3.87,
+          "p95BuildMs": 6.2,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "neck",
+              "s": 8138,
+              "length": 72,
+              "period": 7.2,
+              "phase": 0.46,
+              "side": 1,
+              "lane": 0,
+              "angle": 2.3556708914168016,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 1,
+              "cycle": 0.37491666666667545,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1596.51,
+        "y": 80,
+        "z": -5644.04,
+        "heading": -0.768,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8075,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "rail": {
+      "s": 8410,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 155,
+        "triangles": 397053,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 14.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 821,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 117,
+        "textures": 33,
+        "programs": 34
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "机械运输区",
+          "index": 5,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 42,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 93,
+          "disposed": 83,
+          "geometryMiB": 7.57,
+          "drawableBatches": 93,
+          "meanBuildMs": 3.79,
+          "p95BuildMs": 6.2,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1806.03,
+        "y": 85.1,
+        "z": -5901.06,
+        "heading": -0.278,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8410,
+        "d": 0,
+        "grade": 0.044,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "split": {
+      "s": 8696,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 35.3,
+        "drawCalls": 179,
+        "triangles": 397353,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 15,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 855,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 146,
+        "textures": 34,
+        "programs": 35
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "机械运输区",
+          "index": 5,
+          "total": 6,
+          "hint": "传输回廊  ↖    ↗  横移桥捷径"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 43,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 96,
+          "disposed": 86,
+          "geometryMiB": 7.79,
+          "drawableBatches": 94,
+          "meanBuildMs": 3.77,
+          "p95BuildMs": 6.2,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1737.87,
+        "y": 93.91,
+        "z": -6166.93,
+        "heading": 0.716,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8696,
+        "d": 0,
+        "grade": 0.01,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "arena": {
+      "s": 9912,
+      "display": {
+        "fps": 56,
+        "worstFrameMs": 18.1,
+        "drawCalls": 195,
+        "triangles": 417532,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 15.7,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 891,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 163,
+        "textures": 34,
+        "programs": 35
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "终极机械竞技场",
+          "index": 6,
+          "total": 6,
+          "hint": "横移挡板    48 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 49,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 105,
+          "disposed": 95,
+          "geometryMiB": 9.9,
+          "drawableBatches": 116,
+          "meanBuildMs": 3.78,
+          "p95BuildMs": 6.1,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "slider",
+              "s": 9960,
+              "length": 4,
+              "period": 4.7,
+              "phase": 0.51,
+              "side": 1,
+              "lane": 0,
+              "angle": 5.299265225034126,
+              "x": -4.41317515688591,
+              "vx": 3.9235712718503413,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0,
+              "cycle": 0.8434042553191663,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1077.99,
+        "y": 77,
+        "z": -7145.84,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 9912,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "press": {
+      "s": 10204,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 17.8,
+        "drawCalls": 197,
+        "triangles": 422173,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 16.3,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 928,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 171,
+        "textures": 34,
+        "programs": 35
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "终极机械竞技场",
+          "index": 6,
+          "total": 6,
+          "hint": "回旋锤    40 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 51,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 111,
+          "disposed": 101,
+          "geometryMiB": 10.46,
+          "drawableBatches": 117,
+          "meanBuildMs": 3.77,
+          "p95BuildMs": 6.1,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "piston",
+              "s": 10096,
+              "length": 6,
+              "period": 5.3,
+              "phase": 0.15,
+              "side": -1,
+              "lane": 0,
+              "angle": -1.4406276953368191,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 3.906907513872137,
+              "deckHalf": 4.5,
+              "open": 0.6582329426287722,
+              "cycle": 0.22928301886793978,
+              "recoil": 0
+            },
+            {
+              "kind": "hammer",
+              "s": 10244,
+              "length": 4,
+              "period": 4.9,
+              "phase": 0.4,
+              "side": 1,
+              "lane": 0,
+              "angle": 4.590828578931603,
+              "x": 0,
+              "vx": 0,
+              "y": 0,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0.3309122611711556,
+              "cycle": 0.7306530612245061,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1077.99,
+        "y": 77,
+        "z": -7437.84,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 10204,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "combo": {
+      "s": 10939,
+      "display": {
+        "fps": 57,
+        "worstFrameMs": 18.1,
+        "drawCalls": 172,
+        "triangles": 411787,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 16.9,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 964,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 34,
+        "programs": 35
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "终极机械竞技场",
+          "index": 6,
+          "total": 6,
+          "hint": "升降桥    63 m"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 54,
+          "active": 8,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 117,
+          "disposed": 109,
+          "geometryMiB": 9.01,
+          "drawableBatches": 94,
+          "meanBuildMs": 3.78,
+          "p95BuildMs": 6.1,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 1,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": [
+            {
+              "kind": "lift",
+              "s": 11002,
+              "length": 52,
+              "period": 6.5,
+              "phase": 0.2,
+              "side": 1,
+              "lane": 0,
+              "angle": 5.070337214115314,
+              "x": 0,
+              "vx": 0,
+              "y": -3.8,
+              "extension": 0,
+              "deckHalf": 4.5,
+              "open": 0,
+              "cycle": 0.806969230769242,
+              "recoil": 0
+            }
+          ]
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1317.23,
+        "y": 52,
+        "z": -8073.52,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 10939,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "finish": {
+      "s": 11562,
+      "display": {
+        "fps": 58,
+        "worstFrameMs": 18.1,
+        "drawCalls": 126,
+        "triangles": 359348,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 17.6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1000,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 107,
+        "textures": 34,
+        "programs": 35
+      },
+      "world": {
+        "id": "iron-inferno",
+        "setupMs": 262.3,
+        "region": {
+          "zone": "终极机械竞技场",
+          "index": 6,
+          "total": 6,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 57,
+          "active": 5,
+          "near": 3,
+          "pending": 0,
+          "peak": 10,
+          "built": 120,
+          "disposed": 115,
+          "geometryMiB": 5.41,
+          "drawableBatches": 63,
+          "meanBuildMs": 3.78,
+          "p95BuildMs": 6.1,
+          "peakBuildMs": 12.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 7,
+          "peakUpdateMs": 0.3,
+          "meanAnimationUs": 25,
+          "peakAnimationMs": 0.2,
+          "poses": []
+        },
+        "mapTexturesMiB": 49.75,
+        "materials": 13
+      },
+      "vehicle": {
+        "x": 1317.23,
+        "y": 52,
+        "z": -8696.52,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 11562,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    }
+  },
+  "ended": "2026-12-28T04:44:04.283Z"
+}

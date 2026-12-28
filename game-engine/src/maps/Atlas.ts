@@ -1,6 +1,6 @@
 import type { CoursePath } from './CoursePath'
 import { regionAt } from './Course'
-import { survey } from './Survey'
+import { survey, neutral } from './Survey'
 
 /** The pause diagram samples the same centre lines as the rendered road. Draw only on pause. */
 export function drawAtlas(canvas:HTMLCanvasElement,path:CoursePath,s:number){
@@ -12,8 +12,8 @@ export function drawAtlas(canvas:HTMLCanvasElement,path:CoursePath,s:number){
   const profile=survey(path)
   const pts=(a:number,b:number,lane:0|1)=>{
     const list=[]
-    for(let m=a;m<b;m+=6)list.push({...path.guide(m,lane),s:m})
-    list.push({...path.guide(b,lane),s:b})
+    for(let m=a;m<b;m+=6)list.push({...neutral(path,m,lane),s:m})
+    list.push({...neutral(path,b,lane),s:b})
     return list
   }
   type Point=ReturnType<typeof pts>[number]
@@ -57,7 +57,7 @@ export function drawAtlas(canvas:HTMLCanvasElement,path:CoursePath,s:number){
     const f=path.fork(p.s)
     if(!f)return p
     const choice=path.passages.slice().reverse().find(v=>v.fork===f.label)
-    return choice?.lane?{...path.guide(p.s,1),s:p.s}:p
+    return choice?.lane?{...neutral(path,p.s,1),s:p.s}:p
   })
   stroke(visited,warm,4)
   for(const cp of c.spec.checkpointsS){
@@ -69,13 +69,27 @@ export function drawAtlas(canvas:HTMLCanvasElement,path:CoursePath,s:number){
     dot(x,y,10,ink)
     label(i?'终':'起',x,y-21,23,ink,'center')
   }
-  const [cx,cy]=xy({...path.guide(s,path.lane),s})
+  const [cx,cy]=xy({...neutral(path,s,path.lane),s})
   dot(cx,cy,19,'#ff6a3850');dot(cx,cy,12,ink);dot(cx,cy,8,warm)
   for(let i=0;i<forks.length;i++){
     const f=forks[i],m=f[Math.floor(f.length/2)], [x,y]=xy(m)
-    const a=y>238?-1:1
-    line(x,y,x,y+48*a,aqua,2)
-    label(String.fromCharCode(65+i)+'  '+c.forks[i].label,x,y+63*a+8,25,aqua,'center')
+    const caption=String.fromCharCode(65+i)+'  '+c.forks[i].label
+    const radius=caption.length*12+9
+    // Search surrounding clear space so the text never obscures a sharp turn around a split.
+    let best=Infinity,tx=x,ty=y
+    for(const dy of [67,-67,94,-94,116,-116])for(const dx of [0,55,-55,97,-97]){
+      const xx=Math.max(34+radius,Math.min(990-radius,x+dx))
+      const yy=Math.max(123,Math.min(326,y+dy))
+      let score=Math.abs(dy)+Math.abs(dx)*.23
+      if(xx-radius<144&&yy>291)score+=300
+      for(const point of all){
+        const [a,b]=xy(point)
+        if(Math.abs(a-xx)<radius&&Math.abs(b-yy)<26)score+=1000
+      }
+      if(score<best){best=score;tx=xx;ty=yy}
+    }
+    line(x,y,tx,ty-16*Math.sign(ty-y),aqua,2)
+    label(caption,tx,ty+9,25,aqua,'center')
   }
   const scale=1000*k
   line(44,331,44+scale,331,muted,3)

@@ -1,7 +1,7 @@
 import type { VehiclePhysics,VehicleState } from '../vehicle/VehiclePhysics'
 import { dimensions } from '../vehicle/GTDimensions'
 import type { CoursePath } from './CoursePath'
-import type { Device,DeviceKind } from './Course'
+import {smooth, type Device, type DeviceKind} from './Course'
 import { motion } from './Motion'
 
 const half=dimensions.length*.5
@@ -15,8 +15,16 @@ export class Interactions {
   readonly traffic:TrafficCar[]=[]
   private touching?:Device|TrafficCar
   private struck=-10
+  private impactHammer?:Device
+  // Hydraulic return after contact. The whole head clears the car during the existing cooldown.
+  recoil(device:Device,t:number){
+    if(device!==this.impactHammer)return 0
+    const dt=t-this.struck
+    return 3.48*smooth(dt/.065)*smooth((1.05-dt)/.25)
+  }
   private readonly fleet
   private recent?:Contact
+  private latched?:Device
   private readonly nearby:Device[]=[]
   private centre=Infinity
   private elapsed=0
@@ -34,7 +42,9 @@ export class Interactions {
   reset(){
     this.touching=undefined
     this.struck=-10
+    this.impactHammer=undefined
     this.recent=undefined
+    this.latched=undefined
     this.centre=Infinity
     for(const k of Object.keys(this.hits))delete this.hits[k as Contact]
   }
@@ -56,7 +66,8 @@ export class Interactions {
     st.grounded=true
   }
   private impact(object:Device|TrafficCar,kind:Contact){
-    if(this.touching===object)return
+    if(this.touching===object || object===this.latched)return
+    if('kind' in object && kind!=='hammer')this.latched=object
     this.touching=object
     this.hits[kind]=(this.hits[kind]??0)+1
     this.recent=kind
@@ -74,6 +85,7 @@ export class Interactions {
   }
   private resolve(physics:VehiclePhysics,prev:number,time:number,dt:number):Contact|undefined{
     const st=physics.state
+    if(this.latched && Math.abs(st.s-this.latched.s)>this.latched.length/2+6)this.latched=undefined
     if(Math.abs(this.centre-st.s)>32){
       this.centre=st.s
       this.nearby.length=0
@@ -84,10 +96,12 @@ export class Interactions {
       const pos=motion(d,time)
       if(d.kind==='lift'){
         // Never allow the standard road snap to step through a raised deck lip.
-        if(Math.abs(pos.y)<.28)continue
+        if(Math.abs(pos.y)<.16)continue
         for(const edge of [d.s-d.length/2,d.s+d.length/2]){
-          if((prev<edge)!==(st.s<edge)){
-            this.stop(st,edge+(prev<edge?-.05:.05),time)
+          const forward=prev<edge
+          const stop=edge+(forward?-half:half)
+          if(forward?st.s>stop && st.s>prev:st.s<stop && st.s<prev){
+            this.stop(st,stop,time)
             return this.impact(d,'lift')
           }
         }
@@ -96,7 +110,7 @@ export class Interactions {
       if(d.kind==='neck'||d.kind==='shuttle'||!st.grounded)continue
       if(d.kind==='hammer'){
         // Sweep a full steel shaft and each weighted head in the same local axes as the rig.
-        if(time-this.struck<1.05)continue
+        if(this.impactHammer===d&&time-this.struck<1.05)continue
         const steps=Math.max(1,Math.ceil(Math.abs(st.s-prev)+dt*70))
         for(let i=0;i<=steps;i++){
           const u=i/steps
@@ -105,12 +119,13 @@ export class Interactions {
           const c=Math.cos(angle),sn=Math.sin(angle)
           const along=Math.abs(c*x-sn*z), cross=Math.abs(sn*x+c*z)
           const clear=Math.abs(sn)*width+Math.abs(c)*half
-          if((along<8.4 && cross<clear+.23) || (Math.abs(along-8.2)<2.5 && cross<clear+1)){
+          if((Math.hypot(x,z)<half+1) || (along<8.4 && cross<clear+.23) || (Math.abs(along-8.2)<2.5 && cross<clear+1)){
             const p=this.path.pointAt(st.s,0,d.lane)
             const sign=(c*x-sn*z<0?-1:1)*d.side
             const pushD=-sn*sign*21,pushS=c*sign*21
             physics.applyKnock(p.rightX*pushD+p.rightZ*pushS,p.rightZ*pushD-p.rightX*pushS)
             st.speed*=.62
+            this.impactHammer=d
             this.struck=time
             return this.impact(d,'hammer')
           }

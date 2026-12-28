@@ -20,6 +20,27 @@ export function drive(path:CoursePath,s:Pick<VehicleState,'s'|'x'|'z'|'heading'|
     if(j.lane===1&&!lane)continue
     if(pos>j.lip-201&&pos<j.lip+j.gap+50)wanted=48
   }
+  // Aim at the arriving shuttle, then let the moving floor carry the car.
+  for(const d of c.devices){
+    if(d.lane===1&&!lane||Math.abs(d.s-pos)>d.length/2+145)continue
+    const entry=d.s-d.length/2, exit=d.s+d.length/2
+    if(d.kind==='shuttle'){
+      const arrival=time+Math.max(0,entry-pos)/Math.max(12,v)
+      const aligned=motion(d,arrival).x
+      const planned=motion(d,0).x
+      if(pos+L>=entry&&pos+L<exit)offset-=planned
+      if(pos<entry-18)offset+=aligned*Math.max(0,1-(entry-18-pos)/65)
+      else if(pos<exit)offset+=aligned*Math.min(1,(exit-pos)/18)
+      if(pos>exit-15&&pos<exit+10)wanted=Math.min(wanted,21)
+    }
+    if(d.kind==='lift'||d.kind==='gate'){
+      const reach=entry-pos-3
+      if(reach>0 && reach<75 && motion(d,time+reach/Math.max(v,5)).open<.96)
+        wanted=Math.min(wanted,Math.max(3,Math.sqrt(2*17*reach)))
+    }
+    if(d.kind==='piston'&&pos>entry-68&&pos<exit+5)
+      offset-=d.side*4.3*Math.min(1,(pos-entry+68)/38,Math.max(0,(exit+20-pos)/18))
+  }
   const dx=target.x+target.rightX*offset-s.x,dz=target.z+target.rightZ*offset-s.z
   const raw=Math.atan2(-dx,-dz)-s.heading
   const err=Math.atan2(Math.sin(raw),Math.cos(raw))

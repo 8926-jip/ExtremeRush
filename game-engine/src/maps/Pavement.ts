@@ -99,7 +99,7 @@ export function pave(k:District){
     for(let n=0;n<(f?2:1);n++){
       const lane=n as Lane
       const deck=path.decks.find(d=>d.lane===lane&&s>=d.s-d.length/2&&s<d.s+d.length/2)
-      if(deck&&deck.kind!=='neck')continue
+      if(deck)continue
       const a=section(k,s,lane,1),b=section(k,e,lane,-1)
       if(a.r.gap)continue
       const structure=c.structures.find(r=>r.lane===lane&&contains(r,s))
