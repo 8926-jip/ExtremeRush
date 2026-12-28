@@ -1,0 +1,36 @@
+{
+  "browser": "159.0.8154.113",
+  "tests": {
+    "localImagesAndNavigation": "PASS",
+    "suite": "FAIL"
+  },
+  "counts": [
+    [
+      20,
+      23,
+      22,
+      6,
+      5,
+      4
+    ],
+    [
+      14,
+      16,
+      15,
+      6,
+      10,
+      4
+    ],
+    [
+      17,
+      19,
+      18,
+      8,
+      8,
+      4
+    ]
+  ],
+  "errors": [
+    "false == true"
+  ]
+}

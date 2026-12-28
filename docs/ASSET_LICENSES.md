@@ -136,3 +136,11 @@ Car Concept © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH，来自 [Khro
 [字形脚本](../game-engine/scripts/type/subset.py) 仅离线使用。Python 需 fontTools 与 Brotli，参数指向解包后含上述两个包的 `node_modules`。构建时把同一份 WOFF2 与版权声明嵌入 WebView 样式，另附两份 OFL 原文。设置页面提供可离线展开的许可文本。
 
 `static/er008/events/1.jpg` 至 `5.jpg` 来自本项目的 Three.js 实时场景，使用第 8 节改编模型及第 9 节的海景素材，源为 [赛事拍摄脚本](../game-engine/scripts/photography.mjs)。`static/er008/head.webp` 来自[独立展车前灯特写](evidence/er008_codex/review/head.jpg)，缩至 1600 × 900 并转 WebP。模型署名与改编说明同时展示在游戏的「设置 → 署名与许可」。界面图标、车库布景和样式由本项目编写。
+
+## 11. ER-011 大型地图与离线测试包
+
+三条路线、分区地形、建筑、桥隧断面、标识图集、三维车流、机械装置、海水和天空效果均由项目的 [地图代码](../game-engine/src/maps/) 在本地生成。地图配置见 [Sky](../game-engine/src/maps/courses/Sky.ts)、[Forge](../game-engine/src/maps/courses/Forge.ts) 和 [Bay](../game-engine/src/maps/courses/Bay.ts)。测试包矢量图标为[本项目绘制](../game-engine/scripts/maps/android/res/drawable/track.xml)。本轮没有购买、下载或添加新的第三方模型、声音、字体或纹理。
+
+- `static/er011/sky-ring.jpg`、`iron-inferno.jpg`、`coast-rush.jpg` 为 [Three.js 场景摄影](../game-engine/scripts/maps/photograph.mjs)，含第 8 节的 CC BY 4.0 赛车改编和第 9 节的 CC0 环境材质。来源、商用许可、修改范围和署名条件见[车辆制作记录](../game-engine/assets/car/ER008-GT.md)。截图单独分发时也请附上原车署名和改动说明。
+- 同目录三个 SVG 使用 [map metadata](../game-engine/scripts/maps/meta.ts) 从项目路线采样生成。图册、地图全景和实测截图由项目生成，沿用相同授权和署名。
+- 延用第 10 节字体及其 OFL。静态资源、GT 和引擎原有授权不变。仅开发时使用本机 HBuilderX 的编译工具，不把 Android SDK、签名密钥或打包工具加入资产目录。

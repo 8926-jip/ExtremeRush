@@ -112,3 +112,7 @@ Licensed under the Apache License, Version 2.0 — 许可证全文见 docs/licen
 - ER Heading, a renamed 900-weight subset of Noto Sans SC via Fontsource 6.0.0. Copyright 2014–2021 Adobe, with Reserved Font Name “Source”. [SIL OFL 1.1](../static/er008/type/OFL-NotoSansSC.txt).
 - [资源及制作说明](ASSET_LICENSES.md#10-展厅赛事与界面字体当前)。制作工具 fontTools（MIT）和 Brotli（MIT）仅用于本机生成字体，未加入游戏运行时。
 - 三维运行时代码包括 three.js 的 GLTFLoader、BufferGeometryUtils 和后处理模块，与 three.js 同属 MIT 许可。构建时从已安装版本拷贝 [MIT 原文](../hybrid/html/game/assets/MIT-three.txt) 和 [uni.webview.js 的 Apache-2.0 原文](../hybrid/html/game/assets/Apache-2.0.txt)。这些许可、两份 OFL 及第 8、9 节的署名可在「设置 → 署名与许可」离线阅读。第 1 至 7 节中与当前不符的描述仅作历史记录。
+
+## 11. ER-011 long courses
+
+The three course previews and the evidence gallery include the ER-008 GT adaptation of [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). ExtremeRush modified the body, aero, wheels, lights, interior, textures, materials and rig. [Changes, credits and terms](../game-engine/assets/car/ER008-GT.md). The Poly Haven CC0 sources and OFL font notices in sections 9–10 still apply. [Map asset record](ASSET_LICENSES.md#11-er-011-大型地图与离线测试包).

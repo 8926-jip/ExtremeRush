@@ -22,6 +22,15 @@
 4. `Geometry.ts` 按材质合批，重复实体沿用实例化。建筑、路面和灯带等按分区包围球接受视锥裁剪。仅近景开启投影与接收。 `Materials.ts` 在首帧准备标志图集。 `Pavement.ts`、`Structures.ts` 和 `Atmosphere.ts` 分别处理路面、桥隧和天空。各主题有独立景物代码。
 5. `?debug=1` 的 `snapshot().track.world` 记录当前区域、支线、窗口、累计创建与释放、分区几何字节、最近 256 次构建耗时、材质与贴图估算、机关接触和平均更新时间。分区构建为主线程 CPU 用时，几何统计只算分区缓冲，纹理按 RGBA 与 mip 估算，均不等同于完整显存。Chrome JS 堆另测。
 
+## 三套内容和新增关卡
+
+- `courses/Sky.ts` 与 `SkyDistrict.ts` 组合高空环轨、断桥起跳和空中落地。环轨为持续升高的 360° 水平盘旋。没有改变重力方向或实现垂直倒挂。
+- `courses/Forge.ts`、`MillDistrict.ts` 和 `Rigs.ts` 负责工业布局与运动部件。`Motion.ts` 的时相同时供支撑、几何与碰撞查询使用。巨锤检查两帧之间的扫掠，平台返回移动速度，闸门在开放前保持阻挡。碰撞响应在地图侧接到原车辆状态。
+- `courses/Bay.ts`、`BayDistrict.ts`、`BayPlants.ts`、`Shore.ts` 生成城市、堤岸、悬崖和海底通道。`Fleet.ts` 按玩家附近的交通车状态更新共享网格，`Interactions.ts` 计算追车与超车。车流循环和景观不计入主线。
+- `World.ts` 向 `track/Entities.ts` 传入可选的里程，金币只提交前方范围内的实例。原五关不传该参数。拾取半径、奖励规则、方向键、触控、跟随和座舱代码不变。
+- `game-engine/scripts/maps/meta.ts` 生成选图资料，`common/mapCatalog.js` 供 uni-app 读取。两端统一按 id 传递，关卡序号只做兼容。新增地图时应同时审查 `common/progress.js`、`pages/game/game.vue`、`game-engine/src/showroom/main.ts` 及宿主测试中的名单，避免丢弃存档。
+- 后续扩展到十二张图可复用上述路径、分区和赛制接口。当前新增主题仍需加入独立的 biome、区域布局与渲染方法，并编写专属路面、挑战及恢复测试。还需为超过三条的长途列表设计滚动或翻页。未预注册其余九张空关卡。
+
 ## 验证边界
 
 在项目根目录运行 `node game-engine/scripts/maps/foundation.mjs` 可复验逻辑夹具。验证两种选路和合流、原车起飞着陆和速度不足时的坠落、上下层定位、闸门、动态支撑、重置、分区数量及经典关卡出生点。此夹具不注册成游戏地图；其模拟块的创建时间不能代表 GPU 性能。

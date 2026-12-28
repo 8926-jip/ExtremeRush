@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExtremeRush · 长途挑战实跑图册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1016;color:#f1f4f9;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{max-width:1450px;width:94%;margin:auto;padding:20px 0 36px}header,nav,.controls,.caption,.metrics{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header,.caption{justify-content:space-between}h1,h2,p{margin:0}h1{font:bold italic 23px Arial;letter-spacing:-.6px}h1:before{content:"/// ";color:#ff6432}
+.muted,small{color:#a8bacd;font-size:13px}nav{gap:4px;border-bottom:1px solid #2d3846;margin:18px 0}
+button{border:none;cursor:pointer;color:#b5c2d4;background:none;font:inherit;line-height:2.4;padding:0 14px}
+button:hover{color:white;background:#192430}button[aria-pressed=true]{color:#fff;font-weight:700;box-shadow:inset 0 -3px #ff6733}
+#maps button{font-size:18px}#layout{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:26px}
+#large img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#06080a}
+.caption{margin:10px 0}#label{font-size:19px}#info,.metrics{font-variant-numeric:tabular-nums}
+input{min-width:80px;flex:1;accent-color:#ff7038;cursor:pointer}#count{min-width:65px;text-align:center}
+.controls button{background:#202d3b;font-size:17px;line-height:2.1}button:disabled{opacity:.38;cursor:default}
+.metrics{color:#c1ced9;margin:8px 0 15px;gap:16px}#length{font:bold italic 36px Arial;color:white}
+#atlas{display:block;width:100%;max-height:380px;object-fit:contain;background:#080c12}#kind{margin:18px 0 6px;color:#ffaa78}
+a{color:#9ad7fc;text-decoration:none}a:hover{text-decoration:underline}footer{border-top:1px solid #2d3846;padding-top:14px;margin-top:22px}
+#thumbs{display:flex;gap:5px;overflow:auto;padding:12px 0 9px;scrollbar-color:#455365 #151b23}
+#thumbs button{position:relative;padding:0;flex:none}#thumbs img{display:block;width:114px;height:65px;object-fit:cover;opacity:.7}
+#thumbs button[aria-pressed=true] img{opacity:1;outline:2px solid #ff6733;outline-offset:-2px}
+@media(max-width:900px){#layout{grid-template-columns:minmax(0,1fr);gap:12px}#atlas{width:min(100%,470px)}nav{margin:10px 0}button{padding:0 9px}#maps button{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>EXTREME RUSH</h1><span class="muted">ER-011　长途挑战实跑图册　/　桌面 Chrome</span></header>
+<nav id="maps" aria-label="地图"></nav>
+<div id="layout">
+<section><nav id="runs" aria-label="观察内容"></nav>
+<a id="large" target="_blank" rel="noopener"><img id="photo" alt=""></a>
+<div class="caption" aria-live="polite"><strong id="label"></strong><span id="info" class="muted"></span></div>
+<div class="controls"><button id="previous" aria-label="上一张">←</button><input id="slider" type="range" min="0" aria-label="截图位置"><button id="next" aria-label="下一张">→</button><span id="count"></span></div>
+<div id="thumbs"></div>
+</section>
+<aside><h2 id="name"></h2><div class="metrics"><span><span id="length"></span> km</span><span id="zones"></span><span id="cp"></span></div>
+<a id="route" target="_blank" rel="noopener"><img id="atlas" alt="游戏内路线及剖面"></a>
+<p id="kind"></p><p class="muted">拖动进度条或用方向键切换实拍。点击大图可打开原图。s 为路线参考里程，铺装长度按三维中心线计算。</p>
+<p style="margin-top:12px"><a id="raw">路线数据</a>　<a id="stats">主线实测记录</a></p>
+</aside>
+</div>
+<footer class="muted">主线、双捷径和混合路线使用实时按键驾驶。区域与专项含定点测试。画面取自各阶段实际构建，Android 真机 NOT TESTED。<br>
+ER-008 GT 改编自 Eric Chadwick / Darmstadt Graphics Group GmbH 的 Car Concept · CC BY 4.0　<a href="ASSET_LICENSES.md">资源署名</a></footer>
+</main>
+<script>
+const courses=/*COURSES*/[]
+const el=id=>document.getElementById(id)
+let selected=0,tab=0,index=0
+const run=()=>courses[selected].runs[tab]
+function button(host,label,action,active=false){
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=action;b.setAttribute('aria-pressed',String(active));el(host).append(b);return b
+}
+function show(n){
+ const list=run().photos
+ index=Math.max(0,Math.min(n,list.length-1))
+ const [src,label,info]=list[index]
+ el('photo').src=src;el('large').href=src;el('photo').alt=label
+ el('label').textContent=label;el('info').textContent=info
+ el('count').textContent=(index+1)+' / '+list.length;el('slider').value=index
+ el('previous').disabled=index===0;el('next').disabled=index===list.length-1
+ const row=el('thumbs')
+ Array.from(row.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+ row.scrollLeft=row.children[index].offsetLeft-row.offsetLeft-row.clientWidth/2+57
+}
+function switchRun(i){
+ tab=i;el('runs').replaceChildren();el('thumbs').replaceChildren()
+ courses[selected].runs.forEach((r,j)=>button('runs',r.name,()=>switchRun(j),j===i))
+ el('slider').max=run().photos.length-1;el('kind').textContent=run().note
+ run().photos.forEach(([src,label],j)=>{
+  const b=button('thumbs','',()=>show(j)),img=document.createElement('img')
+  img.src=src;img.alt=label;b.append(img)
+ })
+ show(0)
+}
+function switchMap(i){
+ selected=i;el('maps').replaceChildren()
+ courses.forEach((c,j)=>button('maps',c.name,()=>switchMap(j),j===i))
+ const c=courses[i]
+ el('name').textContent=c.name;el('length').textContent=c.length
+ el('zones').textContent=c.zone+' 区';el('cp').textContent=c.cp+' 检查点'
+ el('atlas').src=c.map;el('route').href=c.map
+ el('raw').href='evidence/er011/'+c.id+'/route.json';el('stats').href='evidence/er011/'+c.id+'/drive/results.json'
+ switchRun(tab)
+}
+el('slider').oninput=e=>show(Number(e.target.value))
+el('previous').onclick=()=>show(index-1);el('next').onclick=()=>show(index+1)
+document.onkeydown=e=>{
+ if(e.target===el('slider'))return
+ if(e.key==='ArrowLeft')show(index-1)
+ if(e.key==='ArrowRight')show(index+1)
+}
+switchMap(0)
+</script>
+</body>
+</html>

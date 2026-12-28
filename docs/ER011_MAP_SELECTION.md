@@ -23,6 +23,10 @@
 
 刷新后[进度 3 / 8](evidence/er011/host/results/reloaded.jpg)，升级引擎花费 60，三图清关数据逐项一致。三套宿主测试错误列表均为空。Android 设备在此阶段 **NOT TESTED**。
 
+## 最终离线包回归
+
+上表保留选图提交 1a014ee 的原始成绩。金币可见性与离线预加载调整后，针对最终 APK 的解包文件重新跑完 [八图导航](evidence/er011/host/final-nav/results.json)、[三次全程与升级后存档](evidence/er011/host/final-drive/results.json)及[经典回归](evidence/er011/host/final-classic/results.json)。三项 **PASS**。末次余额依序 168、338、458，逐秒指标见[性能记录](ER011_PERFORMANCE.md)。Android 真机 **NOT TESTED**。
+
 ## 复测
 
 在根目录执行以下命令。将 `<H5>` 替换成构建输出 Workspace 下的 h5 目录。默认测试不覆盖交付证据。
