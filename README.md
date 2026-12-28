@@ -4,7 +4,8 @@
 
 - 项目目录：`D:\ExtremeRush`
 - DCloud AppID：`__UNI__1E11F29`
-- 当前阶段：**ER-008 第二轮整改（真实超跑模型已接入）**：赛车由代码几何拼接改为真实 GLB 超跑 **Khronos CarConcept（CC-BY 4.0，213,347 三角面、109 部件、23 材质、14 张 PBR 贴图、独立车轮/灯组/车门/内饰）**，主菜单 3D 展厅 / 车库 / 车辆审核页 / 5 关实际比赛统一使用同一模型；`CarGltf.ts` 负责 GLB 解析、换色、车轮转向/滚动枢轴、驾驶舱视角与车牌替换。测试：引擎 **44/44 PASS**、H5 外壳 **12/12 PASS**、阶段 3 **29/29 PASS**；**Android 真机全部 NOT TESTED**（清单 `docs/ANDROID_TEST_GUIDE_ER008.md`）；报告 `docs/ER008_ROUND2_CAR_REPLACEMENT.md`
+- 当前版本为 [ER-008 GT 视觉整改](docs/ER008_CODEX_FINAL.md)。主菜单、车库和比赛使用同一辆 CC BY 4.0 授权改编车，195,763 个三角面，带可转动方向盘、实时仪表、四轮独立轴心。已更新海景直道和七个界面。Android 真机及长时间稳定性 **NOT TESTED**。
+- 在浏览器直接打开 [独立展车](hybrid/html/game/carviewer.html)。在 HBuilderX 中打开项目根目录可运行完整游戏。另见[接管审计](docs/ER008_CODEX_ASSET_AUDIT.md)、[最新独立验收](docs/ER008_CODEX_INTERIOR.md)及[模型许可](game-engine/assets/car/ER008-GT.md)。下方历史阶段中的旧车、素材和测试数据只适用于各自版本。
 - 上一阶段：阶段 6 视觉与音效完善（已归档）（高品质程序化赛车、水面/云海/灯光/弯道箭头环境、速度线 + 漂移烟雾 + 碰撞火花 + 金币闪光、多挡位引擎声 + 漂移胎噪 + 风噪 + 撞击/巨锤音效 + 程序化背景音乐、HUD 速度暗角与结算/提示动效；引擎自动化 **44/44 PASS**、阶段 3 回归 **29/29 PASS**、uni-app 外壳 H5 **12/12 PASS**；**阶段 6 以及阶段 3/4/5 遗留的 Android 真机验证待用户实测**，清单 `docs/ANDROID_TEST_GUIDE_STAGE6.md`）
 - 引擎版本锁定：`three@0.188.0`（r188）、`vite@8.4.6`、`typescript@5.9.3`
 

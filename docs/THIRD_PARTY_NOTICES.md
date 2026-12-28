@@ -1,5 +1,7 @@
 # 第三方组件与许可证清单（THIRD_PARTY_NOTICES）
 
+现行版本的模型、海景资源、字体与随包署名见第 8 至 10 节。设置页可离线查看版权说明和软件许可。以下早期记录仅适用于对应阶段。
+
 - 维护时间：2026-12-26（阶段 6；**阶段 6 未新增任何 npm 依赖或第三方文件**——新赛车模型 / 粒子特效（自写 GLSL 着色器）/ 水面与云海等程序化贴图 / 音效与背景音乐（Web Audio 实时合成）均为项目自有代码，未引入任何后处理库（EffectComposer、Bloom、音频库均未使用），`package.json` 与 `package-lock.json` 未变；阶段 4、5 同样未新增依赖，仅 ER-005c 新增随 APK 分发的官方 `uni.webview.js` 1.5.8（Apache-2.0），见第 2.1 节）
 - 维护规则：**每次新增 npm 依赖、原生插件、SDK 或第三方素材，必须同步更新本文件与 `ASSET_LICENSES.md`**。正式发布 APK 前须完整复核。
 - 范围：本文件只记录「第三方」；本项目自研代码与自研素材见 `ASSET_LICENSES.md`。
@@ -96,7 +98,7 @@ Licensed under the Apache License, Version 2.0 — 许可证全文见 docs/licen
 
 ## 8. ER-008 GT
 
-“Car Concept” © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH, via [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted by ExtremeRush for ER-008 GT. Changes include bodywork, lamps, aerodynamics, wheels, rig, textures, materials and removal of the upstream marks. [Source notes](../game-engine/assets/car/ER008-GT.md).
+“Car Concept” © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH, via [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted by ExtremeRush for ER-008 GT. Changes include bodywork, lamps, aerodynamics, wheels, dashboard, steering wheel, rig, textures, materials and removal of the upstream marks. [Source notes](../game-engine/assets/car/ER008-GT.md).
 
 仅开发与测试使用 meshoptimizer 0.24.0（MIT，Arseny Kapoulkine）、gltf-validator 2.0.0-dev.3.10（Apache-2.0）、playwright-core 1.55.0（Apache-2.0）。离线 Python 工具使用 NumPy 与 Pillow。这些工具不进入 WebView 运行包。
 

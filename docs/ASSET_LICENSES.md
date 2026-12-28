@@ -110,7 +110,7 @@
 
 [派生模型制作与署名记录](../game-engine/assets/car/ER008-GT.md) · [源文件](../game-engine/assets/car/ER008-GT.glb)
 
-Car Concept © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH，来自 [Khronos glTF-Sample-Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept)。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 允许商用和改编，分发时须保留署名、来源、许可链接与修改说明。ExtremeRush 重做包围、进气口、灯组、尾翼、轮胎、材质、贴图与车轮层级。移除原车牌和胎侧商标图。先前表格记录 2de5c2c 及更早版本的情况。
+Car Concept © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH，来自 [Khronos glTF-Sample-Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept)。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 允许商用和改编，分发时须保留署名、来源、许可链接与修改说明。ExtremeRush 重做包围、进气口、灯组、尾翼、轮胎、仪表台、方向盘、材质、贴图与车轮层级。移除原车牌和胎侧商标图。先前表格记录 2de5c2c 及更早版本的情况。
 
 ## 9. 海景直道 ER-008（当前）
 

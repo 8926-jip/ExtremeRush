@@ -24,4 +24,4 @@
 | GLB 与交互 | PASS | [原始测量](evidence/er008_codex/interior-review/measurements.json) · 0 错误、0 警告，2 个提示为眼位空节点和 768 × 192 的内嵌仪表图。WebGL 2 支持该尺寸。桌面完成整圈旋转 6.30 弧度、拖动、缩放、双指模拟、静止停绘及[窄屏](evidence/er008_codex/interior-review/compact.jpg)。 |
 | Android | NOT TESTED | 仅桌面 Chrome 159 / GTX 1650。 |
 
-准入文件 SHA-256 为 `b1d681fb98fbef41a0bc18fe7298f6952267c578085b9118d6513509f7857768`，5,130,840 字节，195,763 三角面，106 网格，27 材质，7 张内嵌图，贴图估计 9.83 MiB。本轮内部视觉准入 **PASS**，须在游戏适配后另测动态转向与仪表读数。
+准入文件 SHA-256 为 `b1d681fb98fbef41a0bc18fe7298f6952267c578085b9118d6513509f7857768`，5,130,840 字节，195,763 三角面，106 网格，27 材质，7 张内嵌图，贴图估计 9.83 MiB。本轮内部视觉准入 **PASS**，随后已在正式比赛中另测[动态转向、仪表读数和上坡视野](ER008_CODEX_FINAL.md)。

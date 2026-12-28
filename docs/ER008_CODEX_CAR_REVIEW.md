@@ -1,5 +1,7 @@
 # ER-008 GT 独立展车与接入前验收
 
+本页保留首轮实拍。当前 195,763 面版本见[驾驶舱独立复验](ER008_CODEX_INTERIOR.md)与[接入结果](ER008_CODEX_FINAL.md)。
+
 2026-12-28 · 接管基线和退化场景见 [原车审计](ER008_CODEX_ASSET_AUDIT.md)。本记录在改动正式比赛及菜单入口之前完成，结论限于开发侧可视验收与桌面运行。
 
 ![Three.js 展车](evidence/er008_codex/review/studio.jpg)
