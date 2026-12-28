@@ -8,6 +8,13 @@ const BEST_KEY_PREFIX = 'er_best_'
 export function buildShowroomUrl(mode) {
   const p = loadProgress()
   const b = {}
+  let quality = 'high'
+  try {
+    const saved = uni.getStorageSync('er_settings')
+    if (saved && ['low', 'medium'].includes(saved.quality)) quality = saved.quality
+  } catch (err) {
+    console.warn('[showroom] 画质读取失败', err)
+  }
   for (const id of LEVEL_IDS) {
     try {
       const t = Number(uni.getStorageSync(BEST_KEY_PREFIX + id))
@@ -18,6 +25,7 @@ export function buildShowroomUrl(mode) {
   }
   return (
     '/hybrid/html/game/showroom.html?mode=' + encodeURIComponent(mode) +
+    '&quality=' + quality +
     '&p=' + encodeURIComponent(JSON.stringify(p)) +
     '&b=' + encodeURIComponent(JSON.stringify(b))
   )

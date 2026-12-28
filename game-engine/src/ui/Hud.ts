@@ -119,7 +119,7 @@ export class Hud {
     this.vignetteEl = byId('fx-vignette')
     this.speedoEl = byId('speedo')
 
-    // 点击左上角状态胶囊：展开/收起诊断面板（仅此元素拦截触摸，其余 HUD 不拦截）
+    // 点击左上角计时与检查点：展开/收起诊断面板（仅此元素拦截触摸，其余 HUD 不拦截）
     this.chipEl?.addEventListener('click', (e) => {
       e.preventDefault()
       this.setDiagExpanded(!this.diagExpanded)
@@ -278,6 +278,7 @@ export class Hud {
   setPaused(paused: boolean, info?: string): void {
     if (!this.pauseEl) return
     this.pauseEl.classList.toggle('hidden', !paused)
+    document.body.classList.toggle('has-overlay',paused)
     if (paused && info !== undefined && this.pauseInfoEl) this.pauseInfoEl.textContent = info
     if (!paused) this.lastSpeedShown = -1
   }
@@ -315,7 +316,7 @@ export class Hud {
     set(
       'result-sub',
       view.success
-        ? `${view.levelName} · 用时越短评级越高`
+        ? view.levelName
         : view.reason === 'timeout'
           ? `${view.levelName} · 超过时限，未能完赛`
           : `${view.levelName} · 跌落达到上限`
@@ -355,11 +356,13 @@ export class Hud {
       }
     }
 
+    document.body.classList.add('has-overlay')
     el.classList.toggle('failed', !view.success)
     el.classList.remove('hidden')
   }
 
   hideResult(): void {
+    document.body.classList.remove('has-overlay')
     this.resultEl?.classList.add('hidden')
   }
 

@@ -123,3 +123,16 @@ Car Concept © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH，来自 [Khro
 | [Coast Sand Rocks 02](https://polyhaven.com/a/coast_sand_rocks_02) | Rob Tuytel | `stone.webp`、`stone-n.webp`，调色、缩放，按坡高与植被重新着色 |
 
 `game-engine/assets/coast/botanical.webp` 由本项目脚本绘制棕榈羽叶、灌木与柏树，无第三方输入。门架、建筑、植被网格、山脊、路牌和海水着色器为项目代码制作。七张 WebP 均在 `game-engine/assets/coast/`，随游戏本地脚本分发。六个外部原文件的 SHA-256 和直接下载地址构造规则见 [离线生产脚本](../game-engine/scripts/coast/bake.py)，校验失败会停止生成。运行包不依赖原始 HDR 或 Python。
+
+## 10. 展厅、赛事与界面字体（当前）
+
+2026-12-28 从 Fontsource npm 分发包取得以下两套 WOFF2。两者均采用 [SIL Open Font License 1.1](https://openfontlicense.org/)，允许商用和随应用分发。随字体保留原版权和完整许可，不单卖字体，不把保留名称用于改编字体。游戏逻辑不受 OFL 约束。
+
+| 包与原作者 | 处理、位置及版权 |
+| --- | --- |
+| [@fontsource/barlow-condensed 6.0.1](https://www.npmjs.com/package/@fontsource/barlow-condensed/v/6.0.1) · [Barlow Project](https://github.com/jpt/barlow) | © 2017 The Barlow Project Authors。直接用 Latin 800 italic，文件 `static/er008/type/barlow-condensed-800i.woff2`。[许可全文](../static/er008/type/OFL-Barlow.txt) |
+| [@fontsource-variable/noto-sans-sc 6.0.0](https://www.npmjs.com/package/@fontsource-variable/noto-sans-sc/v/6.0.0) · [Noto CJK](https://github.com/notofonts/noto-cjk) | © 2014–2021 Adobe，保留名 “Source”。用 fontTools 对简体中文 WOFF2 按标题字表取子集，固定 900 字重，改名为 ER Heading，输出 `static/er008/type/er-heading.woff2`。[许可全文](../static/er008/type/OFL-NotoSansSC.txt) |
+
+[字形脚本](../game-engine/scripts/type/subset.py) 仅离线使用。Python 需 fontTools 与 Brotli，参数指向解包后含上述两个包的 `node_modules`。构建时把同一份 WOFF2 与版权声明嵌入 WebView 样式，另附两份 OFL 原文。设置页面提供可离线展开的许可文本。
+
+`static/er008/events/1.jpg` 至 `5.jpg` 来自本项目的 Three.js 实时场景，使用第 8 节改编模型及第 9 节的海景素材，源为 [赛事拍摄脚本](../game-engine/scripts/photography.mjs)。`static/er008/head.webp` 来自[独立展车前灯特写](evidence/er008_codex/review/head.jpg)，缩至 1600 × 900 并转 WebP。模型署名与改编说明同时展示在游戏的「设置 → 署名与许可」。界面图标、车库布景和样式由本项目编写。

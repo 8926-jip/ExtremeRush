@@ -78,10 +78,12 @@ export function saveBest(levelId: string, time: number): boolean {
  * 超过 99 分钟时分钟位自然增长，不截断。
  */
 export function formatTime(seconds: number, digits: 1 | 2 = 2): string {
-  const total = Math.max(0, seconds)
-  const m = Math.floor(total / 60)
-  const s = Math.floor(total % 60)
-  const frac = digits === 1 ? Math.floor((total * 10) % 10) : Math.floor((total * 100) % 100)
+  // Keep the live clock truncated, without losing a centisecond on e.g. a saved 18.99.
+  const scale = digits === 1 ? 10 : 100
+  const ticks = Math.floor(Math.max(0, seconds) * scale + 1e-8)
+  const m = Math.floor(ticks / (60 * scale))
+  const s = Math.floor(ticks / scale) % 60
+  const frac = ticks % scale
   const mm = String(m).padStart(2, '0')
   const ss = String(s).padStart(2, '0')
   const ff = String(frac).padStart(digits, '0')

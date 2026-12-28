@@ -7,6 +7,7 @@
 import { Showroom } from './Showroom'
 import { ensureCarTemplate } from '../vehicle/GTAdapter'
 import { createPlatformBridge } from '../core/PlatformBridge'
+import { formatTime } from '../core/Settings'
 import {
   CARS,
   UPGRADE_COSTS,
@@ -92,12 +93,7 @@ function cssColor(hex: number): string {
 
 function fmtTime(seconds: number | null | undefined): string {
   if (!seconds || seconds <= 0) return '--'
-  const total = Number(seconds)
-  const m = Math.floor(total / 60)
-  const s = Math.floor(total % 60)
-  const cs = Math.floor((total * 100) % 100)
-  const pad = (n: number): string => (n < 10 ? '0' + n : String(n))
-  return `${pad(m)}:${pad(s)}.${pad(cs)}`
+  return formatTime(seconds)
 }
 
 function specNumbers(carId: string, upg: number[]): { kmh: number; s100: number; grip: number; brake: number } {
@@ -157,7 +153,7 @@ async function bootstrap(): Promise<void> {
     const msg = err instanceof Error ? err.message : String(err)
     const boot = $('boot')
     boot.classList.add('error')
-    boot.innerHTML = '<b>3D 展厅初始化失败</b>' + msg
+    boot.textContent = '3D 展厅初始化失败 · ' + msg
     return
   }
   ;($('boot') as HTMLElement).classList.add('hidden')
@@ -167,7 +163,12 @@ async function bootstrap(): Promise<void> {
 
   /** 车库中正在预览的车辆（可以不是当前出战车）；主菜单 = 当前出战车 */
   let previewId = progress.car
-  let autoRotate = true
+  const spin = $('spin')
+  const setRotation = (on:boolean) => {
+    showroom.setAutoRotate(on)
+    spin.setAttribute('aria-pressed', String(on))
+  }
+  spin.addEventListener('click', () => setRotation(spin.getAttribute('aria-pressed') !== 'true'))
 
   const toast = (text: string): void => {
     const el = $('toast')
@@ -199,12 +200,15 @@ async function bootstrap(): Promise<void> {
     dots.innerHTML = ''
     for (let i = 0; i < LEVEL_IDS.length; i++) {
       const el = document.createElement('i')
-      if (i === 0 || progress.cleared[LEVEL_IDS[i - 1]]) el.classList.add('done')
+      if (progress.cleared[LEVEL_IDS[i]]) el.classList.add('done')
       dots.appendChild(el)
     }
+    $('clear-count').textContent = LEVEL_IDS.filter(id => progress.cleared[id]).length + ' / ' + LEVEL_IDS.length
     // 主菜单车辆切换（只在已拥有车辆间循环）
     const owned = CARS.filter((c) => progress.cars.includes(c.id))
     const idx = Math.max(0, owned.findIndex((c) => c.id === progress.car))
+    $('plate-nav').hidden = owned.length <= 1
+    document.body.classList.toggle('multi-car', owned.length > 1)
     $('plate-index').textContent = `${idx + 1} / ${owned.length}`
   }
 
@@ -218,6 +222,11 @@ async function bootstrap(): Promise<void> {
       const card = document.createElement('div')
       card.className = 'car-card' + (c.id === previewId ? ' preview' : '') + (equipped ? ' current' : '') + (owned ? '' : ' locked')
       card.dataset.car = c.id
+      card.tabIndex = 0
+      card.setAttribute('aria-label','预览' + c.name)
+      card.addEventListener('keydown', ev => {
+        if (ev.target===card && (ev.key==='Enter'||ev.key===' ')) { ev.preventDefault(); card.click() }
+      })
       const head = document.createElement('div')
       head.className = 'cc-head'
       const sw = document.createElement('span')
@@ -236,7 +245,7 @@ async function bootstrap(): Promise<void> {
       sub.className = 'cc-sub'
       const st = document.createElement('span')
       st.className = 'cc-state' + (owned ? ' owned' : '')
-      st.textContent = equipped ? '出战中' : owned ? '已拥有' : `未解锁 · ${c.price} 金币`
+      st.textContent = equipped ? '出战中' : owned ? '已拥有' : `未解锁`
       sub.appendChild(st)
       const act = document.createElement('button')
       act.type = 'button'
@@ -267,6 +276,8 @@ async function bootstrap(): Promise<void> {
 
     // 性能面板（基于预览车）
     const def = carById(previewId)
+    $('preview-name').textContent = def.name
+    $('preview-class').textContent = def.tag
     const owned = progress.cars.includes(previewId)
     const levels = progress.upg[previewId] ?? [0, 0, 0, 0]
     const sp = specNumbers(previewId, levels)
@@ -337,6 +348,8 @@ async function bootstrap(): Promise<void> {
       } else {
         btn.innerHTML = `升级<small>${cost} 金币</small>`
       }
+      btn.title = info.desc
+      btn.setAttribute('aria-label', info.name + '升级 · ' + (cost === null ? '已满级' : cost + '金币'))
       row.appendChild(btn)
       upgList.appendChild(row)
     })
@@ -350,14 +363,14 @@ async function bootstrap(): Promise<void> {
     if (!owned) {
       btnBuy.textContent = `购买 ${def.name} · ${def.price} 金币`
       btnBuy.disabled = progress.coins < def.price
-      btnBuy.style.opacity = progress.coins < def.price ? '0.45' : '1'
+      if (btnBuy.disabled) btnBuy.textContent = `购买 ${def.price} · 还差 ${def.price - progress.coins} 金币`
     }
     btnSelect.textContent = `设为出战 · ${def.name}`
     $('g-tip').textContent = owned
       ? equipped
-        ? '当前出战车辆 · 改装下一次进入关卡生效'
-        : `已拥有 · 点击「设为出战」或直接点击卡片切换展示`
-      : `购买后立即成为出战车辆（${def.price} 金币）`
+        ? '出战中 · 改装将在下一场赛事生效'
+        : '已拥有 · 可设为出战车辆'
+      : progress.coins < def.price ? `还差 ${def.price - progress.coins} 金币` : '购买后自动设为出战车辆'
   }
 
   const renderAll = (): void => {
@@ -463,15 +476,11 @@ async function bootstrap(): Promise<void> {
   const stage = container
   let dragging = false
   let lastX = 0
-  let moved = 0
-  let downAt = 0
   stage.addEventListener('pointerdown', (e) => {
     dragging = true
     lastX = e.clientX
-    moved = 0
-    downAt = performance.now()
     showroom.setDragging(true)
-    showroom.setAutoRotate(false)
+    setRotation(false)
     try {
       stage.setPointerCapture(e.pointerId)
     } catch {
@@ -482,22 +491,13 @@ async function bootstrap(): Promise<void> {
     if (!dragging) return
     const dx = e.clientX - lastX
     lastX = e.clientX
-    moved += Math.abs(dx)
     showroom.addYaw(dx * 0.0085)
   })
   const endDrag = (): void => {
     if (!dragging) return
     dragging = false
     showroom.setDragging(false)
-    // 松开 2.4 秒后恢复自动缓转（轻点不触发旋转）
-    window.setTimeout(() => {
-      if (!dragging) {
-        autoRotate = true
-        showroom.setAutoRotate(true)
-      }
-    }, 2400)
-    void moved
-    void downAt
+    // A manual inspection stays put until the player requests a new rotation.
   }
   stage.addEventListener('pointerup', endDrag)
   stage.addEventListener('pointercancel', endDrag)
@@ -533,7 +533,7 @@ async function bootstrap(): Promise<void> {
       model: showroom.carModel?.inspect()
     }),
     setYaw: (y: number) => {
-      showroom.setAutoRotate(false)
+      setRotation(false)
       showroom.addYaw(y - showroom.getStats().yaw)
     }
   }
@@ -551,7 +551,7 @@ bootstrap().catch((err) => {
   if (boot) {
     boot.classList.remove('hidden')
     boot.classList.add('error')
-    boot.innerHTML = '<b>展厅启动失败</b>' + msg
+    boot.textContent = '展厅启动失败 · ' + msg
   }
   console.error('[showroom] 启动异常', err)
 })

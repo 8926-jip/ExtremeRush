@@ -103,3 +103,10 @@ Licensed under the Apache License, Version 2.0 — 许可证全文见 docs/licen
 ## 9. ER-008 coastal course
 
 [Poly Haven](https://polyhaven.com/license) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · “Kloofendal 48d Partly Cloudy (Pure Sky)” by Greg Zaal and Jarod Guest, “Aerial Asphalt 01” and “Coast Sand Rocks 02” by Rob Tuytel. Adapted for the offline coastal course. [Sources and alterations](ASSET_LICENSES.md#9-海景直道-er-008当前).
+
+## 10. ER-008 界面及随包声明
+
+- Barlow Condensed © 2017 The Barlow Project Authors. [SIL OFL 1.1](../static/er008/type/OFL-Barlow.txt). Latin 800 italic via Fontsource 6.0.1.
+- ER Heading, a renamed 900-weight subset of Noto Sans SC via Fontsource 6.0.0. Copyright 2014–2021 Adobe, with Reserved Font Name “Source”. [SIL OFL 1.1](../static/er008/type/OFL-NotoSansSC.txt).
+- [资源及制作说明](ASSET_LICENSES.md#10-展厅赛事与界面字体当前)。制作工具 fontTools（MIT）和 Brotli（MIT）仅用于本机生成字体，未加入游戏运行时。
+- 三维运行时代码包括 three.js 的 GLTFLoader、BufferGeometryUtils 和后处理模块，与 three.js 同属 MIT 许可。构建时从已安装版本拷贝 [MIT 原文](../hybrid/html/game/assets/MIT-three.txt) 和 [uni.webview.js 的 Apache-2.0 原文](../hybrid/html/game/assets/Apache-2.0.txt)。这些许可、两份 OFL 及第 8、9 节的署名可在「设置 → 署名与许可」离线阅读。第 1 至 7 节中与当前不符的描述仅作历史记录。

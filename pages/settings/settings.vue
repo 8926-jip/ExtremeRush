@@ -1,56 +1,101 @@
 <template>
-  <view class="page">
-    <image class="bg" src="/static/previews/1-coast.jpg" mode="aspectFill" />
-    <view class="bg-mask" />
-    <view class="topbar">
-      <view class="back" hover-class="tap" @click="goBack">
-        <text class="chev">‹</text><text>返回</text>
-      </view>
-      <view class="heading">
-        <text class="h-main">设置</text>
-        <text class="h-sub">SETTINGS · 修改后立即保存，下次进入关卡生效</text>
-      </view>
+  <view class="er-screen settings-page">
+    <image class="bg" src="/static/er008/head.webp" mode="aspectFill" />
+    <view class="bg-mask" :class="{ dim: credits }" />
+    <view class="er-bar">
+      <view class="er-back back" role="button" aria-label="返回" hover-class="er-press" @click="goBack" />
+      <text class="er-title">{{ credits ? '署名与许可' : '设置' }}</text>
     </view>
 
-    <view class="panel">
+    <view v-if="!credits" class="panel">
       <view class="row">
         <view class="row-label">
-          <text class="label">音效</text>
-          <text class="desc">引擎声、风噪、撞击、巨锤、金币与原创背景音乐（首次触屏后开启）</text>
+          <text class="label">声音</text>
+          <text class="desc">引擎、赛道音效与背景音乐</text>
         </view>
-        <view class="seg">
-          <view class="seg-item" :class="{ on: sound }" hover-class="seg-hover" @click="setSound(true)">开</view>
-          <view class="seg-item" :class="{ on: !sound }" hover-class="seg-hover" @click="setSound(false)">关</view>
+        <view class="seg" role="group" aria-label="声音">
+          <view id="sound-on" class="seg-item" :class="{ on: sound }" role="button" :aria-pressed="sound" hover-class="er-press" @click="setSound(true)">开</view>
+          <view id="sound-off" class="seg-item" :class="{ on: !sound }" role="button" :aria-pressed="!sound" hover-class="er-press" @click="setSound(false)">关</view>
         </view>
       </view>
 
       <view class="row">
         <view class="row-label">
           <text class="label">画质</text>
-          <text class="desc">高：最高分辨率 + 阴影 + 完整特效；中：1.5 倍分辨率 + 阴影 + 60% 粒子；低：1 倍分辨率、关阴影、30% 粒子（性能优先）</text>
+          <text class="desc">{{ qualityHint[quality] }}</text>
         </view>
-        <view class="seg">
-          <view class="seg-item" :class="{ on: quality === 'high' }" hover-class="seg-hover" @click="setQuality('high')">高</view>
-          <view class="seg-item" :class="{ on: quality === 'medium' }" hover-class="seg-hover" @click="setQuality('medium')">中</view>
-          <view class="seg-item" :class="{ on: quality === 'low' }" hover-class="seg-hover" @click="setQuality('low')">低</view>
+        <view class="seg" role="group" aria-label="画质">
+          <view v-for="(name, key) in qualityLabels" :key="key" :id="'quality-' + key"
+            class="seg-item" :class="{ on: quality === key }" role="button" :aria-pressed="quality === key"
+            hover-class="er-press" @click="setQuality(key)">{{ name }}</view>
         </view>
       </view>
+      <view id="credits" class="row link" role="button" hover-class="er-press" @click="credits = true">
+        <text class="label">署名与许可</text>
+        <view class="chevron" />
+      </view>
+      <text class="tip">更改自动保存在本机，下场比赛生效。</text>
     </view>
 
-    <view class="tip">
-      <text>设置保存在本机；游戏内暂停菜单可重新开始或返回主菜单。当前为 ER-008 视觉整改版本</text>
-    </view>
+    <scroll-view v-else scroll-y class="credits">
+      <view class="credit">
+        <text class="credit-title">ER-008 GT</text>
+        <text selectable>Car Concept © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH. Khronos glTF Sample Assets. CC BY 4.0.</text>
+        <text selectable>ExtremeRush 改编了车身包围、空气动力学部件、灯组、车轮、绑定、材质和贴图，移除了原车标识。赛事及设置页图像由改编后的模型实际渲染。</text>
+        <text selectable>https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept</text>
+        <text selectable>https://creativecommons.org/licenses/by/4.0/</text>
+      </view>
+      <view class="credit">
+        <text class="credit-title">Poly Haven · CC0 1.0</text>
+        <text selectable>Kloofendal 48d Partly Cloudy (Pure Sky) — Greg Zaal, Jarod Guest</text>
+        <text selectable>Aerial Asphalt 01 / Coast Sand Rocks 02 — Rob Tuytel</text>
+      </view>
+      <view class="credit">
+        <text class="credit-title">字体与开源组件</text>
+        <text selectable>Barlow Condensed © 2017 The Barlow Project Authors. ER Heading 基于 Noto Sans SC © 2014–2021 Adobe，提取标题字形并重命名。均按 SIL OFL 1.1 分发。</text>
+        <text selectable>three.js © 2010–2026 three.js authors · MIT</text>
+        <text selectable>uni.webview.js 1.5.8 © DCloud · Apache-2.0</text>
+      </view>
+      <view v-for="(license, index) of licenses" :key="license.title" class="license">
+        <view class="expand" role="button" :aria-expanded="expanded === index" hover-class="er-press" @click="expanded = expanded === index ? -1 : index">
+          <text>{{ license.title }}</text><text>{{ expanded === index ? '−' : '+' }}</text>
+        </view>
+        <text v-if="expanded === index" class="legal" selectable>{{ license.body }}</text>
+      </view>
+    </scroll-view>
   </view>
 </template>
 
 <script>
+import threeLicense from '../../hybrid/html/game/assets/MIT-three.txt?raw'
+import apacheLicense from '../../hybrid/html/game/assets/Apache-2.0.txt?raw'
+import barlowLicense from '../../static/er008/type/OFL-Barlow.txt?raw'
+import headingLicense from '../../static/er008/type/OFL-NotoSansSC.txt?raw'
+
 // 设置页：音效开关与画质档位；保存在 uni storage（er_settings），游戏页加载 web-view 时通过 query 传入引擎
 const SETTINGS_KEY = 'er_settings'
 const DEFAULTS = { sound: true, quality: 'high' }
 
 export default {
   data() {
-    return { sound: DEFAULTS.sound, quality: DEFAULTS.quality }
+    return {
+      sound: DEFAULTS.sound,
+      quality: DEFAULTS.quality,
+      qualityLabels: { high: '高', medium: '中', low: '低' },
+      qualityHint: {
+        high: '精细阴影与高光效果',
+        medium: '兼顾画面细节和流畅度',
+        low: '关闭实时阴影，优先流畅度'
+      },
+      credits: false,
+      expanded: -1,
+      licenses: [
+        { title: 'three.js · MIT', body: threeLicense },
+        { title: 'uni.webview.js · Apache-2.0', body: apacheLicense },
+        { title: 'Barlow Condensed · SIL OFL 1.1', body: barlowLicense },
+        { title: 'ER Heading · SIL OFL 1.1', body: headingLicense }
+      ]
+    }
   },
   onLoad() {
     try {
@@ -62,6 +107,12 @@ export default {
     } catch (err) {
       console.warn('[settings] 读取设置失败，使用默认值', err)
     }
+  },
+  onBackPress() {
+    if (!this.credits) return false
+    this.credits = false
+    this.expanded = -1
+    return true
   },
   methods: {
     persist() {
@@ -81,6 +132,11 @@ export default {
       this.persist()
     },
     goBack() {
+      if (this.credits) {
+        this.credits = false
+        this.expanded = -1
+        return
+      }
       uni.navigateBack({
         fail: () => uni.reLaunch({ url: '/pages/index/index' })
       })
@@ -90,97 +146,93 @@ export default {
 </script>
 
 <style scoped>
-.page {
-  position: relative;
-  min-height: 100vh;
-  width: 100%;
-  box-sizing: border-box;
+.bg { position: absolute; right: 0; top: 0; width: 68%; height: 100%; }
+.bg-mask {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #080e18 32%, #080e18ed 45%, #080e18aa 55%, #080e1800 74%),
+    linear-gradient(180deg, #080e188c, transparent 39%, transparent 73%, #080e189c);
+}
+.bg-mask.dim { background: #080e18f0; }
+.panel {
+  position: absolute;
+  left: var(--edge-l);
+  top: calc(var(--edge-t) + var(--nav-h) + 3vh);
+  bottom: var(--edge-b);
   display: flex;
   flex-direction: column;
-  background: #05070b;
-  color: #eef4ff;
-  padding: 0;
-  overflow: hidden;
-}
-.bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.3; }
-.bg-mask {
-  position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(4, 6, 10, 0.94) 0%, rgba(4, 6, 10, 0.82) 55%, rgba(4, 6, 10, 0.9) 100%);
-}
-.topbar {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 14px;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 0 calc(20px + env(safe-area-inset-left, 0px));
-}
-.back {
-  display: flex; flex-direction: row; align-items: center; gap: 4px;
-  height: 32px; padding: 0 12px 0 8px;
-  background: rgba(10, 15, 24, 0.72);
-  border: 1px solid rgba(150, 200, 255, 0.34);
-  color: #dceaff; font-size: 13px; font-weight: 700;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-}
-.back .chev { font-size: 18px; line-height: 1; margin-top: -2px; }
-.tap { opacity: 0.75; }
-.heading { display: flex; flex-direction: column; }
-.h-main { font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 3px; color: #fff; }
-.h-sub { font-size: 10px; letter-spacing: 1.6px; color: #7e8ea9; margin-top: 2px; }
-
-.panel {
-  position: relative;
-  z-index: 2;
-  margin: clamp(8px, 2vh, 20px) clamp(20px, 5vw, 70px) 0;
-  border: 1px solid rgba(140, 180, 230, 0.18);
-  background: rgba(8, 12, 20, 0.74);
-  backdrop-filter: blur(6px);
+  justify-content: center;
+  width: min(45vw, 88vh);
+  min-width: 290px;
+  color: var(--muted);
+  font-size: var(--small);
 }
 .row {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 16px;
-  padding: clamp(8px, 1.7vh, 14px) clamp(12px, 2vw, 20px);
-  border-bottom: 1px solid rgba(140, 180, 230, 0.12);
+  justify-content: space-between;
+  gap: 1em;
+  min-height: 17vh;
+  padding: 1em 0;
+  border-top: 1px solid #c4d2ec3b;
 }
-.row:last-child { border-bottom: none; }
-.row-label { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.label { font-size: clamp(13px, 2vh, 16px); font-weight: 800; font-style: italic; letter-spacing: 1px; color: #fff; }
-.desc { font-size: clamp(9px, 1.4vh, 11px); line-height: 1.45; color: #8b9ab3; }
-.seg { display: flex; flex-direction: row; gap: 6px; flex: 0 0 auto; }
+.row-label { display: grid; gap: 1vh; }
+.label { color: #f8f8fa; font: 900 clamp(15px, 3vh, 36px)/1.26 var(--heading); transform: skew(-7deg); }
+.desc, .tip { line-height: 1.5; }
+.seg { display: flex; gap: 3px; }
 .seg-item {
-  min-width: clamp(38px, 5vw, 54px);
-  height: clamp(28px, 4.6vh, 38px);
-  line-height: clamp(28px, 4.6vh, 38px);
-  text-align: center;
-  font-size: clamp(12px, 1.8vh, 14px);
-  font-weight: 800;
-  color: #a9b8cf;
-  background: rgba(14, 20, 32, 0.85);
-  border: 1px solid rgba(140, 180, 230, 0.22);
-  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-  transition: transform 0.08s ease, background 0.14s ease, color 0.14s ease;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: #273344;
+  font: 900 var(--label)/1 var(--heading);
+  width: clamp(42px, 6.3vw, 122px);
+  height: clamp(42px, 7.8vh, 94px);
 }
-.seg-item.on {
-  background: linear-gradient(135deg, #ff8a3c, #ff5a1f);
-  color: #1a0a02;
-  border-color: transparent;
-  box-shadow: 0 4px 14px rgba(255, 106, 42, 0.32);
+.seg-item.on { color: white; background: var(--accent); }
+.link { cursor: pointer; min-height: 13vh; border-bottom: 1px solid #c4d2ec3b; }
+.chevron {
+  color: white;
+  font-size: var(--label);
+  margin-right: .72em;
+  width: .62em;
+  height: .62em;
+  border: solid;
+  border-width: .11em .11em 0 0;
+  transform: rotate(45deg);
 }
-.seg-hover { transform: scale(0.95); }
-.tip {
-  position: relative;
-  z-index: 2;
-  margin: clamp(8px, 1.8vh, 16px) clamp(20px, 5vw, 70px) 0;
-  font-size: clamp(9px, 1.4vh, 11px);
-  color: #7e8ea9;
-  letter-spacing: 0.5px;
+.tip { margin-top: 4vh; }
+.credits {
+  position: absolute;
+  top: calc(var(--edge-t) + var(--nav-h) + 3vh);
+  left: var(--edge-l);
+  width: calc(100% - var(--edge-l) - var(--edge-r));
+  height: calc(97vh - var(--edge-t) - var(--nav-h) - var(--edge-b));
+  font-size: clamp(13px, 2.1vh, 22px);
+  line-height: 1.55;
+  color: var(--muted);
 }
-@media (max-height: 430px) {
-  .h-sub { display: none; }
-  .back { height: 28px; }
+.credit { display: grid; gap: .24em; margin: 0 1em 1.1em 0; overflow-wrap: anywhere; }
+.credit-title { color: white; font-size: 1.15em; font-weight: 800; }
+.expand {
+  cursor: pointer;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: .66em 1em;
+  background: #1b2838;
+  border-bottom: 1px solid #080e18;
+}
+.legal { display: block; white-space: pre-wrap; padding: 1em; word-break: break-word; }
+@media (max-height: 540px), (max-width: 860px) {
+  .panel { width: min(50vw, 106vh); }
+  .row { padding: 2.6vh 0; gap: .5em; }
+  .row-label { gap: .25vh; }
+  .link { min-height: 44px; }
+  .desc { font-size: 10px; }
+  .bg-mask:not(.dim) { background: linear-gradient(90deg, #080e18 32%, #080e18ed 45%, #080e18b5 56%, transparent 77%); }
 }
 </style>
