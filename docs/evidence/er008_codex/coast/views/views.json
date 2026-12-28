@@ -1,0 +1,319 @@
+{
+  "errors": [],
+  "views": {
+    "high-40": {
+      "s": 40,
+      "d": 0,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 195,
+        "triangles": 480841,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.1,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-83": {
+      "s": 83,
+      "d": -2,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 100,
+        "drawCalls": 197,
+        "triangles": 505749,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.6,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-123": {
+      "s": 123,
+      "d": 1,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 100,
+        "drawCalls": 190,
+        "triangles": 512365,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 5,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-216": {
+      "s": 216,
+      "d": 0,
+      "display": {
+        "fps": 55,
+        "worstFrameMs": 17.2,
+        "drawCalls": 182,
+        "triangles": 498629,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 5.4,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-312": {
+      "s": 312,
+      "d": -4,
+      "display": {
+        "fps": 55,
+        "worstFrameMs": 33.2,
+        "drawCalls": 175,
+        "triangles": 471503,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 5.8,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-430": {
+      "s": 430,
+      "d": -3,
+      "display": {
+        "fps": 59,
+        "worstFrameMs": 17,
+        "drawCalls": 170,
+        "triangles": 478495,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.3,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-530": {
+      "s": 530,
+      "d": 1,
+      "display": {
+        "fps": 59,
+        "worstFrameMs": 17.2,
+        "drawCalls": 160,
+        "triangles": 474059,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.7,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-680": {
+      "s": 680,
+      "d": 0,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 151,
+        "triangles": 452295,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.2,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-805": {
+      "s": 805,
+      "d": -1,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 142,
+        "triangles": 437157,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.6,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "high-866": {
+      "s": 866,
+      "d": 0,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 136,
+        "triangles": 424783,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 8,
+        "shadows": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 48,
+        "programs": 44
+      }
+    },
+    "low-83": {
+      "s": 83,
+      "d": -2,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17.2,
+        "drawCalls": 162,
+        "triangles": 400846,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.1,
+        "shadows": false
+      },
+      "resources": {
+        "geometries": 144,
+        "textures": 33,
+        "programs": 30
+      }
+    },
+    "low-530": {
+      "s": 530,
+      "d": 1,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17.2,
+        "drawCalls": 127,
+        "triangles": 384524,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.5,
+        "shadows": false
+      },
+      "resources": {
+        "geometries": 146,
+        "textures": 33,
+        "programs": 30
+      }
+    }
+  },
+  "tests": {
+    "coordinates": "PASS",
+    "console": "PASS"
+  },
+  "device": "desktop Chrome",
+  "android": "NOT TESTED",
+  "high": {
+    "decodeMs": 27,
+    "dimensions": {
+      "sky": [
+        4096,
+        1024
+      ],
+      "road": [
+        1536,
+        1536
+      ],
+      "roughness": [
+        512,
+        512
+      ],
+      "roadNormal": [
+        768,
+        768
+      ],
+      "stone": [
+        1024,
+        1024
+      ],
+      "stoneNormal": [
+        512,
+        512
+      ],
+      "leaves": [
+        1024,
+        1024
+      ]
+    },
+    "rgbaMiB": 44.33
+  },
+  "low": {
+    "decodeMs": 114,
+    "dimensions": {
+      "sky": [
+        2048,
+        512
+      ],
+      "road": [
+        1024,
+        1024
+      ],
+      "roughness": [
+        512,
+        512
+      ],
+      "roadNormal": [
+        512,
+        512
+      ],
+      "stone": [
+        512,
+        512
+      ],
+      "stoneNormal": [
+        512,
+        512
+      ],
+      "leaves": [
+        512,
+        512
+      ]
+    },
+    "rgbaMiB": 16
+  }
+}

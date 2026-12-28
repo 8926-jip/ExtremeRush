@@ -18,6 +18,33 @@ import type {
 } from './TrackModel'
 import type { VehicleState } from '../vehicle/VehiclePhysics'
 
+// Bevelled brass rim, recessed enamel and raised triple stripe. One draw for every pickup.
+function creditGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = []
+  function add(g: THREE.BufferGeometry, hex: number) {
+    const flat = g.index ? g.toNonIndexed() : g
+    if (g !== flat) g.dispose()
+    const tint = new THREE.Color(hex)
+    const color = new THREE.BufferAttribute(new Float32Array(flat.attributes.position.count * 3), 3)
+    for (let i = 0; i < color.count; i++) color.setXYZ(i, tint.r, tint.g, tint.b)
+    flat.setAttribute('color', color)
+    parts.push(flat)
+  }
+  add(new THREE.CylinderGeometry(.402,.402,.079,32).rotateX(Math.PI / 2),0xbc6412)
+  add(new THREE.TorusGeometry(.4,.059,7,32),0xffcb46)
+  add(new THREE.TorusGeometry(.322,.013,5,32).translate(0,0,.042),0xffcf3b)
+  for (const i of [-1,0,1]) {
+    const g = new THREE.BoxGeometry(.085,.289,.037)
+    const p = g.attributes.position
+    for (let k=0;k<p.count;k++) p.setX(k,p.getX(k) + p.getY(k)*.41)
+    g.computeVertexNormals()
+    add(g.translate(i*.136,0,.052),0xffdf69)
+  }
+  const result = mergeGeometries(parts)!
+  for (const part of parts) part.dispose()
+  return result
+}
+
 interface CoinRuntime {
   spec: CoinSpec
   x: number
@@ -76,7 +103,6 @@ export class TrackEntities {
 
   private readonly coins: CoinRuntime[] = []
   private coinMesh: THREE.InstancedMesh | null = null
-  private coinSpinBase = 0
   private collected = 0
 
   private readonly hammers: HammerRuntime[] = []
@@ -146,14 +172,14 @@ export class TrackEntities {
 
   // ---------------- 视觉动画（时间驱动） ----------------
 
-  updateDynamic(time: number): void {
-    this.updateCoins(time)
+  updateDynamic(time: number, camera?: THREE.Camera): void {
+    this.updateCoins(time, camera)
     this.updateHammers(time)
     this.updateSliders(time)
     this.updateTraffic(time)
   }
 
-  private updateCoins(time: number): void {
+  private updateCoins(time: number, camera?: THREE.Camera): void {
     const mesh = this.coinMesh
     if (!mesh) return
     for (let i = 0; i < this.coins.length; i++) {
@@ -164,14 +190,21 @@ export class TrackEntities {
         this.dummy.rotation.set(0, 0, 0)
       } else {
         this.dummy.position.set(c.x, c.y + Math.sin(time * 2.4 + i * 0.7) * 0.14, c.z)
-        this.dummy.scale.setScalar(1)
-        this.dummy.rotation.set(0, time * COIN_SPIN_SPEED + i * 0.5, 0)
+        const phase = time * COIN_SPIN_SPEED + i * .5
+        if (this.model.spec.kind === 'coast') {
+          // Do not project a missed pickup over the vehicle as it passes the chase camera.
+          const distance = camera ? camera.position.z - c.z : 24
+          this.dummy.scale.setScalar(THREE.MathUtils.smoothstep(distance, 2.9, 9) * (.76 + .42 * THREE.MathUtils.smoothstep(distance, 11, 42)))
+          this.dummy.rotation.set(0, Math.sin(phase) * .68, -.08)
+        } else {
+          this.dummy.scale.setScalar(1)
+          this.dummy.rotation.set(0, phase, 0)
+        }
       }
       this.dummy.updateMatrix()
       mesh.setMatrixAt(i, this.dummy.matrix)
     }
     mesh.instanceMatrix.needsUpdate = true
-    void this.coinSpinBase
   }
 
   private updateHammers(time: number): void {
@@ -367,20 +400,22 @@ export class TrackEntities {
         collected: false
       })
     }
-    const geo = new THREE.TorusGeometry(0.55, 0.16, 8, 20)
+    const coast = this.model.spec.kind === 'coast'
+    const geo = coast ? creditGeometry() : new THREE.TorusGeometry(0.55, 0.16, 8, 20)
     const mat = new THREE.MeshStandardMaterial({
-      color: 0xffc23d,
-      metalness: 0.75,
+      vertexColors: coast,
+      color: coast ? 0xffffff : 0xffc23d,
+      metalness: coast ? .48 : .75,
       roughness: 0.28,
       emissive: 0xff9d12,
-      emissiveIntensity: 0.5
+      emissiveIntensity: coast ? .15 : .5
     })
     const mesh = new THREE.InstancedMesh(geo, mat, this.coins.length)
     mesh.name = 'Coins'
     mesh.frustumCulled = false
     this.group.add(mesh)
     this.coinMesh = mesh
-    this.disposables.push(geo, mat)
+    this.disposables.push(mesh, geo, mat)
   }
 
   private buildHammers(hammers: HammerSpec[]): void {

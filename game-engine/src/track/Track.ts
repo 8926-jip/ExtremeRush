@@ -1,7 +1,7 @@
 // 通用赛道渲染（阶段 4）：根据 TrackSpec / TrackModel 的采样中心线程序化生成
 // 路面（含断裂路面与移动平台）、路缘/桥体侧裙、护栏、起终点龙门、检查点拱门与各关卡场景装饰，
 // 并托管交互实体（金币 / 巨锤 / 挡板 / 路障桶 / 车流）。
-// 全部几何与贴图均为运行时生成，不加载任何外部模型 / 图片 / 音频文件。
+// 海岸贴图随本地构建内联，其余赛道沿用原有 Canvas 材质。
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {
@@ -17,10 +17,10 @@ import {
   createWaterTexture
 } from '../core/ProceduralTextures'
 import { TrackEntities } from './Entities'
+import { coastGates } from './CoastGates'
+import { coastMap } from './CoastMaps'
 import {
   buildCoastShowcase,
-  createShowcaseRoadRoughness,
-  createShowcaseRoadTexture,
   type CoastShowcaseHandle
 } from './CoastShowcase'
 import { TrackModel, type TrackSample, type TrackSpec } from './TrackModel'
@@ -46,7 +46,7 @@ export class Track {
   private readonly checkpointMaterials: THREE.MeshStandardMaterial[] = []
   private readonly platforms: PlatformRuntime[] = []
   private readonly hazardTex: THREE.CanvasTexture
-  private readonly roadTex: THREE.CanvasTexture
+  private readonly roadTex: THREE.Texture
   private readonly roadMatAsphalt: THREE.MeshStandardMaterial
   private readonly roadMatCanyon: THREE.MeshStandardMaterial
   private readonly roadMatSky: THREE.MeshStandardMaterial
@@ -63,7 +63,7 @@ export class Track {
   private readonly animatedTextures: Array<{ tex: THREE.Texture; sx: number; sy: number }> = []
   // ER-008：海景示范赛道（仅 coast）的专项高细节场景
   private readonly isCoastShowcase: boolean
-  private roadRoughTex: THREE.CanvasTexture | null = null
+  private roadRoughTex: THREE.Texture | null = null
   private coastFx: CoastShowcaseHandle | null = null
 
   constructor(spec: TrackSpec, maxAnisotropy: number) {
@@ -74,7 +74,7 @@ export class Track {
 
     // ---------- 共享材质 ----------
     // ER-008：海景直道使用高细节沥青贴图（骨料颗粒 / 轮迹 / 修补块 / 清晰标线）
-    this.roadTex = this.isCoastShowcase ? createShowcaseRoadTexture(maxAnisotropy) : createRoadTexture(maxAnisotropy)
+    this.roadTex = this.isCoastShowcase ? coastMap('road', Math.min(8, maxAnisotropy)) : createRoadTexture(maxAnisotropy)
     this.roadTex.wrapS = THREE.ClampToEdgeWrapping
     this.roadTex.wrapT = THREE.RepeatWrapping
     this.hazardTex = createHazardStripeTexture()
@@ -93,14 +93,17 @@ export class Track {
     this.animatedTextures.push({ tex: this.waterTex, sx: 0.004, sy: 0.012 })
     this.animatedTextures.push({ tex: this.cloudTex, sx: 0.0022, sy: 0.0016 })
 
-    // ER-008f：海岸路面带粗糙度贴图（轮迹更光滑），低角度夕阳才能在沥青上拉出反光带
+    let roadNormal: THREE.Texture | null = null
     if (this.isCoastShowcase) {
-      this.roadRoughTex = createShowcaseRoadRoughness()
-      this.roadRoughTex.anisotropy = Math.min(4, maxAnisotropy)
-      this.disposables.push(this.roadRoughTex)
+      this.roadRoughTex = coastMap('roughness', Math.min(4, maxAnisotropy))
+      roadNormal = coastMap('roadNormal', Math.min(4, maxAnisotropy))
+      roadNormal.repeat.set(3, 4)
+      this.disposables.push(this.roadRoughTex, roadNormal)
     }
     this.roadMatAsphalt = new THREE.MeshStandardMaterial({
       map: this.roadTex,
+      normalMap: roadNormal,
+      normalScale: new THREE.Vector2(0.74, 0.74),
       roughnessMap: this.roadRoughTex,
       roughness: this.isCoastShowcase ? 1.0 : 0.88,
       metalness: this.isCoastShowcase ? 0.0 : 0.06,
@@ -127,12 +130,12 @@ export class Track {
 
     // ---------- 静态几何 ----------
     this.buildRoadRibbons()
-    this.buildEdgeStrips()
+    if (!this.isCoastShowcase) this.buildEdgeStrips()
     this.buildSkirts()
     // ER-008：海景直道由 CoastShowcase 构建 W 型护栏与完整海岸环境，其余关卡保持通用护栏
     if (!this.isCoastShowcase) this.buildGuards()
     this.buildGantries()
-    this.buildCheckpoints()
+    if (!this.isCoastShowcase) this.buildCheckpoints()
     if (!this.isCoastShowcase) this.buildDecor()
     this.buildCurveChevrons()
 
@@ -158,7 +161,7 @@ export class Track {
       const off = p.amp * Math.sin(p.omega * time + p.phase)
       p.mesh.position.set(p.rightX * off, 0, p.rightZ * off)
     }
-    this.entities.updateDynamic(time)
+    this.entities.updateDynamic(time, camera)
   }
 
   // 检查点拱门两种状态：待通过（冷色微光）/ 已通过（暗绿微光）。
@@ -563,12 +566,15 @@ export class Track {
   // ================= 龙门 / 检查点 =================
 
   private buildGantries(): void {
-    const startTex = createBannerTexture('EXTREME RUSH', '极速狂飙：极限赛道 · START', '#0c1524', '#ff7a2f')
-    const finishTex = createBannerTexture('FINISH', '终点 · 全速冲线', '#0b1c2e', '#3ddcff')
-    this.disposables.push(startTex, finishTex)
-
-    this.buildGantry(this.spec.startLineS, startTex, 0x1e2836)
-    this.buildGantry(this.spec.finishS, finishTex, 0x162a3d)
+    if (this.isCoastShowcase) {
+      coastGates(this.group, this.spec, this.disposables, this.checkpointMaterials, Track.CP_IDLE)
+    } else {
+      const startTex = createBannerTexture('EXTREME RUSH', '极速狂飙：极限赛道 · START', '#0c1524', '#ff7a2f')
+      const finishTex = createBannerTexture('FINISH', '终点 · 全速冲线', '#0b1c2e', '#3ddcff')
+      this.disposables.push(startTex, finishTex)
+      this.buildGantry(this.spec.startLineS, startTex, 0x1e2836)
+      this.buildGantry(this.spec.finishS, finishTex, 0x162a3d)
+    }
 
     const checker = createCheckerTexture()
     checker.wrapS = THREE.RepeatWrapping
@@ -589,7 +595,7 @@ export class Track {
     ] as Array<[number, number]>) {
       const sp = this.model.sampleAt(s)
       const piece = this.model.pieces[sp.pieceIndex]
-      const width = Math.min(piece.halfWidth * 2, 17.2)
+      const width = Math.min(piece.halfWidth * 2, this.isCoastShowcase ? 13.68 : 17.2)
       const geo = new THREE.PlaneGeometry(width, depth)
       const line = new THREE.Mesh(geo, lineMat)
       const p = this.model.pointAt(s, 0)

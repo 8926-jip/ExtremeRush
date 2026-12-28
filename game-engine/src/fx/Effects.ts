@@ -39,7 +39,7 @@ void main() {
   vColor = aColor;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   // 透视点尺寸：世界尺寸 aSize 按投影比例换算成像素
-  gl_PointSize = aSize * uHeight * projectionMatrix[1][1] / max(0.1, -mv.z);
+  gl_PointSize = min(uHeight * 0.14, aSize * 0.5 * uHeight * projectionMatrix[1][1] / max(0.1, -mv.z));
   gl_Position = projectionMatrix * mv;
 }
 `
@@ -372,13 +372,13 @@ export class SceneFx {
         1.2 + Math.random() * 2.2,
         Math.sin(a) * r,
         0.35 + Math.random() * 0.3,
-        0.16 + Math.random() * 0.14,
+        0.064 + Math.random() * 0.075,
         [1, 0.82 + Math.random() * 0.12, 0.32],
         0.95
       )
     }
     // 中心亮斑
-    this.glowPool.spawn(x, y, z, 0, 0.4, 0, 0.22, 0.55, [1, 0.86, 0.45], 0.8)
+    this.glowPool.spawn(x, y, z, 0, 0.4, 0, 0.14, 0.19, [1, 0.72, 0.28], 0.55)
   }
 
   /** 落地 / 撞击扬尘（贴近地面的灰白烟） */

@@ -101,11 +101,11 @@ export class CameraSystem {
     const fx = -sin
     const fz = -cos
     // 车辆后方距离随速度略拉远，增强速度感
-    const back = 5.54 + speedRatio * .72
-    const height = 2.21 + speedRatio * .19
+    const back = 5.94 + speedRatio * .43
+    const height = 2.34 + speedRatio * .14
     outPos.set(state.x - fx * back, state.y + height, state.z - fz * back)
     // 视线落在车头前方，让车辆处于画面偏下位置
-    outLook.set(state.x + fx * 5.5, state.y + .46, state.z + fz * 5.5)
+    outLook.set(state.x + fx * 4.8, state.y + .34, state.z + fz * 4.8)
     // 防止穿地：相机高度不得低于车辆所在路面 0.9m
     if (outPos.y < state.y + 0.9) outPos.y = state.y + 0.9
   }

@@ -99,3 +99,7 @@ Licensed under the Apache License, Version 2.0 — 许可证全文见 docs/licen
 “Car Concept” © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH, via [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted by ExtremeRush for ER-008 GT. Changes include bodywork, lamps, aerodynamics, wheels, rig, textures, materials and removal of the upstream marks. [Source notes](../game-engine/assets/car/ER008-GT.md).
 
 仅开发与测试使用 meshoptimizer 0.24.0（MIT，Arseny Kapoulkine）、gltf-validator 2.0.0-dev.3.10（Apache-2.0）、playwright-core 1.55.0（Apache-2.0）。离线 Python 工具使用 NumPy 与 Pillow。这些工具不进入 WebView 运行包。
+
+## 9. ER-008 coastal course
+
+[Poly Haven](https://polyhaven.com/license) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · “Kloofendal 48d Partly Cloudy (Pure Sky)” by Greg Zaal and Jarod Guest, “Aerial Asphalt 01” and “Coast Sand Rocks 02” by Rob Tuytel. Adapted for the offline coastal course. [Sources and alterations](ASSET_LICENSES.md#9-海景直道-er-008当前).

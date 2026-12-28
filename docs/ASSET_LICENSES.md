@@ -1,9 +1,9 @@
 # 素材版权登记清单（ASSET_LICENSES）
 
-- 维护时间：2026-12-27（ER-008 第二轮：引入 CC-BY 4.0 真实超跑模型 CarConcept）
+- 维护时间为 2026-12-28。现行 ER-008 GT 及海景直道见第 8、9 节，前文保留历史版本登记。
 - 原则：**项目内每一个美术 / 音频 / 字体素材都必须在此登记**；来源不明、仅限学习、禁止商用的素材一律不得进入正式版本。
 
-## 1. 当前已入库素材（阶段 6）
+## 1. 历史素材（阶段 6）
 
 阶段 2 起**不再包含任何图片 / 音频文件**（阶段 4 / 5 / 6 同样零新增外部文件）：所有贴图均在运行时由 Canvas 2D 程序化绘制，所有音效在运行时由 Web Audio API 合成，随 `assets/game.js` 代码分发；所有 3D 模型由 Three.js 基础几何体 / 挤出几何在运行时构建。
 
@@ -111,3 +111,15 @@
 [派生模型制作与署名记录](../game-engine/assets/car/ER008-GT.md) · [源文件](../game-engine/assets/car/ER008-GT.glb)
 
 Car Concept © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH，来自 [Khronos glTF-Sample-Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept)。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 允许商用和改编，分发时须保留署名、来源、许可链接与修改说明。ExtremeRush 重做包围、进气口、灯组、尾翼、轮胎、材质、贴图与车轮层级。移除原车牌和胎侧商标图。先前表格记录 2de5c2c 及更早版本的情况。
+
+## 9. 海景直道 ER-008（当前）
+
+核对于 2026-12-28。以下三套外部资源由 [Poly Haven](https://polyhaven.com/license) 以 [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/legalcode) 提供，可修改、随付费或免费产品分发及商用，无强制署名。游戏运行不调用素材站。开发阶段使用[官方文件接口](https://polyhaven.com/our-api)读取元数据和原文件地址，仅使用资源本体，不使用站点缩略图。
+
+| 源资产及链接 | 作者 | 运行包中使用的改编内容 |
+| --- | --- | --- |
+| [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal 摄影，Jarod Guest 天空编辑 | `sky.webp`，4K 辐射度图提取上半球，压缩高光、调色，匹配太阳和车漆反射 |
+| [Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) | Rob Tuytel | `road.webp`、`road-n.webp`、`road-r.webp`，补充轮迹、标线、接缝，调整法线和粗糙度 |
+| [Coast Sand Rocks 02](https://polyhaven.com/a/coast_sand_rocks_02) | Rob Tuytel | `stone.webp`、`stone-n.webp`，调色、缩放，按坡高与植被重新着色 |
+
+`game-engine/assets/coast/botanical.webp` 由本项目脚本绘制棕榈羽叶、灌木与柏树，无第三方输入。门架、建筑、植被网格、山脊、路牌和海水着色器为项目代码制作。七张 WebP 均在 `game-engine/assets/coast/`，随游戏本地脚本分发。六个外部原文件的 SHA-256 和直接下载地址构造规则见 [离线生产脚本](../game-engine/scripts/coast/bake.py)，校验失败会停止生成。运行包不依赖原始 HDR 或 Python。

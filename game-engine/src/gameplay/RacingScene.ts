@@ -15,9 +15,11 @@ import { createEnvironmentTexture, createSkyTexture, type SkyTheme } from '../co
 import { formatTime, loadBest, saveBest } from '../core/Settings'
 import type { InputManager } from '../input/InputManager'
 import { getTrackSpec } from '../track/levelSpecs'
+import { COAST_LIGHT } from '../track/CoastMaps'
 import { Track } from '../track/Track'
 import type { LevelKind, TrackSpec } from '../track/TrackModel'
 import { createCarModel, type CarModelApi } from '../vehicle/GTAdapter'
+import { createGTContact } from '../vehicle/GTContact'
 import { trafficClearance } from '../vehicle/GTDimensions'
 import { SceneFx, type FxQuality } from '../fx/Effects'
 import { DEFAULT_SPEC, VehiclePhysics, type VehicleSpec } from '../vehicle/VehiclePhysics'
@@ -44,17 +46,16 @@ interface Theme {
 
 const THEMES: Record<LevelKind, Theme> = {
   coast: {
-    // ER-008 海景示范赛道：低角度金色夕阳（光从前方偏左的海面照来），暖雾拉远到 1350m 形成海天雾化
-    sky: 'dusk',
-    fogColor: 0xd9a37c,
-    fogNear: 150,
-    fogFar: 1350,
-    hemiSky: 0x9fc6ff,
-    hemiGround: 0x5a4232,
-    hemiIntensity: 0.52,
-    sunColor: 0xffcf9c,
-    sunIntensity: 2.75,
-    envIntensity: 0.72
+    sky: 'day',
+    fogColor: 0xb6d5ec,
+    fogNear: 65,
+    fogFar: 820,
+    hemiSky: 0xc7e3ff,
+    hemiGround: 0x85765f,
+    hemiIntensity: 0.72,
+    sunColor: 0xffedd3,
+    sunIntensity: 3.2,
+    envIntensity: 0.9
   },
   stunt: {
     sky: 'day',
@@ -220,8 +221,9 @@ export class RacingScene {
   private readonly physics: VehiclePhysics
   private readonly camSystem: CameraSystem
   private readonly fx: SceneFx
-  private readonly skyTexture: THREE.Texture
+  private readonly skyTexture: THREE.Texture | null
   private envRT: THREE.WebGLRenderTarget
+  private readonly contact = createGTContact()
   private readonly sun: THREE.DirectionalLight
 
   private phase: RacePhase = 'countdown'
@@ -273,17 +275,10 @@ export class RacingScene {
     const theme = THEMES[this.spec.kind] ?? THEMES.coast
 
     // ---------- 天空与雾 ----------
-    this.skyTexture = createSkyTexture(theme.sky)
+    this.skyTexture = this.spec.kind === 'coast' ? null : createSkyTexture(theme.sky)
     scene.background = this.skyTexture
     scene.fog = new THREE.Fog(theme.fogColor, theme.fogNear, theme.fogFar)
 
-    // ---------- 环境反射（PMREM 预滤波，一次性生成；为金属与清漆提供环境反光） ----------
-    const pmrem = new THREE.PMREMGenerator(renderer)
-    const envSource = createEnvironmentTexture()
-    this.envRT = pmrem.fromEquirectangular(envSource)
-    envSource.dispose()
-    pmrem.dispose()
-    scene.environment = this.envRT.texture
     scene.environmentIntensity = theme.envIntensity
 
     // ---------- 灯光 ----------
@@ -302,7 +297,7 @@ export class RacingScene {
     this.sun.shadow.bias = -0.0006
     this.sun.shadow.normalBias = 0.02
     if (this.spec.kind === 'coast') {
-      // 低角度夕阳：阴影相机加远，覆盖更大范围的车辆投影
+      // 海景道路两侧的棕榈须在阴影范围内。
       this.sun.shadow.camera.far = 220
       this.sun.shadow.camera.left = -26
       this.sun.shadow.camera.right = 26
@@ -319,18 +314,22 @@ export class RacingScene {
     // ---------- 赛道与交互实体 ----------
     this.track = new Track(this.spec, renderer.capabilities.getMaxAnisotropy())
     scene.add(this.track.group)
-    // ER-008：海景示范赛道覆盖场景大气（天空穹顶取代纯背景贴图 + 暖色海雾）
     this.track.applySceneAtmosphere(scene)
-    // ER-008f：海岸关用场景真实天空烘焙环境反射（清漆里映出的就是这片晚霞），其余关卡沿用通用环境贴图
     const bakedEnv = this.track.createSceneEnvironment(renderer)
     if (bakedEnv) {
-      this.envRT.dispose()
       this.envRT = bakedEnv
-      scene.environment = bakedEnv.texture
+    } else {
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      const envSource = createEnvironmentTexture()
+      this.envRT = pmrem.fromEquirectangular(envSource)
+      envSource.dispose()
+      pmrem.dispose()
     }
+    scene.environment = this.envRT.texture
 
     // ---------- 赛车与物理 ----------
     this.car = createCarModel(options.carColor ?? 0xff5a1f)
+    this.car.root.add(this.contact.mesh)
     scene.add(this.car.root)
     this.physics = new VehiclePhysics(options.vehicleSpec ?? DEFAULT_SPEC)
     this.bestTime = loadBest(this.level.id)
@@ -508,6 +507,7 @@ export class RacingScene {
         }
       }
       this.track.updateDynamic(this.simTime, this.camera)
+      this.contact.mesh.visible = state.grounded
       this.car.update(state, dt, false)
       this.fx.update(dt, { speedRatio: 0, drifting: false, racing: false })
       this.camSystem.update(dt, state, this.car, 0, elapsed)
@@ -597,6 +597,7 @@ export class RacingScene {
     // 动态实体视觉与车辆外观、摄像机
     this.track.updateDynamic(this.simTime, this.camera)
     const holdThrottle = hold.throttle
+    this.contact.mesh.visible = state.grounded
     this.car.update(state, dt, holdThrottle)
     const speedRatio = Math.min(1, Math.max(0, state.speed) / this.physics.spec.maxSpeed)
     const drifting = state.drifting && state.grounded
@@ -745,9 +746,10 @@ export class RacingScene {
     this.unsubscribe.length = 0
     this.fx.dispose()
     this.scene.remove(this.camera)
+    this.contact.dispose()
     this.car.dispose()
     this.track.dispose()
-    this.skyTexture.dispose()
+    this.skyTexture?.dispose()
     this.envRT.dispose()
     this.scene.background = null
     this.scene.environment = null
@@ -953,7 +955,7 @@ export class RacingScene {
   /** 阴影光源跟随车辆，保证阴影贴图始终覆盖车辆附近；海景赛道使用前方偏左的低角度夕阳 */
   private updateSun(state: { x: number; y: number; z: number }): void {
     if (this.spec.kind === 'coast') {
-      this.sun.position.set(state.x - 46, state.y + 30, state.z - 62)
+      this.sun.position.set(state.x, state.y, state.z).add(COAST_LIGHT)
     } else {
       this.sun.position.set(state.x + 22, state.y + 34, state.z + 16)
     }

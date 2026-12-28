@@ -4,7 +4,7 @@ import type { TrackSpec } from './TrackModel'
 
 const DEG = Math.PI / 180
 
-/** 1. 海景直道（基础驾驶，与阶段 2/3 几何完全一致：z = 40 - s） */
+/** 1. 海景直道（基础驾驶，TrackModel 世界坐标 z = -s，出生于 s = 40） */
 const coast: TrackSpec = {
   kind: 'coast',
   defaultHalfWidth: 8.6,

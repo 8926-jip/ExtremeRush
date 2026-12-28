@@ -7,6 +7,7 @@ import { GameApp } from './core/GameApp'
 import { createPlatformBridge } from './core/PlatformBridge'
 import { parseSettingsFromQuery } from './core/Settings'
 import { findLevel } from './gameplay/Levels'
+import { prepareCoast, releaseCoastImages } from './track/CoastMaps'
 import { Hud } from './ui/Hud'
 import { parseVehicleQuery } from './vehicle/Vehicles'
 import { ensureCarTemplate, carTemplateStats } from './vehicle/GTAdapter'
@@ -123,11 +124,14 @@ async function bootstrap(): Promise<void> {
   // ---------- 3. 初始化渲染器与赛车场景 ----------
   let app: GameApp
   try {
+    if (level.kind === 'coast') diagBase.coastMaps = await prepareCoast(settings.quality)
     const container = document.getElementById('game-root')
     if (!container) throw new Error('缺少 #game-root 容器节点')
     app = new GameApp(container, hud, diagBase, { settings, level, bridge, sfx, vehicle })
     app.start()
+    releaseCoastImages()
   } catch (err) {
+    releaseCoastImages()
     const message = err instanceof Error ? err.message : String(err)
     hud.showBootError('引擎初始化失败：' + message)
     hud.writeDiag({ ...diagBase, ok: false, stage: 'engine-init', error: message })

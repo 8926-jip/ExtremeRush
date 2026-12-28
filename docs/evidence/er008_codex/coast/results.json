@@ -1,0 +1,1520 @@
+{
+  "tests": {
+    "sharedAsset": "PASS",
+    "allEntrances": "PASS",
+    "throttleAndRoll": "PASS",
+    "camerasDriftSteerBrakeCollision": "PASS",
+    "resetAndReverse": "PASS",
+    "desktopMultitouchPause": "PASS",
+    "finish": "PASS",
+    "otherTrackBoot": "PASS",
+    "noToyFallback": "PASS",
+    "console": "PASS"
+  },
+  "images": {
+    "review": {
+      "source": "ER-008 GT",
+      "bytes": 4821680,
+      "parseMs": 56,
+      "triangles": 181526,
+      "meshes": 90,
+      "materials": 24,
+      "textures": 6,
+      "textureMiB": 10.33,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "view": "hero",
+      "paint": "ember",
+      "frames": 1,
+      "distance": 7.497539586162752,
+      "azimuth": -2.356194490192345,
+      "fps": 0,
+      "calls": 252,
+      "renderedTriangles": 503978,
+      "rendererTextures": 12
+    },
+    "menu": {
+      "mode": "menu",
+      "previewId": "starter",
+      "equipped": "starter",
+      "coins": 0,
+      "cars": [
+        "starter"
+      ],
+      "upg": {
+        "starter": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "stats": {
+        "fps": 60,
+        "drawCalls": 168,
+        "triangles": 432217,
+        "carId": "starter",
+        "yaw": -0.475,
+        "viewMode": "menu"
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 67,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0,
+        "spin": 0,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      }
+    },
+    "garage": {
+      "mode": "garage",
+      "previewId": "starter",
+      "equipped": "starter",
+      "coins": 0,
+      "cars": [
+        "starter"
+      ],
+      "upg": {
+        "starter": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "stats": {
+        "fps": 43,
+        "drawCalls": 166,
+        "triangles": 432193,
+        "carId": "starter",
+        "yaw": -0.48,
+        "viewMode": "garage"
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 71,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0,
+        "spin": 0,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      }
+    },
+    "garage-red": {
+      "mode": "garage",
+      "previewId": "speedster",
+      "equipped": "starter",
+      "coins": 0,
+      "cars": [
+        "starter"
+      ],
+      "upg": {
+        "starter": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "stats": {
+        "fps": 60,
+        "drawCalls": 166,
+        "triangles": 432193,
+        "carId": "speedster",
+        "yaw": -0.382,
+        "viewMode": "garage"
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 71,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "e0243c",
+        "steer": 0,
+        "spin": 0,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      }
+    },
+    "grid": {
+      "display": {
+        "fps": 0,
+        "worstFrameMs": 100,
+        "drawCalls": 195,
+        "triangles": 480841,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 0.9,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0,
+        "spin": 0,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 48,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -40,
+          "heading": 0,
+          "speedKmh": 0,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 40,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 0,
+        "finished": false,
+        "falls": 0,
+        "resets": 0,
+        "phase": "countdown",
+        "countdown": 3,
+        "raceTime": 0,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 0,
+        "coinTotal": 12,
+        "simTime": 0.92,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 0,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "chase": {
+      "display": {
+        "fps": 55,
+        "worstFrameMs": 16.9,
+        "drawCalls": 196,
+        "triangles": 494629,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 5.3,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0,
+        "spin": -1.7680911628569151,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 48,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -73.49,
+          "heading": 0,
+          "speedKmh": 95,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 73.49,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 3.3,
+        "finished": false,
+        "falls": 0,
+        "resets": 0,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 2.28,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 1,
+        "coinTotal": 12,
+        "simTime": 5.3,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 9,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 1,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "cockpit": {
+      "display": {
+        "fps": 55,
+        "worstFrameMs": 33.2,
+        "drawCalls": 131,
+        "triangles": 280526,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 5.8,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": true,
+        "paint": "ff5a1f",
+        "steer": 0,
+        "spin": -4.379661443178604,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": 108,
+        "exteriorVisible": false,
+        "wheelsVisible": false
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 49,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -87.14,
+          "heading": 0,
+          "speedKmh": 108,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 87.14,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "cockpit",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 4.7,
+        "finished": false,
+        "falls": 0,
+        "resets": 0,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 2.77,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 1,
+        "coinTotal": 12,
+        "simTime": 5.78,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 1,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "drift": {
+      "display": {
+        "fps": 55,
+        "worstFrameMs": 16.8,
+        "drawCalls": 198,
+        "triangles": 508421,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.1,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": -0.26657680027791286,
+        "spin": -5.221556175559492,
+        "brakeIntensity": 8.91,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 49,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 1.83,
+          "y": 0,
+          "z": -97.36,
+          "heading": -0.341,
+          "speedKmh": 98,
+          "steerAngle": -0.243,
+          "yawRate": -0.991,
+          "grounded": true,
+          "wallContact": false,
+          "braking": true,
+          "s": 97.36,
+          "d": 1.83,
+          "grade": 0,
+          "drifting": true,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 5.7,
+        "finished": false,
+        "falls": 0,
+        "resets": 0,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 3.13,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 1,
+        "coinTotal": 12,
+        "simTime": 6.15,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 16,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 1,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "guard": {
+      "display": {
+        "fps": 55,
+        "worstFrameMs": 17.2,
+        "drawCalls": 197,
+        "triangles": 508373,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.7,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": -0.316242155470428,
+        "spin": -1.3576027991711874,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 49,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 6.45,
+          "y": 0,
+          "z": -109.91,
+          "heading": 0,
+          "speedKmh": 68,
+          "steerAngle": -0.288,
+          "yawRate": 0.94,
+          "grounded": true,
+          "wallContact": true,
+          "braking": false,
+          "s": 109.91,
+          "d": 6.45,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 7,
+        "finished": false,
+        "falls": 0,
+        "resets": 0,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 3.67,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 1,
+        "coinTotal": 12,
+        "simTime": 6.68,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 54,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 1,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "reset": {
+      "display": {
+        "fps": 55,
+        "worstFrameMs": 17.2,
+        "drawCalls": 195,
+        "triangles": 480841,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.1,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0,
+        "spin": -1.3576027991711874,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 49,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -40,
+          "heading": 0,
+          "speedKmh": 0,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 40,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 0,
+        "finished": false,
+        "falls": 0,
+        "resets": 1,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 4.05,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 1,
+        "coinTotal": 12,
+        "simTime": 7.06,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 1,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "touch": {
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 195,
+        "triangles": 480841,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.6,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0.39,
+        "spin": -5.798798680584487,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 49,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": -0.24,
+          "y": 0,
+          "z": -41.77,
+          "heading": 0.273,
+          "speedKmh": 25,
+          "steerAngle": 0.405,
+          "yawRate": 1.098,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 41.77,
+          "d": -0.24,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 0.2,
+        "finished": false,
+        "falls": 0,
+        "resets": 2,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 4.62,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 1,
+        "coinTotal": 12,
+        "simTime": 7.63,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 1,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "pause": {
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 195,
+        "triangles": 480841,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.7,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0.39,
+        "spin": -0.1265607920354448,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 49,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -40,
+          "heading": 0,
+          "speedKmh": 0,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 40,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 0,
+        "checkpointTotal": 4,
+        "progressPercent": 0,
+        "finished": false,
+        "falls": 0,
+        "resets": 3,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 4.65,
+        "splits": [],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 1,
+        "coinTotal": 12,
+        "simTime": 7.66,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 1,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": true
+    },
+    "high-speed": {
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17.1,
+        "drawCalls": 170,
+        "triangles": 492547,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 18.5,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0,
+        "spin": -4.773464576211991,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 49,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -452.84,
+          "heading": 0,
+          "speedKmh": 191,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 452.84,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 2,
+        "checkpointTotal": 4,
+        "progressPercent": 41.3,
+        "finished": false,
+        "falls": 0,
+        "resets": 3,
+        "phase": "racing",
+        "countdown": 0,
+        "raceTime": 15.44,
+        "splits": [
+          11.25,
+          15.2
+        ],
+        "rank": null,
+        "failReason": null,
+        "bestTime": null,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 2,
+        "coinTotal": 12,
+        "simTime": 18.45,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0.44
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 2,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "result": {
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 33.3,
+        "drawCalls": 133,
+        "triangles": 412327,
+        "canvasWidth": 1440,
+        "canvasHeight": 810,
+        "pixelRatio": 1,
+        "elapsedSeconds": 27.3,
+        "shadows": true
+      },
+      "model": {
+        "source": "ER-008 GT",
+        "bytes": 4821680,
+        "parseMs": 49,
+        "triangles": 181526,
+        "meshes": 90,
+        "materials": 24,
+        "textures": 6,
+        "textureMiB": 10.33,
+        "length": 4.762,
+        "width": 2.165,
+        "height": 1.338,
+        "radius": 0.40128,
+        "wheelbase": 2.924955,
+        "collisionHalfWidth": 1.055,
+        "batches": 62,
+        "wheelPivots": 4,
+        "cockpit": false,
+        "paint": "ff5a1f",
+        "steer": 0,
+        "spin": -0.8282518168271773,
+        "brakeIntensity": 2.7,
+        "eye": [
+          0,
+          1.025,
+          -0.296
+        ],
+        "dashKmh": null,
+        "exteriorVisible": true,
+        "wheelsVisible": true
+      },
+      "resources": {
+        "geometries": 147,
+        "textures": 49,
+        "programs": 44
+      },
+      "racing": {
+        "vehicle": {
+          "x": 0,
+          "y": 0,
+          "z": -900.05,
+          "heading": 0,
+          "speedKmh": 201,
+          "steerAngle": 0,
+          "yawRate": 0,
+          "grounded": true,
+          "wallContact": false,
+          "braking": false,
+          "s": 900.05,
+          "d": 0,
+          "grade": 0,
+          "drifting": false,
+          "reversing": false
+        },
+        "camera": "chase",
+        "checkpointPassed": 4,
+        "checkpointTotal": 4,
+        "progressPercent": 100,
+        "finished": true,
+        "falls": 0,
+        "resets": 3,
+        "phase": "finished",
+        "countdown": 0,
+        "raceTime": 23.58,
+        "splits": [
+          11.25,
+          15.2,
+          18.9,
+          22.15
+        ],
+        "rank": "A",
+        "failReason": null,
+        "bestTime": 23.58,
+        "timeLimit": 55,
+        "maxFalls": 5,
+        "coins": 4,
+        "coinTotal": 12,
+        "simTime": 26.6,
+        "kind": "coast",
+        "trackLength": 940,
+        "finishS": 900,
+        "maxSpeedKmh": 202,
+        "fx": {
+          "particles": 0,
+          "lines": 68,
+          "lineOpacity": 0.49
+        }
+      },
+      "track": {
+        "kind": "coast",
+        "totalLength": 940,
+        "spawnS": 40,
+        "startLineS": 50,
+        "finishS": 900,
+        "checkpointsS": [
+          240,
+          440,
+          640,
+          820
+        ],
+        "fallY": -18,
+        "pieces": 3
+      },
+      "entities": {
+        "coins": {
+          "collected": 4,
+          "total": 12
+        },
+        "hammers": 0,
+        "sliders": 0,
+        "barrels": 0,
+        "traffic": []
+      },
+      "paused": false
+    },
+    "missing": "-- FPS\n·\n追尾\n·\n检查点 0/4\n0%\n00:00.00\n0\nKM/H\n◀\n▶\n刹车\n倒车\n油门\n视角\n重置\n暂停\n3D 引擎加载失败\n赛车资源加载失败 · 未载入 ER-008 GT 车辆数据，请检查本地资源包。"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "sha256": "52aa3ab0d5b2ea8e06cd3a1c8c51b44b92e2a6f97745cd11bc315eb852cada28",
+  "browser": "159.0.8154.113",
+  "bootMs": 2686,
+  "gpu": [
+    "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  ],
+  "reverse": {
+    "x": 0,
+    "y": 0,
+    "z": -39.99,
+    "heading": 0,
+    "speedKmh": 1,
+    "steerAngle": 0,
+    "yawRate": 0,
+    "grounded": true,
+    "wallContact": false,
+    "braking": false,
+    "s": 39.99,
+    "d": 0,
+    "grade": 0,
+    "drifting": false,
+    "reversing": true
+  },
+  "level2": [
+    "stunt",
+    {
+      "fps": 0,
+      "worstFrameMs": 100,
+      "drawCalls": 85,
+      "triangles": 200624,
+      "canvasWidth": 1440,
+      "canvasHeight": 810,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.3,
+      "shadows": false
+    }
+  ],
+  "level3": [
+    "obstacle",
+    {
+      "fps": 0,
+      "worstFrameMs": 100,
+      "drawCalls": 117,
+      "triangles": 193488,
+      "canvasWidth": 1440,
+      "canvasHeight": 810,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.3,
+      "shadows": false
+    }
+  ],
+  "level4": [
+    "highway",
+    {
+      "fps": 0,
+      "worstFrameMs": 100,
+      "drawCalls": 97,
+      "triangles": 213176,
+      "canvasWidth": 1440,
+      "canvasHeight": 810,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.3,
+      "shadows": false
+    }
+  ],
+  "level5": [
+    "physics",
+    {
+      "fps": 0,
+      "worstFrameMs": 100,
+      "drawCalls": 100,
+      "triangles": 199114,
+      "canvasWidth": 1440,
+      "canvasHeight": 810,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.3,
+      "shadows": false
+    }
+  ]
+}

@@ -119,13 +119,13 @@ export class GameApp {
           ? 'low'
           : 'off'
     this.post = new PostPipeline(this.renderer, this.scene, this.racing.camera, {
-      bloomStrength: 0.38,
+      bloomStrength: this.deps.level.kind === 'coast' ? 0.16 : 0.38,
       bloomRadius: 0.6,
       bloomThreshold: 0.9,
       maxLuma: 2.0,
       vignette: 0.26,
-      chromatic: 0.0012,
-      grain: 0.018,
+      chromatic: 0.00038,
+      grain: 0.007,
       msaaSamples: 4,
       quality: postQuality
     })
@@ -358,7 +358,7 @@ export class GameApp {
     if (post && post.currentQuality !== 'off') {
       const ratio = racing.getSpeedRatio()
       const boost = Math.max(0, (ratio - 0.62) / 0.38)
-      post.setRadialBlur(boost * boost * 0.055)
+      post.setRadialBlur(boost * boost * 0.034)
       post.render(dt)
     } else {
       renderer.render(scene, racing.camera)
