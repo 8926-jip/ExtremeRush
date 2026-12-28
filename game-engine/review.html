@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>ER-008 GT · 极限赛道设计室</title>
+  <style>
+    :root{color-scheme:dark;--ink:#f8f8f5;--acid:#c9ff3c;--left:max(4vw,env(safe-area-inset-left));--right:max(4vw,env(safe-area-inset-right))}
+    *{box-sizing:border-box}
+    body{margin:0;background:#1c232d;color:var(--ink);font:14px "Bahnschrift","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none}
+    canvas{display:block;touch-action:none;width:100%;height:100%;position:fixed;inset:0;outline:none}
+    header,footer{position:fixed;display:flex;align-items:center;justify-content:space-between;left:0;right:0;padding-inline:var(--left) var(--right);pointer-events:none;gap:3vw}
+    header{top:0;align-items:flex-start;background:linear-gradient(#080c1290,transparent);padding-top:max(4vh,env(safe-area-inset-top));padding-bottom:6vh}
+    footer{bottom:0;padding-top:8vh;padding-bottom:max(4vh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#05070ac9)}
+    strong{font:italic 900 clamp(24px,3.2vw,55px)/1 "Bahnschrift","Franklin Gothic Heavy",sans-serif;letter-spacing:-.035em;white-space:nowrap;display:block}
+    small{font-size:10px;letter-spacing:.29em;opacity:.8;display:block;margin-top:8px}
+    b{color:var(--acid)}
+    nav,aside{display:flex;align-items:center;pointer-events:auto;scrollbar-width:none}
+    nav{gap:clamp(6px,1.7vw,30px);overflow:auto}
+    button{border:0;color:inherit;background:none;padding:10px 0;cursor:pointer;white-space:nowrap;font:600 clamp(12px,1vw,16px)/1.4 "Bahnschrift","Microsoft YaHei",sans-serif;opacity:.75}
+    button:hover,button[aria-pressed=true]{color:var(--acid);opacity:1}
+    nav button{border-bottom:2px solid transparent}
+    nav button[aria-pressed=true]{border-color:currentColor}
+    aside{gap:1.5vw}
+    #paint{gap:8px}
+    #paint button{padding:6px;border:1px solid transparent;transform:skewX(-13deg);opacity:1}
+    #paint button[aria-pressed=true]{border-color:white}
+    i{display:block;width:clamp(14px,1.68vw,32px);height:clamp(14px,1.35vw,24px)}
+    #boot{position:fixed;inset:0;background:#12181e;display:grid;place-items:center;z-index:10}
+    #info{font-variant-numeric:tabular-nums;text-align:right}
+    #info small{letter-spacing:.07em}
+    .clean header,.clean footer,#boot[hidden]{display:none}
+    #restore{display:none;position:fixed;top:12px;right:12px;width:44px;height:44px}
+    .clean #restore{display:block;opacity:0}
+    .clean #restore:focus,.clean #restore:hover{opacity:1}
+    @media(max-height:510px),(max-width:960px){small,#info{display:none}footer,header{gap:2vw}nav{gap:16px}header{padding-top:max(9px,env(safe-area-inset-top))}footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+    @media(orientation:portrait){footer{flex-direction:column-reverse;align-items:stretch}nav{flex-shrink:0}#paint{align-self:center}aside{gap:12px}}
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="拖动旋转，滚轮或双指缩放"></canvas>
+  <header>
+    <div><strong>ER–008 <b>GT</b></strong><small>EXTREME RUSH &nbsp; / &nbsp; DESIGN STUDIO</small></div>
+    <aside>
+      <div id="info"></div>
+      <button id="spin" aria-pressed="false">环绕</button>
+      <button id="minus" aria-label="缩小">－</button><button id="plus" aria-label="放大">＋</button>
+      <button id="hide">净图</button>
+    </aside>
+  </header>
+  <footer><nav id="angles" aria-label="镜头"></nav><aside id="paint" aria-label="车漆"></aside></footer>
+  <button id="restore" aria-label="显示操作栏">显示</button>
+  <div id="boot" role="status">ER–008 GT &nbsp; / &nbsp; 正在载入模型</div>
+  <script src="./assets/gt-data.js"></script>
+  <script src="./assets/carviewer.js"></script>
+</body>
+</html>
