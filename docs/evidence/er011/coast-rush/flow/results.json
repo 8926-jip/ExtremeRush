@@ -1,0 +1,535 @@
+{
+  "id": "coast-rush",
+  "quality": "medium",
+  "engine": "1639718e7636576310e2c00b17220ac0fc1af35f88bff39208e082c71cbf5fb0",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T06:36:33.493Z",
+  "tests": {
+    "load": "PASS",
+    "noCheckpointSkip": "PASS",
+    "resetAcrossRegions": "PASS",
+    "pauseAtlasCompactResume": "PASS",
+    "restart": "PASS",
+    "timeoutAndRetry": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "observedMs": 3465,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 0,
+      "drawCalls": 158,
+      "triangles": 414670,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": true,
+      "shadowMapSize": 512,
+      "frames": 2,
+      "post": {
+        "quality": "low",
+        "bloom": false,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 0,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 20.01
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 57,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 137,
+      "textures": 26,
+      "programs": 32
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 9.25,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0.008,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 14,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 8,
+      "coins": 0,
+      "coinTotal": 52,
+      "simTime": 0.1,
+      "kind": "highway",
+      "trackLength": 14530,
+      "finishS": 14420,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "highway",
+      "totalLength": 14530,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14420,
+      "checkpointsS": [
+        826,
+        1642,
+        2690,
+        3638,
+        4492,
+        5394,
+        6346,
+        7502,
+        8306,
+        9724,
+        10664,
+        11546,
+        12498,
+        13398
+      ],
+      "fallY": -91,
+      "pieces": 42,
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 149.4,
+        "region": {
+          "zone": "滨海城市",
+          "index": 1,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 8.64,
+          "drawableBatches": 54,
+          "meanBuildMs": 12.27,
+          "p95BuildMs": 22.3,
+          "peakBuildMs": 22.9
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0,
+          "meanAnimationUs": 300,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 0.1,
+          "total": 110,
+          "visible": [
+            {
+              "id": 0,
+              "s": 56.441,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 1,
+              "s": 204.373,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 2,
+              "s": 294.185,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 3,
+              "s": 442.117,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 4,
+              "s": 591.329,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 44.5,
+        "materials": 14
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 52
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Separate positioning tests. Only the dedicated continuous drives establish route completion.",
+  "reset": {
+    "display": {
+      "fps": 58,
+      "worstFrameMs": 17,
+      "drawCalls": 161,
+      "triangles": 454884,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 4.5,
+      "shadows": true,
+      "shadowMapSize": 512,
+      "frames": 263,
+      "post": {
+        "quality": "low",
+        "bloom": false,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 0,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 20.01
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 57,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": -6.021572523529008,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 138,
+      "textures": 26,
+      "programs": 32
+    },
+    "racing": {
+      "vehicle": {
+        "x": -153.2,
+        "y": 18.73,
+        "z": -770.39,
+        "heading": 1.012,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 826,
+        "d": 0,
+        "grade": -0.009,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 1,
+      "checkpointTotal": 14,
+      "progressPercent": 5.5,
+      "finished": false,
+      "falls": 0,
+      "resets": 1,
+      "phase": "racing",
+      "countdown": 0,
+      "raceTime": 1.53,
+      "splits": [
+        0.32
+      ],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 8,
+      "coins": 0,
+      "coinTotal": 52,
+      "simTime": 4.55,
+      "kind": "highway",
+      "trackLength": 14530,
+      "finishS": 14420,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "highway",
+      "totalLength": 14530,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14420,
+      "checkpointsS": [
+        826,
+        1642,
+        2690,
+        3638,
+        4492,
+        5394,
+        6346,
+        7502,
+        8306,
+        9724,
+        10664,
+        11546,
+        12498,
+        13398
+      ],
+      "fallY": -91,
+      "pieces": 42,
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 149.4,
+        "region": {
+          "zone": "滨海城市",
+          "index": 1,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 4,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 30,
+          "disposed": 20,
+          "geometryMiB": 11,
+          "drawableBatches": 73,
+          "meanBuildMs": 7.34,
+          "p95BuildMs": 15.3,
+          "peakBuildMs": 22.9
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 33,
+          "peakUpdateMs": 0.2,
+          "meanAnimationUs": 68,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 4.548,
+          "total": 110,
+          "visible": [
+            {
+              "id": 4,
+              "s": 695.867,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 5,
+              "s": 815.329,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 6,
+              "s": 933.611,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 7,
+              "s": 1053.074,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 8,
+              "s": 1230.756,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 9,
+              "s": 1350.218,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 10,
+              "s": 1468.5,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 44.5,
+        "materials": 14
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 52
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "compact": {
+    "width": 740,
+    "height": 334,
+    "left": 48.09375,
+    "gap": 108.890625,
+    "right": 710.40625,
+    "minY": 30.75,
+    "maxY": 293.890625
+  },
+  "timeout": {
+    "vehicle": {
+      "x": 0,
+      "y": 9.25,
+      "z": -32,
+      "heading": 0,
+      "speedKmh": 0,
+      "steerAngle": 0,
+      "yawRate": 0,
+      "grounded": true,
+      "wallContact": false,
+      "braking": false,
+      "s": 32,
+      "d": 0,
+      "grade": 0.008,
+      "drifting": false,
+      "reversing": false
+    },
+    "camera": "chase",
+    "checkpointPassed": 0,
+    "checkpointTotal": 14,
+    "progressPercent": 0,
+    "finished": false,
+    "falls": 0,
+    "resets": 0,
+    "phase": "failed",
+    "countdown": 0,
+    "raceTime": 1.02,
+    "splits": [],
+    "rank": null,
+    "failReason": "timeout",
+    "bestTime": null,
+    "timeLimit": 1,
+    "maxFalls": 8,
+    "coins": 0,
+    "coinTotal": 52,
+    "simTime": 4.03,
+    "kind": "highway",
+    "trackLength": 14530,
+    "finishS": 14420,
+    "maxSpeedKmh": 202,
+    "fx": {
+      "particles": 0,
+      "lines": 0,
+      "lineOpacity": 0
+    }
+  },
+  "ended": "2026-12-28T06:36:50.033Z"
+}

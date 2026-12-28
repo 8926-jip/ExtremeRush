@@ -1,0 +1,4357 @@
+{
+  "id": "coast-rush",
+  "quality": "high",
+  "engine": "1639718e7636576310e2c00b17220ac0fc1af35f88bff39208e082c71cbf5fb0",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T06:36:05.348Z",
+  "tests": {
+    "load": "PASS",
+    "stationaryViews": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "observedMs": 3536,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 16.5,
+      "drawCalls": 172,
+      "triangles": 414684,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 3,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 68,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 137,
+      "textures": 37,
+      "programs": 41
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 9.25,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0.008,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 14,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 8,
+      "coins": 0,
+      "coinTotal": 52,
+      "simTime": 0.12,
+      "kind": "highway",
+      "trackLength": 14530,
+      "finishS": 14420,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "highway",
+      "totalLength": 14530,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14420,
+      "checkpointsS": [
+        826,
+        1642,
+        2690,
+        3638,
+        4492,
+        5394,
+        6346,
+        7502,
+        8306,
+        9724,
+        10664,
+        11546,
+        12498,
+        13398
+      ],
+      "fallY": -91,
+      "pieces": 42,
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "滨海城市",
+          "index": 1,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 8.64,
+          "drawableBatches": 54,
+          "meanBuildMs": 9.83,
+          "p95BuildMs": 12.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0,
+          "meanAnimationUs": 267,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 0.117,
+          "total": 110,
+          "visible": [
+            {
+              "id": 0,
+              "s": 56.828,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 1,
+              "s": 204.655,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 2,
+              "s": 294.573,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 3,
+              "s": 442.399,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 4,
+              "s": 591.717,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 52
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Stationed via debug position. Independent of the continuous drive.",
+  "views": {
+    "grid": {
+      "s": 32,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.8,
+        "drawCalls": 172,
+        "triangles": 417200,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 3.5,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 204,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 137,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "滨海城市",
+          "index": 1,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 8.64,
+          "drawableBatches": 54,
+          "meanBuildMs": 9.83,
+          "p95BuildMs": 12.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 33,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 68,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 3.515,
+          "total": 110,
+          "visible": [
+            {
+              "id": 0,
+              "s": 136.705,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 1,
+              "s": 262.778,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 2,
+              "s": 374.449,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 3,
+              "s": 500.522,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 4,
+              "s": 671.594,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 109,
+              "s": 6.58,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 0,
+        "y": 9.25,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0.008,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "city": {
+      "s": 240,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.6,
+        "drawCalls": 172,
+        "triangles": 442318,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.2,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 245,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 145,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "滨海城市",
+          "index": 1,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 1,
+          "active": 8,
+          "near": 5,
+          "pending": 0,
+          "peak": 8,
+          "built": 9,
+          "disposed": 1,
+          "geometryMiB": 10.4,
+          "drawableBatches": 62,
+          "meanBuildMs": 9.56,
+          "p95BuildMs": 13.8,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 30,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 66,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 4.198,
+          "total": 110,
+          "visible": [
+            {
+              "id": 0,
+              "s": 152.755,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 1,
+              "s": 274.457,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 2,
+              "s": 390.5,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 3,
+              "s": 512.202,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 4,
+              "s": 687.644,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 5,
+              "s": 809.346,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 0,
+        "y": 10.9,
+        "z": -240,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 240,
+        "d": 0,
+        "grade": 0.008,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "marina": {
+      "s": 824,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 33.3,
+        "drawCalls": 176,
+        "triangles": 454910,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 4.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 283,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 143,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "滨海城市",
+          "index": 1,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 4,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 17,
+          "disposed": 7,
+          "geometryMiB": 11,
+          "drawableBatches": 73,
+          "meanBuildMs": 7.5,
+          "p95BuildMs": 13.8,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 29,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 65,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 4.848,
+          "total": 110,
+          "visible": [
+            {
+              "id": 4,
+              "s": 702.912,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 5,
+              "s": 820.456,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 6,
+              "s": 940.657,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 7,
+              "s": 1058.2,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 8,
+              "s": 1237.801,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 9,
+              "s": 1355.345,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 10,
+              "s": 1475.546,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -151.51,
+        "y": 18.75,
+        "z": -769.33,
+        "heading": 1.012,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 824,
+        "d": 0,
+        "grade": -0.008,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "express": {
+      "s": 1742,
+      "display": {
+        "fps": 59,
+        "worstFrameMs": 16.8,
+        "drawCalls": 163,
+        "triangles": 393228,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 5.5,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 321,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 134,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "海滨高速",
+          "index": 2,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 8,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 26,
+          "disposed": 16,
+          "geometryMiB": 7.42,
+          "drawableBatches": 69,
+          "meanBuildMs": 6.01,
+          "p95BuildMs": 12.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 29,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 65,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 5.481,
+          "total": 110,
+          "visible": [
+            {
+              "id": 11,
+              "s": 1603.917,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 12,
+              "s": 1787.57,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 13,
+              "s": 1841.662,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 14,
+              "s": 2025.315,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 15,
+              "s": 2138.806,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 16,
+              "s": 2322.459,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 17,
+              "s": 2376.551,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -481.27,
+        "y": 12.66,
+        "z": -1534.23,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 1742,
+        "d": 0,
+        "grade": 0.014,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "highway": {
+      "s": 2276,
+      "display": {
+        "fps": 59,
+        "worstFrameMs": 17.1,
+        "drawCalls": 161,
+        "triangles": 374552,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.1,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 360,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 133,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "海滨高速",
+          "index": 2,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 11,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 34,
+          "disposed": 24,
+          "geometryMiB": 6.52,
+          "drawableBatches": 64,
+          "meanBuildMs": 5.27,
+          "p95BuildMs": 12.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 26,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 64,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 6.131,
+          "total": 110,
+          "visible": [
+            {
+              "id": 15,
+              "s": 2149.919,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 16,
+              "s": 2337.732,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 17,
+              "s": 2387.664,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 18,
+              "s": 2575.476,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 19,
+              "s": 2684.808,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 20,
+              "s": 2813.221,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 21,
+              "s": 2922.553,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -481.27,
+        "y": 20.16,
+        "z": -2068.23,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 2276,
+        "d": 0,
+        "grade": 0.014,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "split": {
+      "s": 2642,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 167,
+        "triangles": 383714,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 6.7,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 397,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 138,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "海滨高速",
+          "index": 2,
+          "total": 8,
+          "hint": "观海大道  ↖    ↗  山腰快线"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 13,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 40,
+          "disposed": 30,
+          "geometryMiB": 6.86,
+          "drawableBatches": 65,
+          "meanBuildMs": 4.88,
+          "p95BuildMs": 12.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 23,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 63,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 6.748,
+          "total": 110,
+          "visible": [
+            {
+              "id": 18,
+              "s": 2589.959,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 19,
+              "s": 2695.347,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 20,
+              "s": 2827.704,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 21,
+              "s": 2933.092,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 22,
+              "s": 3124.848,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 23,
+              "s": 3230.236,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -378.34,
+        "y": 29.58,
+        "z": -2409.78,
+        "heading": -0.701,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 2642,
+        "d": 0,
+        "grade": 0.022,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "fork": {
+      "s": 3046,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.8,
+        "drawCalls": 159,
+        "triangles": 408004,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 7.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 436,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 133,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "海滨高速",
+          "index": 2,
+          "total": 8,
+          "hint": "观海大道"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 15,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 46,
+          "disposed": 36,
+          "geometryMiB": 6.9,
+          "drawableBatches": 63,
+          "meanBuildMs": 4.59,
+          "p95BuildMs": 10.8,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 21,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 62,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 7.398,
+          "total": 110,
+          "visible": [
+            {
+              "id": 21,
+              "s": 2944.205,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 22,
+              "s": 3140.121,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 23,
+              "s": 3241.349,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 24,
+              "s": 3377.866,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 25,
+              "s": 3479.094,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 26,
+              "s": 3675.01,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 27,
+              "s": 3716.838,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -193.27,
+        "y": 30,
+        "z": -2786.77,
+        "heading": -0.733,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 3046,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "cliffs": {
+      "s": 3958,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.8,
+        "drawCalls": 155,
+        "triangles": 378934,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 474,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 132,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "悬崖山路",
+          "index": 3,
+          "total": 8,
+          "hint": "↖  左弯"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 19,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 55,
+          "disposed": 45,
+          "geometryMiB": 6.68,
+          "drawableBatches": 59,
+          "meanBuildMs": 4.33,
+          "p95BuildMs": 10.8,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 20,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 60,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 8.031,
+          "total": 110,
+          "visible": [
+            {
+              "id": 28,
+              "s": 3927.63,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 29,
+              "s": 4024.807,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 30,
+              "s": 4224.774,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 31,
+              "s": 4262.552,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 32,
+              "s": 4462.519,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 33,
+              "s": 4559.696,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 365.81,
+        "y": 55.27,
+        "z": -3448.94,
+        "heading": 0.425,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 3958,
+        "d": 0,
+        "grade": 0.098,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "headland": {
+      "s": 4164,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 152,
+        "triangles": 385828,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 8.6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 511,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 127,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "悬崖山路",
+          "index": 3,
+          "total": 8,
+          "hint": "右弯  ↗"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 20,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 58,
+          "disposed": 48,
+          "geometryMiB": 6.69,
+          "drawableBatches": 62,
+          "meanBuildMs": 4.24,
+          "p95BuildMs": 10.8,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 19,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 59,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 8.647,
+          "total": 110,
+          "visible": [
+            {
+              "id": 29,
+              "s": 4035.349,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 30,
+              "s": 4239.262,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 31,
+              "s": 4273.094,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 32,
+              "s": 4477.007,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 33,
+              "s": 4570.238,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 34,
+              "s": 4774.151,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 35,
+              "s": 4807.983,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 199.99,
+        "y": 77.87,
+        "z": -3558.07,
+        "heading": 0.749,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4164,
+        "d": 0,
+        "grade": 0.13,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "rock": {
+      "s": 4484,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.7,
+        "drawCalls": 157,
+        "triangles": 375598,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 9.3,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 549,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 131,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "悬崖山路",
+          "index": 3,
+          "total": 8,
+          "hint": "右弯  ↗"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 22,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 64,
+          "disposed": 54,
+          "geometryMiB": 6.61,
+          "drawableBatches": 58,
+          "meanBuildMs": 4.13,
+          "p95BuildMs": 10.7,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 18,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 58,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 9.28,
+          "total": 110,
+          "visible": [
+            {
+              "id": 32,
+              "s": 4491.885,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 33,
+              "s": 4581.064,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 34,
+              "s": 4789.029,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 35,
+              "s": 4818.809,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 36,
+              "s": 5026.774,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 37,
+              "s": 5115.953,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 169.18,
+        "y": 115.59,
+        "z": -3861.07,
+        "heading": 0.451,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4484,
+        "d": 0,
+        "grade": 0.069,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "tunnel": {
+      "s": 4636,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.8,
+        "drawCalls": 156,
+        "triangles": 385562,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 9.9,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 586,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 133,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "悬崖山路",
+          "index": 3,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 23,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 67,
+          "disposed": 57,
+          "geometryMiB": 6.55,
+          "drawableBatches": 57,
+          "meanBuildMs": 4.06,
+          "p95BuildMs": 10.7,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 18,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 58,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 9.897,
+          "total": 110,
+          "visible": [
+            {
+              "id": 32,
+              "s": 4506.37,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 33,
+              "s": 4591.605,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 34,
+              "s": 4803.514,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 35,
+              "s": 4829.349,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 36,
+              "s": 5041.259,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 37,
+              "s": 5126.494,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 38,
+              "s": 5279.003,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 153.97,
+        "y": 124.19,
+        "z": -4009.23,
+        "heading": -0.246,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 4636,
+        "d": 0,
+        "grade": 0.056,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "turns": {
+      "s": 5162,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.7,
+        "drawCalls": 129,
+        "triangles": 349780,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 10.5,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 624,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 113,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "悬崖山路",
+          "index": 3,
+          "total": 8,
+          "hint": "↖  左弯"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 25,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 73,
+          "disposed": 63,
+          "geometryMiB": 6.27,
+          "drawableBatches": 58,
+          "meanBuildMs": 3.97,
+          "p95BuildMs": 10.7,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 18,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 58,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 10.53,
+          "total": 110,
+          "visible": [
+            {
+              "id": 36,
+              "s": 5056.139,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 37,
+              "s": 5137.321,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 38,
+              "s": 5293.884,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 39,
+              "s": 5375.066,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 40,
+              "s": 5591.028,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 41,
+              "s": 5672.21,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 42,
+              "s": 5828.773,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 310.66,
+        "y": 86.61,
+        "z": -4472.39,
+        "heading": -1.055,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5162,
+        "d": 0,
+        "grade": -0.13,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "sea": {
+      "s": 5614,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17.2,
+        "drawCalls": 158,
+        "triangles": 369376,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 11.1,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 661,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 124,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "悬崖山路",
+          "index": 3,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 28,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 81,
+          "disposed": 71,
+          "geometryMiB": 5.21,
+          "drawableBatches": 52,
+          "meanBuildMs": 3.79,
+          "p95BuildMs": 10.7,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 17,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 58,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 11.146,
+          "total": 110,
+          "visible": [
+            {
+              "id": 40,
+              "s": 5605.516,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 41,
+              "s": 5682.752,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 42,
+              "s": 5843.26,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 43,
+              "s": 5920.497,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 44,
+              "s": 6140.405,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 45,
+              "s": 6158.241,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 283.7,
+        "y": 34.05,
+        "z": -4865.14,
+        "heading": -0.407,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5614,
+        "d": 0,
+        "grade": -0.081,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "bridge": {
+      "s": 5954,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 152,
+        "triangles": 362768,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 11.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 699,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 124,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "跨海大桥",
+          "index": 4,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 29,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 84,
+          "disposed": 74,
+          "geometryMiB": 5.03,
+          "drawableBatches": 51,
+          "meanBuildMs": 3.72,
+          "p95BuildMs": 10.3,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 17,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 58,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 11.779,
+          "total": 110,
+          "visible": [
+            {
+              "id": 42,
+              "s": 5858.141,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 43,
+              "s": 5931.325,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 44,
+              "s": 6155.285,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 45,
+              "s": 6169.069,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 46,
+              "s": 6393.029,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 47,
+              "s": 6466.214,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 325.87,
+        "y": 22.46,
+        "z": -5199.38,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5954,
+        "d": 0,
+        "grade": 0.042,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "spire": {
+      "s": 6518,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.7,
+        "drawCalls": 147,
+        "triangles": 362114,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 12.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 738,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 121,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "跨海大桥",
+          "index": 4,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 32,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 92,
+          "disposed": 82,
+          "geometryMiB": 4.88,
+          "drawableBatches": 49,
+          "meanBuildMs": 3.56,
+          "p95BuildMs": 10.3,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 16,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 56,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 12.429,
+          "total": 110,
+          "visible": [
+            {
+              "id": 46,
+              "s": 6408.295,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 47,
+              "s": 6477.322,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 48,
+              "s": 6705.44,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 49,
+              "s": 6715.066,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 50,
+              "s": 6943.184,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 51,
+              "s": 7012.211,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 325.87,
+        "y": 38,
+        "z": -5763.38,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6518,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "bay": {
+      "s": 7272,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17.1,
+        "drawCalls": 145,
+        "triangles": 369284,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 13.1,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 776,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 119,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "跨海大桥",
+          "index": 4,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 36,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 101,
+          "disposed": 91,
+          "geometryMiB": 5.98,
+          "drawableBatches": 45,
+          "meanBuildMs": 3.49,
+          "p95BuildMs": 10.3,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 16,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 55,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 13.062,
+          "total": 110,
+          "visible": [
+            {
+              "id": 52,
+              "s": 7255.209,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 53,
+              "s": 7260.783,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 54,
+              "s": 7492.953,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 55,
+              "s": 7557.927,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 56,
+              "s": 7730.698,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 57,
+              "s": 7795.672,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 325.87,
+        "y": 22.63,
+        "z": -6517.38,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7272,
+        "d": 0,
+        "grade": -0.044,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "mouth": {
+      "s": 7468,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 18.3,
+        "drawCalls": 148,
+        "triangles": 381178,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 13.7,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 814,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 119,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "跨海大桥",
+          "index": 4,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 37,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 104,
+          "disposed": 94,
+          "geometryMiB": 6.3,
+          "drawableBatches": 45,
+          "meanBuildMs": 3.46,
+          "p95BuildMs": 10.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 15,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 55,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 13.695,
+          "total": 110,
+          "visible": [
+            {
+              "id": 54,
+              "s": 7507.831,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 55,
+              "s": 7568.753,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 56,
+              "s": 7745.576,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 57,
+              "s": 7806.498,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 58,
+              "s": 8042.72,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 59,
+              "s": 8103.642,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 325.87,
+        "y": 13.97,
+        "z": -6713.38,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7468,
+        "d": 0,
+        "grade": -0.048,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "down": {
+      "s": 7602,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 0,
+        "drawCalls": 152,
+        "triangles": 395404,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 14.3,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 852,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 120,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "海底隧道",
+          "index": 5,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 38,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 107,
+          "disposed": 97,
+          "geometryMiB": 6.66,
+          "drawableBatches": 45,
+          "meanBuildMs": 3.45,
+          "p95BuildMs": 10.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 15,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 54,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 14.328,
+          "total": 110,
+          "visible": [
+            {
+              "id": 54,
+              "s": 7522.711,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 55,
+              "s": 7579.581,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 56,
+              "s": 7760.456,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 57,
+              "s": 7817.326,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 58,
+              "s": 8057.6,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 59,
+              "s": 8114.47,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 325.87,
+        "y": 1.8,
+        "z": -6847.38,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 7602,
+        "d": 0,
+        "grade": -0.1,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "deep": {
+      "s": 8232,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 149,
+        "triangles": 389152,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 15,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 890,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 121,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "海底隧道",
+          "index": 5,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 41,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 115,
+          "disposed": 105,
+          "geometryMiB": 7.19,
+          "drawableBatches": 44,
+          "meanBuildMs": 3.41,
+          "p95BuildMs": 10.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 14,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 54,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 14.962,
+          "total": 110,
+          "visible": [
+            {
+              "id": 59,
+              "s": 8125.296,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 60,
+              "s": 8310.223,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 61,
+              "s": 8363.041,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 62,
+              "s": 8607.367,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 63,
+              "s": 8600.785,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 64,
+              "s": 8845.111,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 65,
+              "s": 8897.929,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 265.51,
+        "y": -44.24,
+        "z": -7467.47,
+        "heading": 0.489,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 8232,
+        "d": 0,
+        "grade": -0.033,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "up": {
+      "s": 9062,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.8,
+        "drawCalls": 150,
+        "triangles": 391074,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 15.6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 930,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 126,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "海底隧道",
+          "index": 5,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 45,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 124,
+          "disposed": 114,
+          "geometryMiB": 8.5,
+          "drawableBatches": 50,
+          "meanBuildMs": 3.44,
+          "p95BuildMs": 9.4,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 14,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 54,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 15.628,
+          "total": 110,
+          "visible": [
+            {
+              "id": 66,
+              "s": 9157.916,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 67,
+              "s": 9147.069,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 68,
+              "s": 9395.661,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 69,
+              "s": 9444.214,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 70,
+              "s": 9633.405,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 71,
+              "s": 9681.958,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 187.81,
+        "y": -3,
+        "z": -8276.56,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 9062,
+        "d": 0,
+        "grade": 0.114,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "exit": {
+      "s": 9124,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 151,
+        "triangles": 404074,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 16.2,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 967,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 126,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "海底隧道",
+          "index": 5,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 45,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 124,
+          "disposed": 114,
+          "geometryMiB": 8.5,
+          "drawableBatches": 50,
+          "meanBuildMs": 3.44,
+          "p95BuildMs": 9.4,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 14,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 53,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 16.245,
+          "total": 110,
+          "visible": [
+            {
+              "id": 66,
+              "s": 9172.411,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 67,
+              "s": 9157.617,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 68,
+              "s": 9410.156,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 69,
+              "s": 9454.761,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 70,
+              "s": 9647.9,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 71,
+              "s": 9692.506,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 187.81,
+        "y": 4.1,
+        "z": -8338.56,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 9124,
+        "d": 0,
+        "grade": 0.114,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "quay": {
+      "s": 9274,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.8,
+        "drawCalls": 151,
+        "triangles": 400806,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 16.9,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1004,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 128,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "港口工业区",
+          "index": 6,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 46,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 127,
+          "disposed": 117,
+          "geometryMiB": 8.95,
+          "drawableBatches": 52,
+          "meanBuildMs": 3.44,
+          "p95BuildMs": 9.4,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 53,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 16.861,
+          "total": 110,
+          "visible": [
+            {
+              "id": 66,
+              "s": 9186.89,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 67,
+              "s": 9168.152,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 68,
+              "s": 9424.634,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 69,
+              "s": 9465.296,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 70,
+              "s": 9662.378,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 71,
+              "s": 9703.041,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 187.81,
+        "y": 16.39,
+        "z": -8488.56,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 9274,
+        "d": 0,
+        "grade": 0.008,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "crane": {
+      "s": 9676,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.8,
+        "drawCalls": 159,
+        "triangles": 443440,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 17.5,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1044,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 134,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "港口工业区",
+          "index": 6,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 48,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 133,
+          "disposed": 123,
+          "geometryMiB": 10.37,
+          "drawableBatches": 60,
+          "meanBuildMs": 3.47,
+          "p95BuildMs": 9.6,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 17.527,
+          "total": 110,
+          "visible": [
+            {
+              "id": 70,
+              "s": 9678.041,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 71,
+              "s": 9714.438,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 72,
+              "s": 9975.186,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 73,
+              "s": 10011.583,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 74,
+              "s": 10212.93,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 75,
+              "s": 10249.327,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": 187.81,
+        "y": 19.76,
+        "z": -8890.56,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 9676,
+        "d": 0,
+        "grade": 0.008,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "port": {
+      "s": 10082,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 154,
+        "triangles": 451034,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 18.1,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1081,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 131,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "港口工业区",
+          "index": 6,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 50,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 139,
+          "disposed": 129,
+          "geometryMiB": 10.24,
+          "drawableBatches": 59,
+          "meanBuildMs": 3.46,
+          "p95BuildMs": 9.6,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 18.144,
+          "total": 110,
+          "visible": [
+            {
+              "id": 72,
+              "s": 9989.671,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 73,
+              "s": 10022.123,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 74,
+              "s": 10227.416,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 75,
+              "s": 10259.868,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 76,
+              "s": 10524.56,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 77,
+              "s": 10557.012,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -46.9,
+        "y": 24.11,
+        "z": -9188.12,
+        "heading": 0.637,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 10082,
+        "d": 0,
+        "grade": -0.014,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "ridge": {
+      "s": 10832,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 153,
+        "triangles": 387248,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 18.8,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1120,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 130,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "山顶公路",
+          "index": 7,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 54,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 148,
+          "disposed": 138,
+          "geometryMiB": 6.87,
+          "drawableBatches": 55,
+          "meanBuildMs": 3.41,
+          "p95BuildMs": 9.4,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 18.794,
+          "total": 110,
+          "visible": [
+            {
+              "id": 78,
+              "s": 10777.575,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 79,
+              "s": 10805.868,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 80,
+              "s": 11074.719,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 81,
+              "s": 11043.613,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 82,
+              "s": 11312.464,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 83,
+              "s": 11340.757,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -194.11,
+        "y": 72.11,
+        "z": -9885.81,
+        "heading": 1.195,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 10832,
+        "d": 0,
+        "grade": 0.162,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "climb": {
+      "s": 11162,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 0,
+        "drawCalls": 150,
+        "triangles": 376064,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 19.4,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1157,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 127,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "山顶公路",
+          "index": 7,
+          "total": 8,
+          "hint": "↖  左弯"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 55,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 151,
+          "disposed": 141,
+          "geometryMiB": 6.86,
+          "drawableBatches": 56,
+          "meanBuildMs": 3.4,
+          "p95BuildMs": 9.4,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 19.41,
+          "total": 110,
+          "visible": [
+            {
+              "id": 80,
+              "s": 11089.205,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 81,
+              "s": 11054.153,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 82,
+              "s": 11326.949,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 83,
+              "s": 11351.297,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 84,
+              "s": 11624.094,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 85,
+              "s": 11589.042,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -410.68,
+        "y": 125.16,
+        "z": -10111.82,
+        "heading": 1.016,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 11162,
+        "d": 0,
+        "grade": 0.171,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "choice": {
+      "s": 11522,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 155,
+        "triangles": 393886,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 20,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1195,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 129,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "山顶公路",
+          "index": 7,
+          "total": 8,
+          "hint": "崖壁近道  ↖    ↗  山顶观景道"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 57,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 157,
+          "disposed": 147,
+          "geometryMiB": 7.02,
+          "drawableBatches": 54,
+          "meanBuildMs": 3.36,
+          "p95BuildMs": 9.4,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 20.043,
+          "total": 110,
+          "visible": [
+            {
+              "id": 84,
+              "s": 11638.974,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 85,
+              "s": 11599.87,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 86,
+              "s": 11876.718,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 87,
+              "s": 11897.014,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 88,
+              "s": 12114.463,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 89,
+              "s": 12134.759,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -700.49,
+        "y": 176.08,
+        "z": -10248.96,
+        "heading": 0.119,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 11522,
+        "d": 0,
+        "grade": 0.068,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "summit": {
+      "s": 11998,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 16.9,
+        "drawCalls": 150,
+        "triangles": 390826,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 20.7,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1232,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 126,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "山顶公路",
+          "index": 7,
+          "total": 8,
+          "hint": "山顶观景道"
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 59,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 163,
+          "disposed": 153,
+          "geometryMiB": 7.14,
+          "drawableBatches": 54,
+          "meanBuildMs": 3.33,
+          "p95BuildMs": 8.6,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 20.66,
+          "total": 110,
+          "visible": [
+            {
+              "id": 86,
+              "s": 11891.204,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 87,
+              "s": 11907.555,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 88,
+              "s": 12128.948,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 89,
+              "s": 12145.299,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 90,
+              "s": 12426.093,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 91,
+              "s": 12442.444,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 92,
+              "s": 12663.837,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -630.42,
+        "y": 177,
+        "z": -10734.94,
+        "heading": 0.105,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 11998,
+        "d": 0,
+        "grade": 0,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "dive": {
+      "s": 12760,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 17,
+        "drawCalls": 157,
+        "triangles": 378274,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 21.3,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1271,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 133,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "山顶公路",
+          "index": 7,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 63,
+          "active": 10,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 172,
+          "disposed": 162,
+          "geometryMiB": 6.89,
+          "drawableBatches": 62,
+          "meanBuildMs": 3.31,
+          "p95BuildMs": 8.6,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 21.309,
+          "total": 110,
+          "visible": [
+            {
+              "id": 92,
+              "s": 12679.108,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 93,
+              "s": 12691.3,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 94,
+              "s": 12976.252,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 95,
+              "s": 12988.444,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 96,
+              "s": 13213.996,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 97,
+              "s": 13226.189,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -693.96,
+        "y": 134.63,
+        "z": -11447.36,
+        "heading": -0.924,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 12760,
+        "d": 0,
+        "grade": -0.151,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "promenade": {
+      "s": 13690,
+      "display": {
+        "fps": 60,
+        "worstFrameMs": 33.3,
+        "drawCalls": 161,
+        "triangles": 451326,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 22,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1309,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 127,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "灯塔广场",
+          "index": 8,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 68,
+          "active": 8,
+          "near": 5,
+          "pending": 0,
+          "peak": 10,
+          "built": 180,
+          "disposed": 172,
+          "geometryMiB": 10.38,
+          "drawableBatches": 60,
+          "meanBuildMs": 3.43,
+          "p95BuildMs": 9.3,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 21.959,
+          "total": 110,
+          "visible": [
+            {
+              "id": 100,
+              "s": 13764.156,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 101,
+              "s": 13772.189,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 102,
+              "s": 14061.3,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 103,
+              "s": 14009.934,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 104,
+              "s": 14299.045,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 105,
+              "s": 14307.078,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -629.73,
+        "y": 18.04,
+        "z": -12235.52,
+        "heading": 0.788,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 13690,
+        "d": 0,
+        "grade": -0.041,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "square": {
+      "s": 14030,
+      "display": {
+        "fps": 59,
+        "worstFrameMs": 16.8,
+        "drawCalls": 144,
+        "triangles": 404036,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 22.6,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1348,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 116,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "灯塔广场",
+          "index": 8,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 70,
+          "active": 6,
+          "near": 4,
+          "pending": 0,
+          "peak": 10,
+          "built": 183,
+          "disposed": 177,
+          "geometryMiB": 8.14,
+          "drawableBatches": 48,
+          "meanBuildMs": 3.46,
+          "p95BuildMs": 9.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 13,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 53,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 22.609,
+          "total": 110,
+          "visible": [
+            {
+              "id": 102,
+              "s": 14076.571,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 103,
+              "s": 14021.045,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 104,
+              "s": 14314.315,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 105,
+              "s": 14318.19,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -758.14,
+        "y": 7.61,
+        "z": -12542.76,
+        "heading": 0.175,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 14030,
+        "d": 0,
+        "grade": -0.004,
+        "drifting": false,
+        "reversing": false
+      }
+    },
+    "finish": {
+      "s": 14352,
+      "display": {
+        "fps": 59,
+        "worstFrameMs": 16.9,
+        "drawCalls": 130,
+        "triangles": 371428,
+        "canvasWidth": 1366,
+        "canvasHeight": 768,
+        "pixelRatio": 1,
+        "elapsedSeconds": 23.2,
+        "shadows": true,
+        "shadowMapSize": 1024,
+        "frames": 1384,
+        "post": {
+          "quality": "high",
+          "bloom": true,
+          "hdr": true,
+          "radialBlur": 0,
+          "sceneSamples": 4,
+          "scratchSamples": 0,
+          "scratchDepth": false,
+          "estimatedMiB": 75.37
+        }
+      },
+      "resources": {
+        "geometries": 108,
+        "textures": 37,
+        "programs": 41
+      },
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 133.1,
+        "region": {
+          "zone": "灯塔广场",
+          "index": 8,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 71,
+          "active": 5,
+          "near": 3,
+          "pending": 0,
+          "peak": 10,
+          "built": 184,
+          "disposed": 179,
+          "geometryMiB": 6.31,
+          "drawableBatches": 39,
+          "meanBuildMs": 3.46,
+          "p95BuildMs": 9.1,
+          "peakBuildMs": 19.6
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 12,
+          "peakUpdateMs": 0.4,
+          "meanAnimationUs": 52,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 23.209,
+          "total": 110,
+          "visible": [
+            {
+              "id": 104,
+              "s": 14328.41,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 105,
+              "s": 14328.446,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      },
+      "vehicle": {
+        "x": -814.05,
+        "y": 6.28,
+        "z": -12859.86,
+        "heading": 0.175,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 14352,
+        "d": 0,
+        "grade": -0.004,
+        "drifting": false,
+        "reversing": false
+      }
+    }
+  },
+  "ended": "2026-12-28T06:36:32.287Z"
+}

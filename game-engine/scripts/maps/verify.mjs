@@ -18,6 +18,7 @@ if(extra.includes('--recheck-stream')){
 }else if(!extra.includes('--drives-only')){
   for(const name of ['route','alignment','simulation','views','flow','cycle'])run(name)
   if(id==='iron-inferno')run('rig-check')
+  if(id==='coast-rush')run('traffic-check')
 }
 if(!extra.includes('--quick')){
   run('run')

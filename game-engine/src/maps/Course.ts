@@ -110,6 +110,10 @@ export class RoadBook {
     for(const x of [...c.structures,...c.forks,...c.traffic]){
       if(x.start<0 || !(x.start<x.end) || x.end>=this.s)throw Error('Invalid span '+JSON.stringify(x))
     }
+    for(const v of c.traffic){
+      if(!v.lanes.length || v.lanes.some(n=>Math.abs(n)<2.35) || v.count<1 ||
+        (v.end-v.start)/v.count<12)throw Error('Traffic overlaps the central recovery lane')
+    }
     for(const j of c.flights){
       const fork=c.forks.find(f=>contains(f,j.lip))
       if((j.lane===1&&!fork)||j.lip-j.ramp<0||j.lip+j.gap+155>=this.s)

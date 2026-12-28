@@ -3,6 +3,10 @@ import {strict as assert} from 'node:assert'
 
 const id=process.argv[2]
 const scenarios={
+ 'coast-rush':{grid:32,city:240,marina:824,express:1742,highway:2276,split:2642,fork:3046,cliffs:3958,
+  headland:4164,rock:4484,tunnel:4636,turns:5162,sea:5614,bridge:5954,spire:6518,bay:7272,
+  mouth:7468,down:7602,deep:8232,up:9062,exit:9124,quay:9274,crane:9676,port:10082,
+  ridge:10832,climb:11162,choice:11522,summit:11998,dive:12760,promenade:13690,square:14030,finish:14352},
  'iron-inferno':{grid:32,yard:165,gate:250,tunnel:978,slider:1384,bridge:1898,rotor:2102,
   fork:2467,hammer:4033,line:4130,forge:5892,piston:5978,gallery:6576,lift:6656,heat:7200,
   shuttle:7894,neck:8075,rail:8410,split:8696,arena:9912,press:10204,combo:10939,finish:11562},

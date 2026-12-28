@@ -6,7 +6,7 @@ import { motion } from './Motion'
 
 const half=dimensions.length*.5
 const width=dimensions.collisionHalfWidth
-export interface TrafficCar { s:number; d:number; speed:number; id:number }
+export interface TrafficCar { s:number; d:number; speed:number; id:number; onRoad:boolean }
 export type Contact = DeviceKind | 'traffic'
 
 /** Scene-side movable colliders. VehiclePhysics and its integration constants are unchanged. */
@@ -24,6 +24,7 @@ export class Interactions {
   }
   private readonly fleet
   private recent?:Contact
+  private lastCar?:TrafficCar
   private latched?:Device
   private readonly nearby:Device[]=[]
   private centre=Infinity
@@ -34,13 +35,15 @@ export class Interactions {
     this.fleet=path.course.traffic.flatMap((v,i)=>
       Array.from({length:v.count},(_,n)=>{
         const seed=((v.seed+13*n)*48271%2147)/2147
-        const car={s:0,d:v.lanes[n%v.lanes.length],speed:15+seed*11,id:i*100+n}
+        const lane=n%v.lanes.length
+        const car:TrafficCar={s:0,d:v.lanes[lane],speed:[23.5,17.1,20.4,15.9][lane%4],id:i*1000+n,onRoad:false}
         this.traffic.push(car)
         return {v,car,initial:(n+.18+seed*.45)/v.count}
       }))
   }
   reset(){
     this.touching=undefined
+    this.lastCar=undefined
     this.struck=-10
     this.impactHammer=undefined
     this.recent=undefined
@@ -49,9 +52,10 @@ export class Interactions {
     for(const k of Object.keys(this.hits))delete this.hits[k as Contact]
   }
   positionCars(time:number){
-    for(const {v,car,initial} of this.fleet){
+    for(const {v,car,initial} of this.fleet) {
       const span=v.end-v.start
       car.s=v.start+(initial*span+time*car.speed)%span
+      car.onRoad=car.s>v.start+3 && car.s<v.end-3
     }
   }
   private stop(st:VehicleState,limit:number,time:number,velocity=0) {
@@ -66,7 +70,8 @@ export class Interactions {
     st.grounded=true
   }
   private impact(object:Device|TrafficCar,kind:Contact){
-    if(this.touching===object || object===this.latched)return
+    if(this.touching===object || object===this.latched||object===this.lastCar)return
+    if(!('kind' in object))this.lastCar=object
     if('kind' in object && kind!=='hammer')this.latched=object
     this.touching=object
     this.hits[kind]=(this.hits[kind]??0)+1
@@ -143,10 +148,16 @@ export class Interactions {
       this.stop(st,d.s+(back?-1:1)*(margin+.001),time)
       return this.impact(d,d.kind)
     }
-    if(st.grounded){
+    if(this.lastCar&&(Math.abs(st.s-this.lastCar.s)>half+4||this.path.lane))this.lastCar=undefined
+    if(st.grounded && !this.path.lane && this.traffic.length){
+      const alignment=this.path.pointAt(st.s)
+      const guide=this.path.guide(st.s)
+      const shift=(guide.x-alignment.x)*alignment.rightX+(guide.z-alignment.z)*alignment.rightZ
+      if(this.lastCar&&Math.abs(st.d-this.lastCar.d-shift)>width+1.45)this.lastCar=undefined
       for(const car of this.traffic){
+        if(!car.onRoad)continue
         const delta=st.s-car.s
-        if(Math.abs(delta)>half+2.26||Math.abs(st.d-car.d)>width+.97)continue
+        if(Math.abs(delta)>half+2.26||Math.abs(st.d-car.d-shift)>width+.97)continue
         const behind=prev<=car.s-car.speed*dt
         if(behind && st.speed<=car.speed || !behind && st.speed>=car.speed)continue
         this.stop(st,car.s+(behind?-1:1)*(half+2.27),time,car.speed)

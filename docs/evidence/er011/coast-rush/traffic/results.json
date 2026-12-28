@@ -1,0 +1,1225 @@
+{
+  "id": "coast-rush",
+  "quality": "high",
+  "engine": "1639718e7636576310e2c00b17220ac0fc1af35f88bff39208e082c71cbf5fb0",
+  "browser": "159.0.8154.113",
+  "started": "2026-12-28T06:37:07.146Z",
+  "tests": {
+    "load": "PASS",
+    "followAndLimit": "PASS",
+    "steerAndOvertake": "PASS",
+    "pauseResume": "PASS",
+    "portalSupport": "PASS",
+    "recovery": "PASS",
+    "console": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "observedMs": 3522,
+  "initial": {
+    "display": {
+      "fps": 1,
+      "worstFrameMs": 33.3,
+      "drawCalls": 172,
+      "triangles": 414684,
+      "canvasWidth": 1366,
+      "canvasHeight": 768,
+      "pixelRatio": 1,
+      "elapsedSeconds": 0.1,
+      "shadows": true,
+      "shadowMapSize": 1024,
+      "frames": 3,
+      "post": {
+        "quality": "high",
+        "bloom": true,
+        "hdr": true,
+        "radialBlur": 0,
+        "sceneSamples": 4,
+        "scratchSamples": 0,
+        "scratchDepth": false,
+        "estimatedMiB": 75.37
+      }
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 67,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4,
+      "cockpit": false,
+      "paint": "ff5a1f",
+      "steer": 0,
+      "spin": 0,
+      "brakeIntensity": 2.7,
+      "rimAngle": 0,
+      "gear": null,
+      "eye": [
+        0,
+        1.063,
+        -0.185
+      ],
+      "dashKmh": null,
+      "exteriorVisible": true,
+      "wheelsVisible": true
+    },
+    "resources": {
+      "geometries": 137,
+      "textures": 37,
+      "programs": 41
+    },
+    "racing": {
+      "vehicle": {
+        "x": 0,
+        "y": 9.25,
+        "z": -32,
+        "heading": 0,
+        "speedKmh": 0,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 32,
+        "d": 0,
+        "grade": 0.008,
+        "drifting": false,
+        "reversing": false
+      },
+      "camera": "chase",
+      "checkpointPassed": 0,
+      "checkpointTotal": 14,
+      "progressPercent": 0,
+      "finished": false,
+      "falls": 0,
+      "resets": 0,
+      "phase": "countdown",
+      "countdown": 3,
+      "raceTime": 0,
+      "splits": [],
+      "rank": null,
+      "failReason": null,
+      "bestTime": null,
+      "timeLimit": 1200,
+      "maxFalls": 8,
+      "coins": 0,
+      "coinTotal": 52,
+      "simTime": 0.13,
+      "kind": "highway",
+      "trackLength": 14530,
+      "finishS": 14420,
+      "maxSpeedKmh": 202,
+      "fx": {
+        "particles": 0,
+        "lines": 0,
+        "lineOpacity": 0
+      }
+    },
+    "track": {
+      "kind": "highway",
+      "totalLength": 14530,
+      "spawnS": 32,
+      "startLineS": 44,
+      "finishS": 14420,
+      "checkpointsS": [
+        826,
+        1642,
+        2690,
+        3638,
+        4492,
+        5394,
+        6346,
+        7502,
+        8306,
+        9724,
+        10664,
+        11546,
+        12498,
+        13398
+      ],
+      "fallY": -91,
+      "pieces": 42,
+      "world": {
+        "id": "coast-rush",
+        "setupMs": 135,
+        "region": {
+          "zone": "滨海城市",
+          "index": 1,
+          "total": 8,
+          "hint": ""
+        },
+        "lane": 0,
+        "passages": [],
+        "stream": {
+          "index": 0,
+          "active": 7,
+          "near": 4,
+          "pending": 0,
+          "peak": 7,
+          "built": 7,
+          "disposed": 0,
+          "geometryMiB": 8.64,
+          "drawableBatches": 54,
+          "meanBuildMs": 10.41,
+          "p95BuildMs": 14.8,
+          "peakBuildMs": 20.2
+        },
+        "rigs": {
+          "hits": {},
+          "nearby": 0,
+          "meanUpdateUs": 0,
+          "peakUpdateMs": 0,
+          "meanAnimationUs": 267,
+          "peakAnimationMs": 0.4,
+          "poses": []
+        },
+        "fleet": {
+          "time": 0.133,
+          "total": 110,
+          "visible": [
+            {
+              "id": 0,
+              "s": 57.223,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 1,
+              "s": 204.942,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 2,
+              "s": 294.968,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            },
+            {
+              "id": 3,
+              "s": 442.687,
+              "d": 2.65,
+              "kph": 61.56000000000001
+            },
+            {
+              "id": 4,
+              "s": 592.112,
+              "d": -2.65,
+              "kph": 84.60000000000001
+            }
+          ]
+        },
+        "fleetGeometryMiB": 0.334,
+        "mapTexturesMiB": 56.5,
+        "materials": 14
+      }
+    },
+    "entities": {
+      "coins": {
+        "collected": 0,
+        "total": 52
+      },
+      "hammers": 0,
+      "sliders": 0,
+      "barrels": 0,
+      "traffic": []
+    },
+    "paused": false
+  },
+  "graphics": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "method": "Special test. Debug placement behind a moving car, then normal throttle, steering and contact. Separate portal inspection at 2 m intervals.",
+  "events": {
+    "closing": {
+      "vehicle": {
+        "x": 328.52,
+        "y": 24.12,
+        "z": -5239,
+        "heading": 0,
+        "speedKmh": 145,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 5993.62,
+        "d": 2.65,
+        "grade": 0.042,
+        "drifting": false,
+        "reversing": false
+      },
+      "car": {
+        "id": 45,
+        "s": 6024.622,
+        "d": 2.65,
+        "kph": 61.56000000000001
+      },
+      "hits": 0,
+      "dt": 3.332,
+      "ds": -31.002
+    },
+    "bumper": {
+      "vehicle": {
+        "x": 328.52,
+        "y": 26,
+        "z": -5283.59,
+        "heading": 0,
+        "speedKmh": 62,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6038.2,
+        "d": 2.65,
+        "grade": 0.042,
+        "drifting": false,
+        "reversing": false
+      },
+      "car": {
+        "id": 45,
+        "s": 6042.856,
+        "d": 2.65,
+        "kph": 61.56000000000001
+      },
+      "hits": 1,
+      "dt": 4.399,
+      "ds": -4.656
+    },
+    "following": {
+      "vehicle": {
+        "x": 328.52,
+        "y": 26.76,
+        "z": -5301.82,
+        "heading": 0,
+        "speedKmh": 62,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6056.44,
+        "d": 2.65,
+        "grade": 0.042,
+        "drifting": false,
+        "reversing": false
+      },
+      "car": {
+        "id": 45,
+        "s": 6061.089,
+        "d": 2.65,
+        "kph": 61.56000000000001
+      },
+      "hits": 1,
+      "dt": 5.465,
+      "ds": -4.649
+    },
+    "pass": {
+      "vehicle": {
+        "x": 325.95,
+        "y": 29.61,
+        "z": -5369.53,
+        "heading": 0.001,
+        "speedKmh": 111,
+        "steerAngle": 0,
+        "yawRate": 0,
+        "grounded": true,
+        "wallContact": false,
+        "braking": false,
+        "s": 6124.15,
+        "d": 0.07,
+        "grade": 0.042,
+        "drifting": false,
+        "reversing": false
+      },
+      "car": {
+        "id": 45,
+        "s": 6116.076,
+        "d": 2.65,
+        "kph": 61.56000000000001
+      },
+      "hits": 1,
+      "dt": 8.68,
+      "ds": 8.074
+    }
+  },
+  "bore": [
+    [
+      4516,
+      117.47,
+      true,
+      0
+    ],
+    [
+      4518,
+      117.58,
+      true,
+      0
+    ],
+    [
+      4520,
+      117.69,
+      true,
+      0
+    ],
+    [
+      4522,
+      117.8,
+      true,
+      0
+    ],
+    [
+      4524,
+      117.91,
+      true,
+      0
+    ],
+    [
+      4526,
+      118.03,
+      true,
+      0
+    ],
+    [
+      4528,
+      118.14,
+      true,
+      0
+    ],
+    [
+      4530,
+      118.25,
+      true,
+      0
+    ],
+    [
+      4532,
+      118.36,
+      true,
+      0
+    ],
+    [
+      4534,
+      118.47,
+      true,
+      0
+    ],
+    [
+      4536,
+      118.59,
+      true,
+      0
+    ],
+    [
+      4538,
+      118.7,
+      true,
+      0
+    ],
+    [
+      4540,
+      118.81,
+      true,
+      0
+    ],
+    [
+      4880,
+      115.74,
+      true,
+      0
+    ],
+    [
+      4882,
+      115.6,
+      true,
+      0
+    ],
+    [
+      4884,
+      115.46,
+      true,
+      0
+    ],
+    [
+      4886,
+      115.32,
+      true,
+      0
+    ],
+    [
+      4888,
+      115.18,
+      true,
+      0
+    ],
+    [
+      4890,
+      115.04,
+      true,
+      0
+    ],
+    [
+      4892,
+      114.9,
+      true,
+      0
+    ],
+    [
+      4894,
+      114.76,
+      true,
+      0
+    ],
+    [
+      4896,
+      114.62,
+      true,
+      0
+    ],
+    [
+      4898,
+      114.48,
+      true,
+      0
+    ],
+    [
+      4900,
+      114.34,
+      true,
+      0
+    ],
+    [
+      4902,
+      114.2,
+      true,
+      0
+    ],
+    [
+      4904,
+      114.07,
+      true,
+      0
+    ],
+    [
+      7524,
+      9.6,
+      true,
+      0
+    ],
+    [
+      7526,
+      9.4,
+      true,
+      0
+    ],
+    [
+      7528,
+      9.2,
+      true,
+      0
+    ],
+    [
+      7530,
+      9,
+      true,
+      0
+    ],
+    [
+      7532,
+      8.8,
+      true,
+      0
+    ],
+    [
+      7534,
+      8.6,
+      true,
+      0
+    ],
+    [
+      7536,
+      8.4,
+      true,
+      0
+    ],
+    [
+      7538,
+      8.2,
+      true,
+      0
+    ],
+    [
+      7540,
+      8,
+      true,
+      0
+    ],
+    [
+      7542,
+      7.8,
+      true,
+      0
+    ],
+    [
+      7544,
+      7.6,
+      true,
+      0
+    ],
+    [
+      7546,
+      7.4,
+      true,
+      0
+    ],
+    [
+      7548,
+      7.2,
+      true,
+      0
+    ],
+    [
+      7550,
+      7,
+      true,
+      0
+    ],
+    [
+      7552,
+      6.8,
+      true,
+      0
+    ],
+    [
+      7554,
+      6.6,
+      true,
+      0
+    ],
+    [
+      7556,
+      6.4,
+      true,
+      0
+    ],
+    [
+      7558,
+      6.2,
+      true,
+      0
+    ],
+    [
+      7560,
+      6,
+      true,
+      0
+    ],
+    [
+      7562,
+      5.8,
+      true,
+      0
+    ],
+    [
+      7564,
+      5.6,
+      true,
+      0
+    ],
+    [
+      7566,
+      5.4,
+      true,
+      0
+    ],
+    [
+      7568,
+      5.2,
+      true,
+      0
+    ],
+    [
+      7570,
+      5,
+      true,
+      0
+    ],
+    [
+      7572,
+      4.8,
+      true,
+      0
+    ],
+    [
+      7574,
+      4.6,
+      true,
+      0
+    ],
+    [
+      7576,
+      4.4,
+      true,
+      0
+    ],
+    [
+      7578,
+      4.2,
+      true,
+      0
+    ],
+    [
+      7580,
+      4,
+      true,
+      0
+    ],
+    [
+      7582,
+      3.8,
+      true,
+      0
+    ],
+    [
+      7584,
+      3.6,
+      true,
+      0
+    ],
+    [
+      7586,
+      3.4,
+      true,
+      0
+    ],
+    [
+      7588,
+      3.2,
+      true,
+      0
+    ],
+    [
+      7590,
+      3,
+      true,
+      0
+    ],
+    [
+      7592,
+      2.8,
+      true,
+      0
+    ],
+    [
+      7594,
+      2.6,
+      true,
+      0
+    ],
+    [
+      7596,
+      2.4,
+      true,
+      0
+    ],
+    [
+      7598,
+      2.2,
+      true,
+      0
+    ],
+    [
+      7600,
+      2,
+      true,
+      0
+    ],
+    [
+      7602,
+      1.8,
+      true,
+      0
+    ],
+    [
+      7604,
+      1.6,
+      true,
+      0
+    ],
+    [
+      7606,
+      1.4,
+      true,
+      0
+    ],
+    [
+      7608,
+      1.2,
+      true,
+      0
+    ],
+    [
+      7610,
+      1,
+      true,
+      0
+    ],
+    [
+      7612,
+      0.8,
+      true,
+      0
+    ],
+    [
+      7614,
+      0.6,
+      true,
+      0
+    ],
+    [
+      7616,
+      0.4,
+      true,
+      0
+    ],
+    [
+      7618,
+      0.2,
+      true,
+      0
+    ],
+    [
+      7620,
+      0,
+      true,
+      0
+    ],
+    [
+      7622,
+      -0.2,
+      true,
+      0
+    ],
+    [
+      7624,
+      -0.4,
+      true,
+      0
+    ],
+    [
+      7626,
+      -0.6,
+      true,
+      0
+    ],
+    [
+      7628,
+      -0.8,
+      true,
+      0
+    ],
+    [
+      7630,
+      -1,
+      true,
+      0
+    ],
+    [
+      7632,
+      -1.2,
+      true,
+      0
+    ],
+    [
+      7634,
+      -1.4,
+      true,
+      0
+    ],
+    [
+      7636,
+      -1.6,
+      true,
+      0
+    ],
+    [
+      7638,
+      -1.8,
+      true,
+      0
+    ],
+    [
+      7640,
+      -2,
+      true,
+      0
+    ],
+    [
+      7642,
+      -2.2,
+      true,
+      0
+    ],
+    [
+      7644,
+      -2.4,
+      true,
+      0
+    ],
+    [
+      7646,
+      -2.6,
+      true,
+      0
+    ],
+    [
+      7648,
+      -2.8,
+      true,
+      0
+    ],
+    [
+      9060,
+      -3.22,
+      true,
+      0
+    ],
+    [
+      9062,
+      -3,
+      true,
+      0
+    ],
+    [
+      9064,
+      -2.77,
+      true,
+      0
+    ],
+    [
+      9066,
+      -2.54,
+      true,
+      0
+    ],
+    [
+      9068,
+      -2.31,
+      true,
+      0
+    ],
+    [
+      9070,
+      -2.08,
+      true,
+      0
+    ],
+    [
+      9072,
+      -1.85,
+      true,
+      0
+    ],
+    [
+      9074,
+      -1.62,
+      true,
+      0
+    ],
+    [
+      9076,
+      -1.39,
+      true,
+      0
+    ],
+    [
+      9078,
+      -1.16,
+      true,
+      0
+    ],
+    [
+      9080,
+      -0.94,
+      true,
+      0
+    ],
+    [
+      9082,
+      -0.71,
+      true,
+      0
+    ],
+    [
+      9084,
+      -0.48,
+      true,
+      0
+    ],
+    [
+      9086,
+      -0.25,
+      true,
+      0
+    ],
+    [
+      9088,
+      -0.02,
+      true,
+      0
+    ],
+    [
+      9090,
+      0.21,
+      true,
+      0
+    ],
+    [
+      9092,
+      0.44,
+      true,
+      0
+    ],
+    [
+      9094,
+      0.67,
+      true,
+      0
+    ],
+    [
+      9096,
+      0.9,
+      true,
+      0
+    ],
+    [
+      9098,
+      1.12,
+      true,
+      0
+    ],
+    [
+      9100,
+      1.35,
+      true,
+      0
+    ],
+    [
+      9102,
+      1.58,
+      true,
+      0
+    ],
+    [
+      9104,
+      1.81,
+      true,
+      0
+    ],
+    [
+      9106,
+      2.04,
+      true,
+      0
+    ],
+    [
+      9108,
+      2.27,
+      true,
+      0
+    ],
+    [
+      9110,
+      2.5,
+      true,
+      0
+    ],
+    [
+      9112,
+      2.73,
+      true,
+      0
+    ],
+    [
+      9114,
+      2.96,
+      true,
+      0
+    ],
+    [
+      9116,
+      3.18,
+      true,
+      0
+    ],
+    [
+      9118,
+      3.41,
+      true,
+      0
+    ],
+    [
+      9120,
+      3.64,
+      true,
+      0
+    ],
+    [
+      9122,
+      3.87,
+      true,
+      0
+    ],
+    [
+      9124,
+      4.1,
+      true,
+      0
+    ],
+    [
+      9126,
+      4.33,
+      true,
+      0
+    ],
+    [
+      9128,
+      4.56,
+      true,
+      0
+    ],
+    [
+      9130,
+      4.79,
+      true,
+      0
+    ],
+    [
+      9132,
+      5.01,
+      true,
+      0
+    ],
+    [
+      9134,
+      5.24,
+      true,
+      0
+    ],
+    [
+      9136,
+      5.47,
+      true,
+      0
+    ],
+    [
+      9138,
+      5.7,
+      true,
+      0
+    ],
+    [
+      9140,
+      5.93,
+      true,
+      0
+    ],
+    [
+      9142,
+      6.16,
+      true,
+      0
+    ],
+    [
+      9144,
+      6.39,
+      true,
+      0
+    ],
+    [
+      9146,
+      6.62,
+      true,
+      0
+    ],
+    [
+      9148,
+      6.85,
+      true,
+      0
+    ],
+    [
+      9150,
+      7.07,
+      true,
+      0
+    ],
+    [
+      9152,
+      7.3,
+      true,
+      0
+    ],
+    [
+      9154,
+      7.53,
+      true,
+      0
+    ],
+    [
+      9156,
+      7.76,
+      true,
+      0
+    ],
+    [
+      9158,
+      7.99,
+      true,
+      0
+    ],
+    [
+      9160,
+      8.22,
+      true,
+      0
+    ],
+    [
+      9162,
+      8.45,
+      true,
+      0
+    ],
+    [
+      9164,
+      8.68,
+      true,
+      0
+    ],
+    [
+      9166,
+      8.91,
+      true,
+      0
+    ],
+    [
+      9168,
+      9.13,
+      true,
+      0
+    ]
+  ],
+  "ended": "2026-12-28T06:37:25.975Z"
+}

@@ -1,0 +1,486 @@
+{
+  "method": "Fixed time steps. Real VehiclePhysics.step, no renderer, input-only route follower, no warps.",
+  "runs": [
+    {
+      "car": "starter",
+      "hz": 60,
+      "lane": 0,
+      "tour": true,
+      "simSeconds": 653.23,
+      "s": 14420.17,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 5.35,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 81,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 3
+      },
+      "d": -0.05,
+      "result": "PASS"
+    },
+    {
+      "car": "speedster",
+      "hz": 60,
+      "lane": 0,
+      "tour": true,
+      "simSeconds": 653.25,
+      "s": 14420.05,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 5.33,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 81,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 3
+      },
+      "d": -0.01,
+      "result": "PASS"
+    },
+    {
+      "car": "grip",
+      "hz": 60,
+      "lane": 0,
+      "tour": true,
+      "simSeconds": 653.13,
+      "s": 14420.19,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 5.32,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 85,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 5
+      },
+      "d": 0.03,
+      "result": "PASS"
+    },
+    {
+      "car": "starter",
+      "hz": 60,
+      "lane": 0,
+      "tour": false,
+      "simSeconds": 359.18,
+      "s": 14420.21,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.21,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 11
+      },
+      "d": 0.03,
+      "result": "PASS"
+    },
+    {
+      "car": "speedster",
+      "hz": 60,
+      "lane": 0,
+      "tour": false,
+      "simSeconds": 369.28,
+      "s": 14420.7,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.69,
+      "wallFrames": 1,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 15
+      },
+      "d": -0.02,
+      "result": "PASS"
+    },
+    {
+      "car": "grip",
+      "hz": 60,
+      "lane": 0,
+      "tour": false,
+      "simSeconds": 369.32,
+      "s": 14420.19,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.08,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 12
+      },
+      "d": 0,
+      "result": "PASS"
+    },
+    {
+      "car": "starter",
+      "hz": 60,
+      "lane": 1,
+      "tour": true,
+      "simSeconds": 645.62,
+      "s": 14420.31,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.25,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 81,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 1
+      },
+      "d": -0.01,
+      "result": "PASS"
+    },
+    {
+      "car": "speedster",
+      "hz": 60,
+      "lane": 1,
+      "tour": true,
+      "simSeconds": 645.72,
+      "s": 14420.27,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.25,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 81,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 1
+      },
+      "d": 0.01,
+      "result": "PASS"
+    },
+    {
+      "car": "grip",
+      "hz": 60,
+      "lane": 1,
+      "tour": true,
+      "simSeconds": 645.57,
+      "s": 14420.35,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.24,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 81,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 1
+      },
+      "d": -0.02,
+      "result": "PASS"
+    },
+    {
+      "car": "starter",
+      "hz": 60,
+      "lane": 1,
+      "tour": false,
+      "simSeconds": 338.13,
+      "s": 14420.73,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.24,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 7
+      },
+      "d": 0.15,
+      "result": "PASS"
+    },
+    {
+      "car": "speedster",
+      "hz": 60,
+      "lane": 1,
+      "tour": false,
+      "simSeconds": 359.17,
+      "s": 14420.33,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.69,
+      "wallFrames": 5,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 14
+      },
+      "d": -0.03,
+      "result": "PASS"
+    },
+    {
+      "car": "grip",
+      "hz": 60,
+      "lane": 1,
+      "tour": false,
+      "simSeconds": 359.58,
+      "s": 14420.45,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 5.98,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 14
+      },
+      "d": 0.09,
+      "result": "PASS"
+    },
+    {
+      "car": "starter",
+      "hz": 30,
+      "lane": 0,
+      "tour": true,
+      "simSeconds": 653.07,
+      "s": 14420.34,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 5.32,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 85,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 5
+      },
+      "d": 0,
+      "result": "PASS"
+    },
+    {
+      "car": "speedster",
+      "hz": 30,
+      "lane": 0,
+      "tour": true,
+      "simSeconds": 653.13,
+      "s": 14420.71,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 5.34,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 82,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 3
+      },
+      "d": -0.14,
+      "result": "PASS"
+    },
+    {
+      "car": "grip",
+      "hz": 30,
+      "lane": 0,
+      "tour": true,
+      "simSeconds": 653,
+      "s": 14420.61,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 5.36,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 85,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 5
+      },
+      "d": 0.14,
+      "result": "PASS"
+    },
+    {
+      "car": "starter",
+      "hz": 30,
+      "lane": 0,
+      "tour": false,
+      "simSeconds": 369.73,
+      "s": 14420.69,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 9.49,
+      "wallFrames": 10,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 14
+      },
+      "d": -0.02,
+      "result": "PASS"
+    },
+    {
+      "car": "speedster",
+      "hz": 30,
+      "lane": 0,
+      "tour": false,
+      "simSeconds": 369.7,
+      "s": 14420.61,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 9.49,
+      "wallFrames": 16,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 13
+      },
+      "d": 0.09,
+      "result": "PASS"
+    },
+    {
+      "car": "grip",
+      "hz": 30,
+      "lane": 0,
+      "tour": false,
+      "simSeconds": 369.57,
+      "s": 14420.46,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.28,
+      "wallFrames": 3,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "0/0",
+      "hits": {
+        "traffic": 11
+      },
+      "d": 0.05,
+      "result": "PASS"
+    },
+    {
+      "car": "starter",
+      "hz": 30,
+      "lane": 1,
+      "tour": true,
+      "simSeconds": 645,
+      "s": 14420.73,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.19,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 82,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 1
+      },
+      "d": -0.11,
+      "result": "PASS"
+    },
+    {
+      "car": "speedster",
+      "hz": 30,
+      "lane": 1,
+      "tour": true,
+      "simSeconds": 645.13,
+      "s": 14420.49,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.27,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 82,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 1
+      },
+      "d": -0.01,
+      "result": "PASS"
+    },
+    {
+      "car": "grip",
+      "hz": 30,
+      "lane": 1,
+      "tour": true,
+      "simSeconds": 644.83,
+      "s": 14420.35,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.21,
+      "wallFrames": 0,
+      "flights": 0,
+      "topKmh": 82,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 1
+      },
+      "d": 0.15,
+      "result": "PASS"
+    },
+    {
+      "car": "starter",
+      "hz": 30,
+      "lane": 1,
+      "tour": false,
+      "simSeconds": 359.57,
+      "s": 14420.81,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 9.49,
+      "wallFrames": 13,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 12
+      },
+      "d": 0,
+      "result": "PASS"
+    },
+    {
+      "car": "speedster",
+      "hz": 30,
+      "lane": 1,
+      "tour": false,
+      "simSeconds": 359.1,
+      "s": 14420.88,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 9.49,
+      "wallFrames": 22,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 13
+      },
+      "d": 0.04,
+      "result": "PASS"
+    },
+    {
+      "car": "grip",
+      "hz": 30,
+      "lane": 1,
+      "tour": false,
+      "simSeconds": 359.6,
+      "s": 14421.34,
+      "cp": 14,
+      "regions": 8,
+      "maxOffset": 6.09,
+      "wallFrames": 2,
+      "flights": 0,
+      "topKmh": 169,
+      "forks": "1/1",
+      "hits": {
+        "traffic": 14
+      },
+      "d": -0.02,
+      "result": "PASS"
+    }
+  ],
+  "android": "NOT TESTED"
+}

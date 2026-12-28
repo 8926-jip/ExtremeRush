@@ -67,7 +67,8 @@ export class Atmosphere {
     }
     // Local-space wave coordinates preserve precision 15 km down the course.
     const surface=new THREE.ShaderMaterial({
-      uniforms:{tick:{value:0},origin:{value:new THREE.Vector2()},haze:{value:new THREE.Color(colors[biome].fog)}},
+      uniforms:{tick:{value:0},origin:{value:new THREE.Vector2()},haze:{value:new THREE.Color(colors[biome].fog)},
+        mouthA:{value:vec()},mouthB:{value:vec()}},
       defines:{[sky?'CLOUD':mill?'SLAG':'SEA']:1},
       vertexShader:`
         varying vec3 local;
@@ -75,6 +76,7 @@ export class Atmosphere {
       `,
       fragmentShader:`
         varying vec3 local; uniform float tick; uniform vec2 origin; uniform vec3 haze;
+        uniform vec3 mouthA; uniform vec3 mouthB;
         float hash(vec2 p){vec3 v=fract(p.xyx*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
         float noise(vec2 v) {
           vec2 i=floor(v), f=fract(v); f=f*f*(3.-2.*f);
@@ -96,6 +98,8 @@ export class Atmosphere {
             col+=vec3(.8,.132,.015)*smoothstep(.72,.77,v+.025*sin(tick));
           #endif
           #ifdef SEA
+            vec2 d1=abs(p-mouthA.xz),d2=abs(p-mouthB.xz);
+            if(min(max(d1.x-12.4,d1.y-126.),max(d2.x-12.4,d2.y-126.))<0.)discard;
             vec2 u=p*vec2(.15,.64)+vec2(.43,-.56)*tick;
             float v=field(u+2.*noise(p*.1));
             col=mix(vec3(.012,.125,.21),vec3(.026,.5,.51),field(p*.013));
@@ -110,6 +114,12 @@ export class Atmosphere {
     })
     this.ground=new THREE.Mesh(new THREE.PlaneGeometry(2490,2490).rotateX(-Math.PI/2),surface)
     this.group.add(this.ground)
+  }
+  // The water plane is interrupted only where it passes through the two straight, sealed tube sections.
+  cutSea(entry:THREE.Vector3,exit:THREE.Vector3){
+    const u=this.ground.material.uniforms
+    u.mouthA.value.copy(entry)
+    u.mouthB.value.copy(exit)
   }
   apply(scene:THREE.Scene){
     const b=this.biome
@@ -131,7 +141,7 @@ export class Atmosphere {
     for(const m of [sun,floor]){m.material.dispose();m.geometry.dispose()}
     return rt
   }
-  update(time:number,camera?:THREE.Camera,submerged=false){
+  update(time:number,camera?:THREE.Camera){
     if(!camera)return
     const {x,y,z}=camera.position
     this.sky.position.set(x,y,z)
@@ -140,7 +150,6 @@ export class Atmosphere {
       this.layers[i].rotation.y=(x+z)*(.000018+i*.000009)
     }
     const g=this.ground
-    g.visible=!submerged
     g.position.set(x,this.biome==='sky'?135:this.biome==='mill'?-12:0,z)
     g.material.uniforms.tick.value=time
     g.material.uniforms.origin.value.set(x,z)

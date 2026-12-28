@@ -87,7 +87,18 @@ function vault(k:District,a:Row,b:Row,s:number,e:number,partial:boolean,entry:bo
     }
     k.shell.quad(P(1,-1),Q(1,-1),Q(1,2.42),P(1,2.42),band?base:metal)
     k.lit.quad(P(.97,1.38),Q(.97,1.38),Q(.97,1.57),P(.97,1.57),edge)
-    if(k.near && s%12===0)k.glow.quad(P(-.3,.042),P(-a.r.half,.042),Q(-b.r.half,.042),Q(-.3,.042),0xffe5c3,[0,0,1,(e-s)/2])
+    if(k.c.biome!=='bay'&&k.near&&s%12===0)k.glow.quad(P(-.3,.042),P(-a.r.half,.042),Q(-b.r.half,.042),Q(-.3,.042),0xffe5c3)
+    if(k.c.biome==='bay'&&k.near && s%12<8){
+      k.glow.quad(P(-.3,.035),P(-a.r.half,.035),Q(-b.r.half,.035),Q(-.3,.035),
+        0xb8ddfc,[0,(s%12)/8,1,(s%12+e-s)/8])
+    }
+    if(k.c.biome==='bay'&&k.near){
+      k.shell.quad(P(.9,.04),Q(.9,.04),Q(.9,.64),P(.9,.64),0x263945)
+      if(s%8===0){
+        k.shell.beam(P(.94,.63),P(.94,2.41),.058,.14,0x354559)
+        k.lit.beam(P(.85,1.9),P(.85,2.19),.14,.08,0xd9f8ff)
+      }
+    }
   }
 }
 
@@ -105,7 +116,7 @@ export function pave(k:District){
       const structure=c.structures.find(r=>r.lane===lane&&contains(r,s))
       const tunnel=structure?.kind==='tunnel',arcade=structure?.kind==='gallery'
       const ramp=c.flights.find(j=>j.lane===lane&&s>=j.lip-j.ramp&&s<j.lip)
-      const shade=tunnel?0x929496:arcade?0xc6cbcf:white
+      const shade=tunnel?(c.biome==='bay'?0xc2d2e2:0x929496):arcade?0xc6cbcf:white
       ribbon(k,s,e,a,b,shade,!!ramp,structure?.kind==='bridge')
       if(tunnel||arcade)vault(k,a,b,s,e,arcade,s===structure.start||e===structure.end)
       for(const j of c.flights){

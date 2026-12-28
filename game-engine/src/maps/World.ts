@@ -17,6 +17,8 @@ import { Clearance } from './Clearance'
 import { rigNames, motion } from './Motion'
 import { rigs } from './Rigs'
 import { millDistrict } from './MillDistrict'
+import { bayDistrict } from './BayDistrict'
+import { Fleet } from './Fleet'
 
 interface RenderChunk extends Chunk { callbacks:District['onFrame'] }
 export class World {
@@ -25,6 +27,8 @@ export class World {
   readonly actions:Interactions
   readonly entities:TrackEntities
   readonly stream:ChunkWindow<RenderChunk>
+  private readonly fleet?:Fleet
+  private fleetGeometryMiB=0
   private readonly bank
   private readonly atmosphere
   private readonly space
@@ -45,7 +49,20 @@ export class World {
     this.entities=new TrackEntities(this.model)
     this.bank=new MaterialBank(course,anisotropy,compact)
     this.atmosphere=new Atmosphere(course.biome)
+    const subsea=course.structures.find(a=>a.kind==='tunnel'&&this.model.base((a.start+a.end)/2).y<0)
+    if(subsea){
+      const crossings=this.model.samples.filter((p,i,a)=>i>0&&(p.y<0)!==(a[i-1].y<0))
+      if(crossings.length===2){
+        const [entry,exit]=crossings.map(p=>new THREE.Vector3(p.x,p.y,p.z))
+        this.atmosphere.cutSea(entry,exit)
+      }
+    }
     this.group.add(this.entities.group,this.atmosphere.group)
+    if(this.actions.traffic.length){
+      this.fleet=new Fleet(this.model,this.actions.traffic,this.bank.mats)
+      this.group.add(this.fleet.root)
+      this.fleetGeometryMiB=+(measure(this.fleet.root).bytes/1048576).toFixed(3)
+    }
     this.stream=new ChunkWindow(this.model.totalLength,(_,tier,start,end)=>{
       const district=new District(this.model,this.bank,start,end,tier==='near',this.compact,this.space)
       pave(district)
@@ -53,6 +70,7 @@ export class World {
       directions(district)
       if(this.course.biome==='sky')skyDistrict(district)
       if(this.course.biome==='mill')millDistrict(district)
+      if(this.course.biome==='bay')bayDistrict(district)
       rigs(district,this.actions)
       const group=district.root
       district.emit(this.bank.mats,group,district.near)
@@ -90,10 +108,13 @@ export class World {
   updateDynamic(t:number,camera?:THREE.Camera){
     this.clock=t
     this.stream.update(this.station)
-    const y=this.model.base(this.station).y
-    this.atmosphere.update(t,camera,this.course.biome==='bay'&&y<3)
+    this.atmosphere.update(t,camera)
     this.entities.updateDynamic(t,camera)
     const mark=performance.now()
+    if(this.fleet){
+      this.actions.positionCars(t)
+      this.fleet.update(this.station,t)
+    }
     for(const {chunk} of this.stream.active.values())for(const cb of chunk.callbacks)cb(t,this.passed)
     const ms=performance.now()-mark
     this.animationFrames++
@@ -120,13 +141,15 @@ export class World {
       rigs:{...this.actions.inspect(),meanAnimationUs:Math.round(1000*this.animationMs/Math.max(1,this.animationFrames)),
         peakAnimationMs:+this.animationPeak.toFixed(2),poses:this.course.devices.filter(d=>Math.abs(d.s-this.station)<120)
           .map(d=>({...d,...motion(d,this.clock),recoil:this.actions.recoil(d,this.clock)}))},
-      mapTexturesMiB:+(this.bank.textureMiB+this.atmosphere.textureMiB).toFixed(2),
-      materials:Object.keys(this.bank.mats).length+3}
+      fleet:this.fleet?.stats(),fleetGeometryMiB:this.fleetGeometryMiB,
+      mapTexturesMiB:+(this.bank.textureMiB+this.atmosphere.textureMiB+(this.fleet?1/12:0)).toFixed(2),
+      materials:Object.keys(this.bank.mats).length+(this.fleet?4:3)}
   }
   dispose(){
     this.stream.dispose()
     this.atmosphere.dispose()
     this.entities.dispose()
+    this.fleet?.dispose()
     this.bank.dispose()
     this.group.removeFromParent()
     this.group.clear()

@@ -1,0 +1,18 @@
+{
+  "id": "coast-rush",
+  "checks": 16015,
+  "grounded": 16009,
+  "gaps": 0,
+  "guards": 1032,
+  "deckTests": 0,
+  "minWidthAtT0": 9,
+  "minDynamicWidth": null,
+  "maxProjectionError": 0,
+  "decks": [],
+  "tests": {
+    "centerlineAndRails": "PASS",
+    "sharedForkRims": "PASS",
+    "safeSpawnCheckpointsFinish": "PASS"
+  },
+  "android": "NOT TESTED"
+}

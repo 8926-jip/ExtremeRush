@@ -85,7 +85,7 @@ export function check(id:string){
     const {q}=sample(s,0,0)
     assert(q.support!==null&&q.wallSide===null&&!path.fork(s))
     assert(!devices.some(d=>Math.abs(s-d.s)<d.length*.5+14))
-    assert(!path.course.traffic.some(c=>s>=c.start-10&&s<=c.end+10))
+    assert(!path.course.traffic.some(c=>s>=c.start-10&&s<=c.end+10&&c.lanes.some(d=>Math.abs(d)<dimensions.collisionHalfWidth+.97+.3)))
   }
   tests.safeSpawnCheckpointsFinish='PASS'
   return {id,checks,grounded,gaps,guards,deckTests,minWidthAtT0:+minWidth.toFixed(3),minDynamicWidth:decks.length?Math.min(...decks.map(i=>i.width[0])):null,maxProjectionError:+error.toFixed(5),decks,tests,android:'NOT TESTED'}
