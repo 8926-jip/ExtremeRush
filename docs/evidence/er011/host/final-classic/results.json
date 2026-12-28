@@ -1,0 +1,254 @@
+{
+  "browser": "159.0.8154.113",
+  "tests": {
+    "idleSpinDrag": "PASS",
+    "garageEconomy": "PASS",
+    "equip": "PASS",
+    "settingsAndCredits": "PASS",
+    "unlockGuardAndPreviews": "PASS",
+    "raceSettingsAndControls": "PASS",
+    "finishPersistUnlock": "PASS",
+    "timeoutRetry": "PASS",
+    "layoutAndConsole": "PASS"
+  },
+  "errors": [],
+  "android": "NOT TESTED",
+  "images": {
+    "menu": {
+      "width": 1440,
+      "height": 810
+    },
+    "menu-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "menu-safe": {
+      "width": 844,
+      "height": 390
+    },
+    "garage": {
+      "width": 1440,
+      "height": 810
+    },
+    "garage-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "garage-safe": {
+      "width": 844,
+      "height": 390
+    },
+    "purchase": {
+      "width": 640,
+      "height": 320
+    },
+    "upgrade": {
+      "width": 640,
+      "height": 320
+    },
+    "owned": {
+      "width": 640,
+      "height": 320
+    },
+    "settings": {
+      "width": 1440,
+      "height": 810
+    },
+    "settings-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "settings-safe": {
+      "width": 844,
+      "height": 390
+    },
+    "credits": {
+      "width": 1440,
+      "height": 810
+    },
+    "large": {
+      "width": 1440,
+      "height": 810
+    },
+    "large-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "large-safe": {
+      "width": 844,
+      "height": 390
+    },
+    "events": {
+      "width": 1440,
+      "height": 810
+    },
+    "events-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "events-safe": {
+      "width": 844,
+      "height": 390
+    },
+    "event-2": {
+      "width": 1440,
+      "height": 810
+    },
+    "event-3": {
+      "width": 1440,
+      "height": 810
+    },
+    "event-4": {
+      "width": 1440,
+      "height": 810
+    },
+    "event-5": {
+      "width": 1440,
+      "height": 810
+    },
+    "grid-safe": {
+      "width": 844,
+      "height": 390
+    },
+    "pause-safe": {
+      "width": 844,
+      "height": 390
+    },
+    "pause-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "grid-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "cockpit-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "race-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "finish-compact": {
+      "width": 640,
+      "height": 320
+    },
+    "progress": {
+      "width": 640,
+      "height": 320
+    },
+    "unlocked": {
+      "width": 640,
+      "height": 320
+    },
+    "timeout": {
+      "width": 640,
+      "height": 320
+    },
+    "retry": {
+      "width": 640,
+      "height": 320
+    }
+  },
+  "menuFrames": [
+    {
+      "fps": 60,
+      "drawCalls": 190,
+      "triangles": 456279,
+      "carId": "starter",
+      "yaw": 0,
+      "viewMode": "menu",
+      "frames": 2,
+      "spinning": false
+    },
+    {
+      "fps": 60,
+      "drawCalls": 190,
+      "triangles": 456279,
+      "carId": "starter",
+      "yaw": 0,
+      "viewMode": "menu",
+      "frames": 2,
+      "spinning": false
+    },
+    {
+      "fps": 60,
+      "drawCalls": 190,
+      "triangles": 456279,
+      "carId": "starter",
+      "yaw": 0.215,
+      "viewMode": "menu",
+      "frames": 43,
+      "spinning": true
+    },
+    {
+      "fps": 60,
+      "drawCalls": 190,
+      "triangles": 456279,
+      "carId": "starter",
+      "yaw": -1.901,
+      "viewMode": "menu",
+      "frames": 54,
+      "spinning": false
+    }
+  ],
+  "fonts": [
+    [
+      "ERHeading",
+      "loaded"
+    ],
+    [
+      "ERDigits",
+      "loaded"
+    ]
+  ],
+  "race": {
+    "settings": {
+      "sound": false,
+      "quality": "medium"
+    },
+    "vehicle": {
+      "carId": "speedster",
+      "name": "赤焰 SR",
+      "upgrades": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "maxSpeedKmh": 223.2,
+      "accel": 14.77,
+      "grip": 15.5,
+      "brake": 29
+    },
+    "model": {
+      "source": "ER-008 GT",
+      "bytes": 5130840,
+      "parseMs": 55,
+      "triangles": 195763,
+      "meshes": 106,
+      "materials": 27,
+      "textures": 7,
+      "textureMiB": 9.83,
+      "length": 4.762,
+      "width": 2.165,
+      "height": 1.338,
+      "radius": 0.40128,
+      "wheelbase": 2.924955,
+      "collisionHalfWidth": 1.055,
+      "batches": 78,
+      "wheelPivots": 4
+    },
+    "record": {
+      "rank": "S",
+      "time": 18.96,
+      "clears": 1
+    },
+    "coins": {
+      "before": 20,
+      "earnedOnTrack": 4,
+      "saved": 174
+    }
+  }
+}

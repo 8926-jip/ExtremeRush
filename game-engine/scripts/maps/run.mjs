@@ -5,6 +5,8 @@ import { strict as assert } from 'node:assert'
 const id=process.argv[2]
 const driver=await bundle('driver.ts',true)
 const lane=Number(arg('lane','0')),tour=!process.argv.includes('--fast')
+const second=Number(arg('second',String(lane)))
+assert([0,1].includes(lane)&&[0,1].includes(second))
 const quality=arg('quality','high')
 const dir=folder(id,arg('folder',lane?'alternate':'drive'))
 const summary=items=>{
@@ -16,12 +18,13 @@ await session(id,dir,async({p,read,test,shot})=>{
   test.method='Real-time keyboard events from a course follower. No warp, forced result, clock change or game state writes.'
   test.pace=tour?'conservative':'fast'
   test.lane=lane
+  test.choices=[lane,second]
   const session=await p.context().newCDPSession(p)
   const heap=async()=>{const h=await session.send('Runtime.getHeapUsage')
     return {usedMiB:+(h.usedSize/1048576).toFixed(2),backingMiB:+(h.backingStorageSize/1048576).toFixed(2)}}
   test.heapStart=await heap()
   await p.addScriptTag({content:driver})
-  await p.evaluate(([id,l,t])=>window.MapTest.start(id,l,t),[id,lane,tour])
+  await p.evaluate(([id,l,t,b])=>window.MapTest.start(id,l,t,b),[id,lane,tour,second])
   await shot('start')
   test.shots={}
   let last=-1,flying=false,dead=Date.now(),previous=0
@@ -75,7 +78,7 @@ await session(id,dir,async({p,read,test,shot})=>{
   assert(!final.racing.resets)
   test.tests.completeRun='PASS'
   assert.equal(final.track.world.passages.length,2)
-  assert(final.track.world.passages.every(f=>f.lane===lane))
+  assert(final.track.world.passages.every((f,i)=>f.lane===test.choices[i]))
   test.tests.routeChoice='PASS'
   assert.equal(final.display.frames,(await read()).display.frames)
   test.tests.idle='PASS'

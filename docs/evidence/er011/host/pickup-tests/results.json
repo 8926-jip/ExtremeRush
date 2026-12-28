@@ -1,0 +1,28 @@
+{
+  "tests": {
+    "sky-ring": "PASS",
+    "iron-inferno": "PASS",
+    "coast-rush": "PASS"
+  },
+  "runs": [
+    {
+      "id": "sky-ring",
+      "checked": 149,
+      "collected": 49,
+      "maxInstances": 3
+    },
+    {
+      "id": "iron-inferno",
+      "checked": 116,
+      "collected": 38,
+      "maxInstances": 3
+    },
+    {
+      "id": "coast-rush",
+      "checked": 158,
+      "collected": 52,
+      "maxInstances": 3
+    }
+  ],
+  "android": "NOT TESTED"
+}

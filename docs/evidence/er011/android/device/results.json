@@ -1,0 +1,23 @@
+{
+  "checkedUTC": "2026-12-28T08:42:21.554Z",
+  "command": "adb devices -l",
+  "version": "Android Debug Bridge version 1.0.41",
+  "detected": 0,
+  "states": [],
+  "available": 0,
+  "tests": {
+    "adb": "PASS",
+    "singleDevice": "BLOCKED",
+    "installation": "NOT TESTED",
+    "webgl2": "NOT TESTED",
+    "touch": "NOT TESTED",
+    "skyRing": "NOT TESTED",
+    "ironInferno": "NOT TESTED",
+    "coastRush": "NOT TESTED",
+    "checkpoints": "NOT TESTED",
+    "mechanisms": "NOT TESTED",
+    "fps": "NOT TESTED",
+    "memory": "NOT TESTED",
+    "stability": "NOT TESTED"
+  }
+}

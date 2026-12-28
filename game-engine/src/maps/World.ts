@@ -109,7 +109,7 @@ export class World {
     this.clock=t
     this.stream.update(this.station)
     this.atmosphere.update(t,camera)
-    this.entities.updateDynamic(t,camera)
+    this.entities.updateDynamic(t,camera,this.station)
     const mark=performance.now()
     if(this.fleet){
       this.actions.positionCars(t)

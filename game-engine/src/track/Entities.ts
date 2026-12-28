@@ -172,18 +172,23 @@ export class TrackEntities {
 
   // ---------------- 视觉动画（时间驱动） ----------------
 
-  updateDynamic(time: number, camera?: THREE.Camera): void {
-    this.updateCoins(time, camera)
+  updateDynamic(time: number, camera?: THREE.Camera, station?: number): void {
+    this.updateCoins(time, camera, station)
     this.updateHammers(time)
     this.updateSliders(time)
     this.updateTraffic(time)
   }
 
-  private updateCoins(time: number, camera?: THREE.Camera): void {
+  private updateCoins(time: number, camera?: THREE.Camera, station?: number): void {
     const mesh = this.coinMesh
     if (!mesh) return
+    let visible = 0
     for (let i = 0; i < this.coins.length; i++) {
       const c = this.coins[i]
+      // Long courses turn through 360 degrees. Use route progress, not world Z,
+      // to keep missed rings out of the chase camera and distant layers.
+      const ahead = station === undefined ? undefined : c.spec.s - station
+      if (ahead !== undefined && (c.collected || ahead <= .6 || ahead >= 540)) continue
       if (c.collected) {
         this.dummy.position.set(c.x, c.y - 50, c.z)
         this.dummy.scale.setScalar(0.0001)
@@ -197,13 +202,16 @@ export class TrackEntities {
           this.dummy.scale.setScalar(THREE.MathUtils.smoothstep(distance, 2.9, 9) * (.76 + .42 * THREE.MathUtils.smoothstep(distance, 11, 42)))
           this.dummy.rotation.set(0, Math.sin(phase) * .68, -.08)
         } else {
-          this.dummy.scale.setScalar(1)
+          const scale = ahead === undefined ? 1 : THREE.MathUtils.smoothstep(ahead, .6, 6.5) *
+            (1 - THREE.MathUtils.smoothstep(ahead, 450, 540))
+          this.dummy.scale.setScalar(scale)
           this.dummy.rotation.set(0, phase, 0)
         }
       }
       this.dummy.updateMatrix()
-      mesh.setMatrixAt(i, this.dummy.matrix)
+      mesh.setMatrixAt(visible++, this.dummy.matrix)
     }
+    mesh.count = visible
     mesh.instanceMatrix.needsUpdate = true
   }
 

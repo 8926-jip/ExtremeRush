@@ -1,9 +1,9 @@
-import {drive} from './pilot'
+import {drive,choice} from './pilot'
 import {CoursePath} from '../../src/maps/CoursePath'
 import {courses} from '../../src/maps/Catalog'
 
 declare const window:any
-export function start(id:string,lane:0|1,tour:boolean) {
+export function start(id:string,lane:0|1,tour:boolean,second:0|1=lane) {
   const c=courses.find(v=>v.level.id===id)!
   const path=new CoursePath(c)
   const api=window.__ER_DEBUG__
@@ -27,7 +27,7 @@ export function start(id:string,lane:0|1,tour:boolean) {
     }
     if(before)log.dt.push(t-before)
     before=t
-    const cmd=drive(path,{...v,speed:v.speedKmh/3.6},r.simTime,lane,tour)
+    const cmd=drive(path,{...v,speed:v.speedKmh/3.6},r.simTime,choice(path,v.s,lane,second),tour)
     key('KeyW',cmd.throttle);key('KeyS',cmd.brake);key('KeyA',cmd.steer>0);key('KeyD',cmd.steer<0)
     const world=snap.track.world
     if(flying===v.grounded){

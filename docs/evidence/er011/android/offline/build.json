@@ -1,0 +1,37 @@
+{
+  "kind": "Offline WebView test, HBuilderX H5 client. Separate unsigned App resource archive.",
+  "id": "dev.extremerush.er011.offline",
+  "created": "2026-12-28T08:29:01.124Z",
+  "game": "51d87914a88d5a5ed55f5126743c5506747de97cf84c6f6cd19954420101cd62",
+  "model": "b1d681fb98fbef41a0bc18fe7298f6952267c578085b9118d6513509f7857768",
+  "tests": {
+    "compile": "PASS",
+    "signature": "PASS",
+    "alignment": "PASS",
+    "manifest": "PASS",
+    "extractedApkAndWgt": "PASS"
+  },
+  "androidDevice": "NOT TESTED",
+  "artifacts": {
+    "ExtremeRush-ER011-WebView-test.apk": {
+      "sha256": "12a53cde9c947d706dc40041ad61eed0249c4cc14112babd8cc2818729104879",
+      "bytes": 8561482,
+      "verified": 53
+    },
+    "ExtremeRush-ER011-app.wgt": {
+      "sha256": "a58cd0592424ef0c38b68789f0f8fbe87469519bc75d0304cc02b288288684b6",
+      "bytes": 8477764,
+      "verified": 54
+    }
+  },
+  "schemes": [
+    "Verified using v1 scheme (JAR signing): false",
+    "Verified using v2 scheme (APK Signature Scheme v2): true"
+  ],
+  "manifest": [
+    "package: name='dev.extremerush.er011.offline' versionCode='11' versionName='0.11-test' platformBuildVersionName='12' platformBuildVersionCode='31' compileSdkVersion='31' compileSdkVersionCodename='12'",
+    "sdkVersion:'24'",
+    "targetSdkVersion:'34'",
+    "launchable-activity: name='dev.extremerush.er011.offline.TestActivity'  label='' icon=''"
+  ]
+}

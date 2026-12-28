@@ -11,6 +11,9 @@
         (coverSupport ? ', viewport-fit=cover' : '') + '" />'
       )
     </script>
+    <!-- The H5 framework preloads a remote swipe-back shadow on this pseudo-element.
+         The offline shell has its own transitions and never needs the CDN image. -->
+    <style>html body::after { animation: none !important; }</style>
     <title>ExtremeRush</title>
     <!--preload-links-->
     <!--app-context-->

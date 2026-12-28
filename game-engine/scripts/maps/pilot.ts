@@ -2,6 +2,12 @@ import type {CoursePath} from '../../src/maps/CoursePath'
 import type {VehicleState} from '../../src/vehicle/VehiclePhysics'
 import {motion} from '../../src/maps/Motion'
 
+// Change the test driver's choice only on the shared deck between the two forks.
+export function choice(path:CoursePath,s:number,first:0|1,second:0|1):0|1 {
+  const [a,b]=path.course.forks
+  return a && b && s>(a.end+b.start)/2 ? second : first
+}
+
 // Drives exclusively with the four held controls. It does not write the car pose,
 // use the debug finish hook or advance simulation time.
 export function drive(path:CoursePath,s:Pick<VehicleState,'s'|'x'|'z'|'heading'|'steerAngle'|'speed'|'grounded'>,

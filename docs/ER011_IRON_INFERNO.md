@@ -8,7 +8,7 @@
 
 | 区域 | 主线 m | 区域实拍和驾驶选择 |
 | --- | ---: | --- |
-| 工业入口 | 1738.953 | [装货厂房和烟囱](evidence/er011/iron-inferno/views/yard.jpg)、[进料隧道](evidence/er011/iron-inferno/views/tunnel.jpg)、闸门和横移挡板 |
+| 工业入口 | 1738.953 | [装货厂房和烟囱](evidence/er011/iron-inferno/pickups/s165.jpg)、[进料隧道](evidence/er011/iron-inferno/views/tunnel.jpg)、闸门和横移挡板 |
 | 重型机械区 | 2161.422 | [吊装桁桥](evidence/er011/iron-inferno/views/bridge.jpg)、[转子](evidence/er011/iron-inferno/views/rotor.jpg)。s=2546–3266，左侧[检修近道](evidence/er011/iron-inferno/views/fork.jpg)低 23 m，少走 38.48 m，额外经过闸门和挡板 |
 | 巨锤挑战区 | 1943.223 | [两组锻压线](evidence/er011/iron-inferno/views/line.jpg)四处回旋锤，交替旋向和周期，中间穿插挡板 |
 | 熔炉核心 | 1899.704 | [倾注槽与炉体](evidence/er011/iron-inferno/views/forge.jpg)、伸缩臂、[熔铁铸廊](evidence/er011/iron-inferno/views/gallery.jpg)、升降桥及定时闸 |
@@ -30,6 +30,8 @@
 | 危险窄道 | [双翼展开](evidence/er011/iron-inferno/mechanisms/neck-wide.jpg) 9 m，[回收](evidence/er011/iron-inferno/mechanisms/neck-retracted.jpg)至 5.6 m。停车在 d=3.95 m，车失去支撑后[坠落](evidence/er011/iron-inferno/mechanisms/neck-fall.jpg)，未经过检查点时[返回发车位](evidence/er011/iron-inferno/mechanisms/neck-recovered.jpg) | PASS |
 
 ## 回归验证
+
+- **FAIL** [旧版 s=165](evidence/er011/iron-inferno/views/yard.jpg) 中，未拾取的环处于追尾机位与车身之间，遮挡车辆。**PASS** [同点复拍](evidence/er011/iron-inferno/pickups/s165.jpg)、[前后检查](evidence/er011/iron-inferno/pickups/results.json)。长图在更新金币实例时使用路线里程缩小近处的环，只提交前方 0.6–540 m 的可见实例。没有按世界 Z 裁剪，也没有改摄像机或拾取判定。[三图逻辑检查](evidence/er011/host/pickup-tests/results.json)覆盖 139 枚金币的拾取、重复拾取与重置，单次抽查最多显示三个实例。
 
 - **PASS** [24 组驾驶模拟](evidence/er011/iron-inferno/logic/results.json)。三个基础车配置、两种路线、两种节奏、30/60 Hz，使用原有 VehiclePhysics。首轮 13 组通过、11 组失败，驾驶脚本没有预判横移桥的到达位置，升降口也会重复触发碰撞。调整测试脚本、闸口停车线与事件计数后全部通过。
 - **PASS** [路面核对](evidence/er011/iron-inferno/alignment/results.json)。1 m 间隔主支线采样 13,089 点，另有 824 次护栏探测，七处活动桥各取 40 个时相及三个纵向位置，共 840 次核对中心、两侧内外边缘和传递速度。桥面纵向必须保持平直。测试不涵盖所有视角下的环境遮挡。

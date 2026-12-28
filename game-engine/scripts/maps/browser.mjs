@@ -13,7 +13,9 @@ export function folder(id,kind){
   mkdirSync(dir,{recursive:true})
   return dir
 }
-export const source=join(root,'hybrid/html/game')
+const apkDir=arg('apk-work','')
+const apk='ExtremeRush-ER011-WebView-test.apk'
+export const source=apkDir?join(apkDir,apk+'-check','assets/hybrid/html/game'):join(root,'hybrid/html/game')
 export const hash=()=>createHash('sha256').update(readFileSync(join(source,'assets/game.js'))).digest('hex')
 export const store=(dir,result,name='results.json')=>writeFileSync(join(dir,name),JSON.stringify(result,null,2)+'\n')
 
@@ -21,6 +23,12 @@ export async function session(id,dir,run,quality='high',query=''){
   const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',args:['--enable-gpu','--enable-precise-memory-info']})
   const test={id,quality,engine:hash(),browser:browser.version(),started:new Date().toISOString(),tests:{},errors:[],android:'NOT TESTED'}
   try{
+    if(apkDir){
+      const report=JSON.parse(readFileSync(join(apkDir,'build.json'),'utf8'))
+      test.apk=createHash('sha256').update(readFileSync(join(apkDir,apk))).digest('hex')
+      assert.equal(test.apk,report.artifacts[apk].sha256)
+      assert.equal(test.engine,report.game)
+    }
     const [width,height]=arg('size','1366x768').split('x').map(Number)
     const p=await browser.newPage({viewport:{width,height},hasTouch:true})
     p.on('console',m=>{if(m.type()==='error')test.errors.push(m.text().slice(0,800))})

@@ -2,14 +2,15 @@ import {chromium} from 'playwright-core'
 import {createServer} from 'node:http'
 import {strict as assert} from 'node:assert'
 import {extname,join,resolve,sep} from 'node:path'
-import {readFile,existsSync} from 'node:fs'
-import {folder,store} from './browser.mjs'
+import {readFile,readFileSync,existsSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {arg,folder,store} from './browser.mjs'
 import {bundle} from './bundle.mjs'
 
 const dist=resolve(process.argv[2])
 assert(existsSync(join(dist,'index.html')))
 const full=process.argv.includes('--drive')
-const out=folder('host',full?'results':'navigation')
+const out=folder('host',arg('name',full?'results':'navigation'))
 const types={'.js':'application/javascript','.css':'text/css','.html':'text/html; charset=utf-8','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json','.png':'image/png'}
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname
@@ -29,6 +30,7 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu']})
 const p=await browser.newPage({viewport:{width:1280,height:720},hasTouch:true})
 const result={tests:{},started:new Date().toISOString(),browser:browser.version(),errors:[],android:'NOT TESTED',screens:[],runs:[],
   method:full?'Compiled H5, fresh browser storage, only diagnostic query flag and keyboard inputs. No teleport or game state writes.':'Compiled H5 navigation, views, pause, back, invalid id and classic entries.'}
+result.engine=createHash('sha256').update(readFileSync(join(dist,'hybrid/html/game/assets/game.js'))).digest('hex')
 const check=()=>store(out,result)
 p.on('console',m=>{if(m.type()==='error')result.errors.push(m.text().slice(0,220))})
 p.on('pageerror',e=>result.errors.push(e.message))
@@ -137,7 +139,16 @@ try{
       record.saved=data
       record.race=q.racing
       record.bonus={S:150,A:90,B:50,C:20}[rec.rank]
-      record.log=await f.evaluate(()=>({zones:window.driveLog.changes,seconds:window.driveLog.elapsed,frames:window.driveLog.dt.length}))
+      record.log=await f.evaluate(()=>{
+        const {changes,elapsed,dt}=window.driveLog
+        const frames=dt.length
+        const ordered=dt.slice().sort((a,b)=>a-b)
+        return {zones:changes,seconds:elapsed,frames,averageFPS:+(frames*1000/dt.reduce((a,b)=>a+b,0)).toFixed(2),
+          p95Ms:+ordered[Math.floor(.95*(frames-1))].toFixed(2),over50ms:dt.filter(d=>d>50).length}
+      })
+      record.world=q.track.world
+      record.finalDisplay=q.runtime
+      store(out,await f.evaluate(()=>window.driveLog.samples),id+'-telemetry.json')
       assert.equal(data.coins,result.runs.reduce((a,b)=>a+b.bonus+b.race.coins,0))
       const time=await f.innerText('#result-time')
       console.log('Finish',id,time,data.coins)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.extremerush.er011.offline" android:versionName="0.11-test" android:versionCode="11">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+    <!-- No shared data, network permissions, production signing or uni-app services. -->
+    <application android:label="ExtremeRush ER-011 离线测试" android:icon="@drawable/track"
+        android:allowBackup="false" android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <activity android:name=".TestActivity" android:screenOrientation="sensorLandscape"
+            android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
