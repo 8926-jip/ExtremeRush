@@ -1,0 +1,38 @@
+{
+  "tests": {
+    "distinctRoadsMerge": "PASS",
+    "recoveryAndSequence": "PASS",
+    "actualLaunchLandingAndUnderspeedFall": "PASS",
+    "overlappingStoreys": "PASS",
+    "gateHoldsUntilOpen": "PASS",
+    "movingSupports": "PASS",
+    "boundedStreamingAndColdReset": "PASS",
+    "legacySpawn": "PASS"
+  },
+  "android": "NOT TESTED",
+  "forks": [
+    {
+      "fork": "B",
+      "lane": 0
+    },
+    {
+      "fork": "B",
+      "lane": 1
+    }
+  ],
+  "flightFrames": 63,
+  "window": {
+    "index": -1,
+    "active": 0,
+    "near": 0,
+    "pending": 0,
+    "peak": 10,
+    "built": 205,
+    "disposed": 205,
+    "geometryMiB": 0,
+    "drawableBatches": 0,
+    "meanBuildMs": 0,
+    "p95BuildMs": 0,
+    "peakBuildMs": 0.05
+  }
+}
